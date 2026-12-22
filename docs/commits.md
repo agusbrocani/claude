@@ -1,6 +1,6 @@
 # Nombres de los commits
 
-Se usa [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/), con la descripción en español:
+Se usa [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/). Por defecto se escriben en español. Si se pide en inglés, va todo el mensaje en inglés.
 
 ```
 tipo(alcance): descripción
@@ -23,7 +23,7 @@ La parte que cambia. Es opcional: si el cambio es general, se omite.
 
 ## Descripción
 
-- Empieza con un verbo en infinitivo y en minúscula: agregar, corregir, quitar.
+- Empieza con un verbo en minúscula. En español, en infinitivo: agregar, corregir, quitar. En inglés, en imperativo: add, fix, remove.
 - Dice qué cambia, sin punto final y en 72 caracteres o menos toda la línea.
 - Si el motivo no es obvio, va en el cuerpo, después de una línea en blanco.
 
@@ -36,6 +36,12 @@ feat(login): agregar el inicio de sesión con Google
 fix(reportes): corregir el total cuando no hay ventas
 docs: explicar cómo instalar el proyecto
 refactor(usuarios)!: renombrar el campo mail a email
+```
+
+En inglés:
+
+```
+feat(login): add Google sign-in
 ```
 
 Un commit, un cambio.
