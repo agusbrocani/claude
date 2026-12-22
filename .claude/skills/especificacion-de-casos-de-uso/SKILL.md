@@ -32,7 +32,7 @@ Combina la claridad de Larman con la estructura de la plantilla de Análisis de 
 - **Actor principal:** quien inicia el caso de uso. Si lo pueden iniciar varios, van todos, separados por coma, y los pasos usan el primero.
 - **Actor secundario:** quien debe participar obligatoriamente para finalizarlo, o "No aplica". Si participa sólo en un alternativo, como la pasarela cuando se paga con tarjeta, no es secundario: se lo nombra en ese alternativo, con su aclaración.
 - **Casos incluidos:** sólo los que este caso incluye directamente.
-- **Puntos de extensión:** la etiqueta y el paso. El caso base no nombra al que lo extiende.
+- **Puntos de extensión:** la etiqueta y el paso. El caso base no nombra al que lo extiende: los pasos, los datos y las postcondiciones de ése van en su propia especificación.
 
 ## Precondiciones
 

@@ -42,7 +42,7 @@ Decide qué actores y casos tiene un sistema, y por qué. Se parte de los objeti
 | **Quién conoce a quién** | El base conoce al incluido | El que extiende conoce al base; el base está completo solo |
 | **Cuándo usarlo** | Los pasos se repiten en dos o más casos, o el base es muy largo | El enunciado marca algo opcional: "puede generar", "en caso de" |
 
-- **Ante la duda, «include» o ninguna.** Larman prefiere anotar lo opcional en el texto del caso base, así que «extend» va sólo si aporta, y se dice al entregar.
+- **Ante la duda, «include» o ninguna.** Larman prefiere anotar lo opcional en el texto del caso base, así que «extend» va sólo si aporta: lo opcional tiene varios pasos, lo hace otro actor o el caso base no se puede tocar. Si son uno o dos pasos del mismo actor, es un flujo alternativo. Se dice al entregar.
 - **No indican orden.** Que un caso vaya después de otro es una precondición, no una relación.
 - **Punto de extensión:** una etiqueta corta que nombra un momento del caso base, no una acción ni una condición, con las palabras del enunciado. El ejemplo de Larman es "Pago".
 - Los casos a los que sólo se llega desde otro son de **subfunción**. Si además los inicia un actor por su cuenta, son de objetivo de usuario.

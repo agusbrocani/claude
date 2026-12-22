@@ -7,7 +7,7 @@
 | Registrar Devolución | `registrarDevolucion(...)`: el mismo verbo y las mismas palabras, no un sinónimo |
 | Gestionar Socios | Un método por operación, con los términos del dominio: `registrarAlumno`, `cambiarEstadoSocio` |
 | Caso que inicia el Reloj, como Controlar Vencimientos | `controlarVencimientos(...)` |
-| Caso de subfunción (include o extend) | Sin método en el controlador: lo resuelven los objetos en los que delega. Si además lo inicia un actor, sí lleva |
+| Caso de subfunción (include o extend) | Sin método en el controlador: lo resuelven los objetos en los que delega. Los datos que ingresa un actor en ese caso son parámetros del método del caso base. Si además lo inicia un actor por su cuenta, sí lleva |
 
 - Todos los eventos de un mismo caso de uso van al mismo controlador. Un controlador puede abarcar varios casos relacionados.
 - Si un caso tiene varios eventos, el principal lleva el nombre del caso y los otros, las palabras de los pasos de su especificación. Se indican en `pasos`.
