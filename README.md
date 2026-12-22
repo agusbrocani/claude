@@ -15,7 +15,8 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
   - [diagrama-de-clases](#diagrama-de-clases)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
 - [Diseño](#diseño)
-  - [patrones-grasp-y-gof](#patrones-grasp-y-gof)
+  - [patrones-grasp](#patrones-grasp)
+  - [patrones-gof](#patrones-gof)
 - [Creación de skills](#creación-de-skills)
   - [creacion-de-skills](#creacion-de-skills)
 
@@ -53,7 +54,7 @@ Escribe el detalle de un caso de uso.
 Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y referencias. No decide el diseño.
 
 - **Ejemplo de pedido:** "Hacé el diagrama de clases en Java"
-- **Colabora con:** `patrones-grasp-y-gof`, dibuja lo que decidió, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
+- **Colabora con:** `patrones-grasp` y `patrones-gof`, dibuja lo que deciden, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
 - **Detalle:** [SKILL.md](.claude/skills/diagrama-de-clases/SKILL.md)
 
 #### consistencia-de-diagramas
@@ -66,13 +67,21 @@ Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un docu
 
 ### Diseño
 
-#### patrones-grasp-y-gof
+#### patrones-grasp
 
-Decide qué clase se ocupa de qué y lo justifica con GRASP. Propone un patrón GoF sólo si el problema encaja.
+Decide qué clase se ocupa de qué, y lo justifica.
 
-- **Ejemplo de pedido:** "¿Qué patrón conviene acá?" o "Diseñá las clases de este enunciado"
+- **Ejemplo de pedido:** "Diseñá las clases de este enunciado" o "¿Quién debería calcular el total?"
 - **Colabora con:** `diagrama-de-clases`, le da el diseño justificado para dibujar
-- **Detalle:** [SKILL.md](.claude/skills/patrones-grasp-y-gof/SKILL.md)
+- **Detalle:** [SKILL.md](.claude/skills/patrones-grasp/SKILL.md)
+
+#### patrones-gof
+
+Propone un patrón de diseño GoF, sólo si el problema encaja.
+
+- **Ejemplo de pedido:** "¿Qué patrón conviene acá?" o "¿Strategy o State?"
+- **Colabora con:** `patrones-grasp`, justifica cada patrón con sus principios, y `diagrama-de-clases`, le da la estructura para dibujar
+- **Detalle:** [SKILL.md](.claude/skills/patrones-gof/SKILL.md)
 
 ### Creación de skills
 
