@@ -12,9 +12,10 @@ from pathlib import Path
 import verificar_sistema as sistema
 
 CENTRAL = 'consistencia-de-diagramas'
-ALCANCE = re.compile(r'^(diagrama|especificacion)-')
+ALCANCE = re.compile(r'^(diagrama|especificacion|analisis|patrones)-')
+DOCUMENTO = re.compile(r'^(diagrama|especificacion)-')     # las demas deciden: no tienen ejemplo ni resumen
 RECURSOS = '| Archivo | Cuándo usarlo |'
-PARECIDA = re.compile(r'diagrama|casos-de-uso|clases|secuencia')
+PARECIDA = re.compile(r'diagrama|casos-de-uso|clases|secuencia|patrones')
 
 
 def cargar(carpetas):
@@ -39,6 +40,8 @@ def comparar_ejemplos(skills):
     """Los ejemplos son del mismo sistema: se comparan como los de cualquier otro, por sus resumenes."""
     rutas, av = [], []
     for k, d in sorted(skills.items()):
+        if not DOCUMENTO.match(k):
+            continue
         rs = sorted(d.glob('*/*' + sistema.SUFIJO))
         rutas += rs
         if not rs:
@@ -59,7 +62,8 @@ def controlar_estructura(k, d, t):
         av.append(f'{k}: la descripcion falta, pasa de 1024 caracteres o tiene signos menor o mayor')
     if len(t.splitlines()) > 500:
         av.append(f'{k}: SKILL.md pasa de 500 lineas; llevar detalle a references/')
-    for s in ('Recursos', 'Pasos') + (() if k == CENTRAL else ('Entregar',)):
+    archivos = any((d / c).is_dir() for c in ('references', 'scripts', 'assets'))
+    for s in (('Recursos',) if archivos else ()) + ('Pasos',) + (() if k == CENTRAL else ('Entregar',)):
         if not re.search(rf'^## {s}', t, re.M):
             av.append(f'{k}: falta la seccion {s}')
     citados = set(re.findall(r'\b((?:references|scripts|assets)/[\w.\-]+\.\w+)', t))

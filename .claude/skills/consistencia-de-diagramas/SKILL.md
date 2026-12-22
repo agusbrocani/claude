@@ -1,13 +1,18 @@
 ---
 name: consistencia-de-diagramas
-description: Supervisa que los diagramas, las especificaciones y las skills que los hacen (casos de uso, especificación, clases y las que se agreguen) sean consistentes entre sí. Usar siempre que se pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar algo, con esas palabras o cualquier sinónimo, en cualquiera de esos documentos si existe otro del mismo sistema, o en cualquiera de esas skills, para llevar el cambio a los relacionados, aunque no se pida revisar. También cuando se pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
+description: Supervisa que los diagramas, las especificaciones y las skills relacionadas (las que los hacen y las que deciden el análisis, el diseño o los patrones) sean consistentes entre sí. Usar siempre que se pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar algo, con esas palabras o cualquier sinónimo, en cualquiera de esos documentos si existe otro del mismo sistema, o en cualquiera de esas skills, para llevar el cambio a los relacionados, aunque no se pida revisar. También cuando se pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
 ---
 
 # Consistencia de diagramas
 
 Un cambio en cualquier diagrama o especificación, o en la skill que los hace, puede afectar a los demás. Cada skill responde sólo por su diagrama y no sabe que las otras existen; ésta es la única que conoce al conjunto y la **única fuente del mapeo**.
 
-**Alcance:** toda skill cuyo nombre empiece con `diagrama-` o `especificacion-`. DCU es el diagrama de casos de uso.
+**Alcance**, según cómo empieza el nombre:
+
+- **Las que hacen un documento:** `diagrama-` y `especificacion-`. Se comparan sus documentos y sus reglas.
+- **Las que deciden:** `analisis-` y `patrones-`. No hacen un documento, así que se comparan sólo sus reglas.
+
+DCU es el diagrama de casos de uso.
 
 ## Recursos
 
@@ -54,12 +59,14 @@ Nunca decir que quedó consistente sin haber corrido la verificación sobre las 
 
 Cada skill tiene su propia versión, para no depender de otra. Si una cambia, revisar las que se indican:
 
-- **Qué es el actor principal, el secundario y un sistema externo:** DCU y especificación.
-- **Cuándo un caso es Include, Extend o de objetivo de usuario:** todas.
-- **Cómo se nombra un caso de uso:** DCU, y los métodos de los controladores en clases.
-- **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** todas.
-- **Dudas y supuestos en el chat, no en el documento:** todas.
-- **El ejemplo de referencia**, el Instituto de Jardinería: todas.
+- **Qué es el actor principal, el secundario o de apoyo, y un sistema externo:** análisis, DCU y especificación.
+- **Cuándo un caso es Include, Extend o de objetivo de usuario:** análisis, y cómo se muestra en DCU y especificación.
+- **Cómo se nombra un caso de uso:** análisis, DCU, y los métodos de los controladores en clases.
+- **Qué es composición, agregación y asociación, y cuál va ante la duda:** patrones y clases.
+- **Qué pide cada patrón GoF y qué GRASP lo justifica:** entre las de patrones.
+- **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** las que hacen un documento.
+- **Dudas y supuestos en el chat, no en el documento:** las que hacen un documento.
+- **El ejemplo de referencia**, el Instituto de Jardinería: las que hacen un documento.
 
 ## Si se agrega una skill de otro diagrama
 
