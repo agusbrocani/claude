@@ -133,7 +133,7 @@ class CasosDeUso:
             for i, r in enumerate(renglones):
                 s += f'<text x="{x}" y="{y+5.5+(i-(len(renglones)-1)/2)*20}" text-anchor="middle">{escape(r)}</text>'
         self.formas.append(s)
-        if self.idioma == 'es' and not re.search(r'(ar|er|ir|ír)$', renglones[0].split()[0].lower()):
+        if self.idioma == 'es' and not re.search(r'(ar|er|ir|ír)(se)?$', renglones[0].split()[0].lower()):
             self.avisos.append(f'"{nombre}": el nombre debe empezar con un verbo en infinitivo')
 
     # ---------- relaciones ----------
