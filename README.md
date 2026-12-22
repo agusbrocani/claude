@@ -14,6 +14,8 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
   - [especificacion-de-casos-de-uso](#especificacion-de-casos-de-uso)
   - [diagrama-de-clases](#diagrama-de-clases)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
+- [Diseño](#diseño)
+  - [patrones-grasp-y-gof](#patrones-grasp-y-gof)
 - [Creación de skills](#creación-de-skills)
   - [creacion-de-skills](#creacion-de-skills)
 
@@ -48,10 +50,10 @@ Escribe el detalle de un caso de uso.
 
 #### diagrama-de-clases
 
-Dibuja el diagrama de clases de diseño.
+Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y referencias. No decide el diseño.
 
 - **Ejemplo de pedido:** "Hacé el diagrama de clases en Java"
-- **Colabora con:** `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
+- **Colabora con:** `patrones-grasp-y-gof`, dibuja lo que decidió, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
 - **Detalle:** [SKILL.md](.claude/skills/diagrama-de-clases/SKILL.md)
 
 #### consistencia-de-diagramas
@@ -61,6 +63,16 @@ Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un docu
 - **Ejemplo de pedido:** "Verificá la consistencia" o "Modificá, agregá o eliminá..." en cualquier documento o skill de este grupo
 - **Colabora con:** todas las de este grupo
 - **Detalle:** [SKILL.md](.claude/skills/consistencia-de-diagramas/SKILL.md)
+
+### Diseño
+
+#### patrones-grasp-y-gof
+
+Decide qué clase se ocupa de qué y lo justifica con GRASP. Propone un patrón GoF sólo si el problema encaja.
+
+- **Ejemplo de pedido:** "¿Qué patrón conviene acá?" o "Diseñá las clases de este enunciado"
+- **Colabora con:** `diagrama-de-clases`, le da el diseño justificado para dibujar
+- **Detalle:** [SKILL.md](.claude/skills/patrones-grasp-y-gof/SKILL.md)
 
 ### Creación de skills
 

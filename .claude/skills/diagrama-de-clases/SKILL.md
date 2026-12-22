@@ -1,11 +1,11 @@
 ---
 name: diagrama-de-clases
-description: Hace diagramas de clases de diseño UML según Larman y los patrones GRASP, con un estilo fijo. Usar siempre que pida un diagrama de clases, un DCD, resolver un parcial o ejercicio de diseño de software, modelar un enunciado en clases, o corregir uno de esos diagramas, aunque no nombre a Larman ni a GRASP. También para la variante en inglés o según un lenguaje (Java, C#, Python, TypeScript). No usar para diagramas de secuencia, casos de uso o entidad-relación.
+description: Dibuja diagramas de clases de diseño UML con un estilo fijo, con sus relaciones, cardinalidades y referencias. Usar siempre que pida un diagrama de clases, un DCD, pasar a diagrama un enunciado, un parcial o un diseño, o corregir uno de esos diagramas, aunque no nombre a UML. También para la variante en inglés o según un lenguaje (Java, C#, Python, TypeScript). No decide qué patrones usar. No usar para diagramas de secuencia, casos de uso o entidad-relación.
 ---
 
-# Diagramas de clases según Larman y GRASP
+# Diagramas de clases
 
-El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia de estilo. Si no aclara nada más, va todo en español y con tipos genéricos (Texto, Entero, Booleano, Fecha, Dinero).
+Dibuja un diseño, no lo decide. El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia de estilo. Si no aclara nada más, va todo en español y con tipos genéricos (Texto, Entero, Booleano, Fecha, Dinero).
 
 ## Recursos
 
@@ -21,32 +21,14 @@ El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`,
 
 ## Pasos
 
-1. **Leer el enunciado completo.** Anotar sustantivos (clases), reglas (métodos) y lo que no aclara (supuestos). Si falta la consigna, asumir que pide el diagrama de clases de diseño y decirlo.
-2. **Asignar responsabilidades** con GRASP, como se explica abajo. Si hay diagrama de casos de uso (DCU), leerlo antes: de ahí salen los métodos de los controladores.
+1. **Partir de un diseño:** clases, responsabilidades y su justificación. Si ya está definido, dibujarlo tal cual; si algo no cierra, decirlo en lugar de cambiarlo. Si sólo hay un enunciado, definir antes el diseño, con cada responsabilidad justificada con GRASP.
+2. **Nombrar los métodos de los controladores.** Si hay diagrama de casos de uso (DCU), salen de ahí.
 3. **Dibujar** con `scripts/uml.py`. Las funciones están en `references/dibujar.md`.
 4. **Corregir hasta que imprima `OK`.** `guardar` avisa por cada regla de estilo que no se cumple y por cada superposición.
 5. **Abrir la imagen y mirarla.** El control automático no ve si quedó desprolija o difícil de seguir.
 6. **Entregar** el PNG con una explicación corta.
 
 Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla como criterio, no como pedido de empezar otra cosa.
-
-## Asignar responsabilidades
-
-| Pregunta | Patrón | Dónde va |
-| --- | --- | --- |
-| ¿Quién recibe el evento del sistema? | Controlador | `Controlador...`, uno por grupo de casos de uso. Coordina y delega; no valida ni calcula |
-| ¿Quién tiene los datos para resolverlo? | Experto en Información | Esa clase del dominio |
-| ¿Quién contiene, registra o tiene los datos para inicializarlo? | Creador | Ese lo crea. Suele ser el todo de una composición |
-| ¿Cambia el comportamiento según el tipo? | Polimorfismo | Operación redefinida en las subclases, sin preguntar por el tipo |
-| ¿Experto le bajaría la cohesión al dominio? | Fabricación Pura | Clase inventada, por ejemplo un servicio de notificaciones |
-| ¿Hay un sistema externo o algo que puede variar? | Indirección, Variaciones Protegidas | Interfaz más un `Adaptador` con el nombre del sistema externo. Si lo hace el propio sistema, como un aviso interno, no hace falta ninguno de los dos |
-
-Usar Bajo Acoplamiento y Alta Cohesión para elegir entre alternativas. Los patrones de las últimas tres filas sólo si el problema los pide, porque de más complican el diseño.
-
-- **Sin gestores**, salvo que los pida: Larman no los usa. Si los pide, son Fabricaciones Puras que coordinan, y el controlador les delega. Las reglas siguen en los expertos.
-- **Controlador saturado:** si recibe demasiados eventos, dividirlo en más controladores. Si hace el trabajo, delegarlo.
-- **Un actor es una clase sólo si el sistema guarda datos de él.** Un Administrador que se da de alta lo es; el Reloj, no.
-- Una subclase se justifica por comportamiento o relaciones distintas, no sólo por el nombre.
 
 ## Métodos de los controladores
 
@@ -62,7 +44,7 @@ Usar Bajo Acoplamiento y Alta Cohesión para elegir entre alternativas. Los patr
 - **Símbolo de acceso** en cada miembro: `+` público, `-` privado, `#` protegido, `~` de paquete. Nunca la palabra.
 - **Clase y operación abstractas** en cursiva.
 - **Omitir** constructores y métodos de acceso triviales, y las dependencias por parámetro que llenarían el dibujo de líneas.
-- **Referencias abajo a la derecha**, con `referencias(x, y)`.
+- **Referencias abajo a la derecha**, con `referencias(x, y)`. Muestran sólo lo que el diagrama usa.
 - **Colores por rol:** violeta controlador, verde dominio, naranja fabricación pura e interfaces, gris enumeraciones.
 
 ## Entregar
@@ -71,9 +53,8 @@ Nombre de archivo: `diagrama-clases-<tema>.png`, con `-v2`, `-v3` en las correcc
 
 Con el diagrama, una respuesta corta y directa, con el resumen primero:
 1. Qué es y la idea central, en dos o tres frases.
-2. Tabla de responsabilidad, clase y patrón, con el motivo.
-3. Dónde chocan dos patrones y qué se priorizó, si pasa.
-4. Supuestos sobre lo que el enunciado no aclara.
+2. La justificación del diseño: responsabilidad, clase, patrón y motivo.
+3. Supuestos sobre lo que el enunciado no aclara.
 
 Si hay DCU, decir si los métodos de los controladores coinciden con los casos de uso y qué se ajustó.
 
