@@ -1,0 +1,284 @@
+"""Pruebas de los scripts de las skills.
+
+Uso: python3 -m unittest discover pruebas
+Necesitan lo mismo que las skills que dibujan: Python 3.10 o mas, Pillow y Chrome, Edge o Chromium.
+"""
+import contextlib
+import io
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+RAIZ = Path(__file__).resolve().parent.parent
+SKILLS = RAIZ / '.claude' / 'skills'
+CLASES, CASOS = SKILLS / 'diagrama-de-clases', SKILLS / 'diagrama-de-casos-de-uso'
+ESPEC, CONSISTENCIA = SKILLS / 'especificacion-de-casos-de-uso', SKILLS / 'consistencia-de-diagramas'
+for d in (CLASES, CASOS, ESPEC, CONSISTENCIA):
+    sys.path.insert(0, str(d / 'scripts'))
+
+import casos_de_uso
+import uml
+import verificar_especificacion as espec
+import verificar_sistema as sistema
+
+EJEMPLO = (ESPEC / 'references' / 'ejemplo.md').read_text(encoding='utf-8')
+
+
+def guardar(d):
+    """Guarda sin abrir el navegador y devuelve los avisos."""
+    d._png = lambda svg, ruta: None
+    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()), contextlib.suppress(SystemExit):
+        d.guardar(str(Path(t) / 'd.png'))
+    return d.avisos
+
+
+def correr(*args, cwd=None):
+    return subprocess.run([sys.executable, '-B', *map(str, args)], cwd=cwd, capture_output=True, text=True, encoding='utf-8')
+
+
+class NombresDeCasos(unittest.TestCase):
+    def avisos(self, nombre):
+        d = casos_de_uso.CasosDeUso(1500, 900)
+        d.caso('C', 500, 300, nombre)
+        return [a for a in d.avisos if 'infinitivo' in a]
+
+    def test_acepta_infinitivos(self):
+        for n in ('Solicitar Préstamo', 'Vender Entrada', 'Emitir Factura', 'Freír Papas'):
+            self.assertEqual(self.avisos(n), [], n)
+
+    def test_acepta_reflexivos(self):
+        for n in ('Registrarse', 'Inscribirse a Curso', 'Inscribirse\na Curso', 'Reponerse'):
+            self.assertEqual(self.avisos(n), [], n)
+
+    def test_rechaza_lo_que_no_es_infinitivo(self):
+        for n in ('Registro de Socio', 'Préstamos', 'Registra Socio', 'Clase de Yoga', 'Envase Nuevo', 'Se Registra', 'Registrarme'):
+            self.assertTrue(self.avisos(n), n)
+
+
+class Cardinalidades(unittest.TestCase):
+    def avisos(self, a, b):
+        d = uml.Diagrama(900, 400)
+        d.clase('A', 40, 40, 'Pedido')
+        d.clase('B', 600, 40, 'Linea')
+        d.relacion('A', 'B', 'Tiene', a, b, [('der', 60), ('izq', 60)])
+        return [x for x in d.avisos if 'cardinalidad' in x]
+
+    def test_acepta_las_validas(self):
+        for c in ('1', '4', '0..1', '2..5', '3..3', '0..*', '1..*', '0..* {ordenada}', '1..* {sin repetidos}', '9..10'):
+            self.assertEqual(self.avisos('1', c), [], c)
+            self.assertEqual(self.avisos(c, '1'), [], c)
+
+    def test_rechaza_las_invalidas(self):
+        for c in ('banana', '3..1', '10..9', '*', '* {ordenada}', '*..1', '', None, '1..', '..1', '1...*', '1..n', '-1', '0,1', '1 ordenada'):
+            self.assertTrue(self.avisos('1', c), c)
+            self.assertTrue(self.avisos(c, '1'), c)
+
+
+class Especificacion(unittest.TestCase):
+    def avisos(self, *cambios):
+        t = EJEMPLO
+        for a, b in cambios:
+            self.assertIn(a, t)
+            t = t.replace(a, b, 1)
+        with tempfile.TemporaryDirectory() as c:
+            f = Path(c) / 'e.md'
+            f.write_text(t, encoding='utf-8')
+            self.resumen = espec.resumir(f)
+            return espec.verificar(f)
+
+    def paso8(self, texto):
+        return self.avisos(('El **sistema** **muestra** el resumen de la devolución.', texto))
+
+    def test_ejemplo_aprobado(self):
+        self.assertEqual(self.avisos(), [])
+
+    def test_rechaza_acciones_internas(self):
+        for t in ('El sistema persiste la devolución en la base de datos.', 'El **sistema** **almacena** la devolución.',
+                  'El sistema graba la devolución.', 'El sistema crea la devolución.', 'El sistema marca el préstamo como devuelto.',
+                  'El sistema comprueba la condición.', 'El sistema muestra el resumen y elimina el préstamo.',
+                  'El sistema registra la devolución.', 'El sistema deja la devolución en la base de datos.'):
+            self.assertTrue(any('interno' in a for a in self.paso8(t)), t)
+
+    def test_rechaza_acciones_internas_en_alternativos(self):
+        av = self.avisos(('**muestra** el mensaje *“Describa el daño”*.', '**guarda** el daño.'))
+        self.assertTrue(any('interno' in a for a in av))
+
+    def test_no_avisa_de_mas(self):
+        for t in ('El sistema muestra la patente, la marca y el modelo.', 'El sistema muestra la patente, marca y modelo.',
+                  'El sistema muestra la consulta, la reserva y la orden.', 'El sistema muestra el mensaje *“Se guarda el lunes”*.',
+                  'El sistema imprime el comprobante.', 'El sistema muestra una fecha válida y carga los turnos.'):
+            self.assertEqual(self.paso8(t), [], t)
+
+    def test_fecha(self):
+        for f in ('01/01/2026', '29/02/2028', '31/12/2025'):
+            self.assertEqual(self.avisos(('22/12/2026', f)), [], f)
+        for f in ('ayer', '31/02/2026', '29/02/2026', '2026-12-22', '1/1/2026', '22/12/26', '12/22/2026', '22/12/2026 aprox.', '[DD/MM/AAAA]'):
+            self.assertTrue(any('fecha' in a.lower() for a in self.avisos(('22/12/2026', f))), f)
+
+    def precondicion(self, texto):
+        m = re.search(r'## Precondiciones\n\n(.*?)\n\n', EJEMPLO, re.S)
+        return self.avisos((m[1], texto))
+
+    def test_precondicion_con_estado(self):
+        self.assertEqual(self.precondicion('- Solicitar Préstamo: el socio tiene un préstamo activo'), [])
+        self.assertEqual(self.resumen['precondiciones'], ['Solicitar Préstamo'])
+
+    def test_estado_con_comas(self):
+        self.assertEqual(self.precondicion('- Solicitar Préstamo: el socio tiene un préstamo activo, vencido o no; sin devolver\n'
+                                           '- Iniciar Sesión: el Encargado está identificado'), [])
+        self.assertEqual(self.resumen['precondiciones'], ['Solicitar Préstamo', 'Iniciar Sesión'])
+
+    def test_precondicion_sin_estado(self):
+        for t in ('- Solicitar Préstamo', '- Solicitar Préstamo:', '- Iniciar Sesión: identificado\n- Solicitar Préstamo'):
+            av = self.precondicion(t)
+            self.assertEqual(len([a for a in av if 'estado' in a and 'Solicitar Préstamo' in a]), 1, t)
+            self.assertIn('Solicitar Préstamo', self.resumen['precondiciones'])
+
+    def test_sin_precondiciones(self):
+        for t in ('- No tiene', 'No tiene', '- No tiene.'):
+            self.assertEqual(self.precondicion(t), [], t)
+            self.assertEqual(self.resumen['precondiciones'], [], t)
+
+
+class CodigoDeSalida(unittest.TestCase):
+    """Con avisos terminan con error, pero despues de dejar la imagen y el resumen. Una NOTA no es un error."""
+    BIEN = {
+        'uml': "d=Diagrama(900,400)\nd.clase('A',40,40,'Pedido')\nd.clase('B',600,40,'Linea')\n"
+               "d.interfaz('I',300,250,'Canal',['+ enviar()'])\nd.relacion('A','B','Tiene','1','1..*',[('der',60),('izq',60)])\n"
+               "d.relacion('A','I','Usa','1','1',[('abajo',100),(None,300),('izq',300)])\n",
+        'casos_de_uso': "d=CasosDeUso(1500,700)\nd.limite(300,40,900,500,'Sistema')\nd.actor('S',100,200,'Socio')\n"
+                        "d.caso('C',600,200,'Pedir Turno')\nd.caso('V',1000,200,'Ver Agenda',subfuncion=True)\n"
+                        "d.comunica('S','C')\nd.incluye('C','V')\n",
+    }
+    MAL = {'uml': "d.clase('S',40,250,'Suelta')\n", 'casos_de_uso': "d.actor('X',100,450,'Nadie')\n"}
+
+    def dibujar(self, modulo, extra=''):
+        carpeta = {'uml': CLASES, 'casos_de_uso': CASOS}[modulo] / 'scripts'
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / 's.py').write_text(f'import sys\nsys.path.insert(0, {str(carpeta)!r})\nfrom {modulo} import *\n'
+                                          f"{self.BIEN[modulo]}{extra}d.guardar('d.png')\n", encoding='utf-8')
+            r = correr('s.py', cwd=t)
+            img, res = Path(t) / 'd.png', Path(t) / 'd.resumen.json'
+            self.assertTrue(img.exists() and img.stat().st_size > 1000, r.stderr)
+            self.assertEqual(bool(json.loads(res.read_text(encoding='utf-8'))['avisos']), bool(extra), r.stdout)
+            return r
+
+    def test_ok_y_nota(self):
+        for m in self.BIEN:
+            r = self.dibujar(m)
+            self.assertIn('NOTA', r.stdout, m)
+            self.assertEqual(r.returncode, 0, m + r.stdout)
+
+    def test_con_avisos(self):
+        for m in self.BIEN:
+            r = self.dibujar(m, self.MAL[m])
+            self.assertIn('AVISO', r.stdout, m)
+            self.assertNotEqual(r.returncode, 0, m)
+            self.assertNotIn('Traceback', r.stderr, m)
+
+
+class Clases(unittest.TestCase):
+    def diagrama(self, metodos=(), pasos=None):
+        d = uml.Diagrama(1100, 760)
+        d.clase('C', 40, 40, 'ControladorPagos', [], ['+ responderPresupuesto(c)', *metodos], 'controlador', ancho=300)
+        d.clase('O', 40, 240, 'Orden', ['- total: Dinero'], ancho=200)
+        d.interfaz('M', 620, 40, 'MedioDePago', ['+ cobrar(importe)'], ancho=220)
+        d.clase('E', 500, 300, 'Efectivo', [], ['+ cobrar(importe)'], 'fabricacion', ancho=180)
+        d.clase('T', 760, 300, 'Tarjeta', [], ['+ cobrar(importe)'], 'fabricacion', ancho=180)
+        d.relacion('C', 'O', 'Consulta', '1', '1', [('abajo', 140), ('arriba', 140)])
+        d.relacion('C', 'M', 'Cobra con', '1', '1..*', [('der', 90), ('izq', 90)])
+        d.implementa(['E', 'T'], 'M')
+        d.referencias(600, 520)
+        d.verificar_casos(['Responder Presupuesto'], **({'pasos': pasos} if pasos else {}))
+        return guardar(d)
+
+    def test_varias_clases_implementan_una_interfaz(self):
+        self.assertEqual(self.diagrama(), [])
+
+    def test_consulta_que_respalda_un_paso(self):
+        m = ['+ consultarPresupuesto(c)']
+        self.assertEqual(self.diagrama(m, {'Responder Presupuesto': ['consultarPresupuesto']}), [])
+        self.assertTrue(self.diagrama(m))
+        self.assertTrue(self.diagrama((), {'Responder Presupuesto': ['consultarPresupuesto']}))
+
+
+class Sistema(unittest.TestCase):
+    """Un sistema consistente da OK, y cada inconsistencia da un aviso."""
+    def setUp(self):
+        leer = lambda f: json.loads(f.read_text(encoding='utf-8'))
+        self.d = leer(CASOS / 'assets' / 'ejemplo-base.resumen.json')
+        self.c = leer(CLASES / 'assets' / 'ejemplo-base.resumen.json')
+        self.e = leer(ESPEC / 'references' / 'ejemplo.resumen.json')
+
+    def avisos(self):
+        with tempfile.TemporaryDirectory() as t:
+            rutas = []
+            for n, j in (('d', self.d), ('c', self.c), ('e', self.e)):
+                rutas.append(Path(t) / f'{n}.resumen.json')
+                rutas[-1].write_text(json.dumps(j), encoding='utf-8')
+            partes, mal = sistema.leer(rutas)
+            return mal + sistema.comparar(*partes)
+
+    def test_ejemplos_consistentes(self):
+        self.assertEqual(self.avisos(), [])
+
+    def test_inconsistencias(self):
+        def cambio(f):
+            self.setUp()
+            f()
+            return self.avisos()
+        casos = {
+            'metodo renombrado': lambda: self.c['controladores']['ControladorPrestamos'].__setitem__(1, 'devolver'),
+            'metodo de mas': lambda: self.c['controladores']['ControladorPrestamos'].append('emitirReporte'),
+            'actor distinto': lambda: self.e.update(principales=['Socio Nuevo']),
+            'caso que no esta': lambda: self.e.update(nombre='Devolver Recurso'),
+            'punto de extension distinto': lambda: self.e.update(puntos=['Otro']),
+            'include que falta': lambda: self.e.update(incluidos=[]),
+            'precondicion que no es un caso': lambda: self.e.update(precondiciones=['Prestar']),
+            'externo sin unir': lambda: self.e.update(externos=['Banco']),
+            'tipo que no coincide': lambda: self.e.update(tipo='Include'),
+            'externo unido y no nombrado': lambda: (self.d['comunica'].append(['WhatsApp', 'Registrar Devolución']),
+                                                   self.e.update(texto=self.e['texto'] + ' WhatsApp')),
+        }
+        for n, f in casos.items():
+            self.assertTrue(cambio(f), n)
+
+    def test_consulta_declarada(self):
+        self.c['controladores']['ControladorPrestamos'].append('consultarPrestamos')
+        self.c['pasos'] = {'Registrar Devolución': ['consultarPrestamos']}
+        self.assertEqual(self.avisos(), [])
+
+
+class Controles(unittest.TestCase):
+    """Los validadores y los ejemplos de referencia dan OK."""
+    def test_validadores(self):
+        carpetas = sorted(p.parent for p in SKILLS.glob('*/SKILL.md'))
+        for args in ((SKILLS / 'creacion-de-skills/scripts/validar_skill.py', *carpetas),
+                     (CONSISTENCIA / 'scripts/verificar_skills.py',)):
+            r = correr(*args)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_ejemplos_al_dia(self):
+        for d in (CLASES, CASOS):
+            with tempfile.TemporaryDirectory() as t:
+                r = correr('ejemplo_base.py', Path(t) / 'e.png', cwd=d / 'scripts')
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((Path(t) / 'e.resumen.json').read_text(encoding='utf-8'),
+                                 (d / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), d.name)
+
+    def test_readme_nombra_todas_las_skills(self):
+        t = (RAIZ / 'README.md').read_text(encoding='utf-8')
+        reales = {p.parent.name for p in SKILLS.glob('*/SKILL.md')}
+        self.assertEqual(set(re.findall(r'^#### ([\w-]+)$', t, re.M)), reales)
+        self.assertEqual(set(re.findall(r'\]\(#([\w-]+)\)', t)) & reales, reales)
+        for r in re.findall(r'\]\((?!#|http)([^)]+)\)', t):
+            self.assertTrue((RAIZ / r).exists(), r)
+
+
+if __name__ == '__main__':
+    unittest.main()
