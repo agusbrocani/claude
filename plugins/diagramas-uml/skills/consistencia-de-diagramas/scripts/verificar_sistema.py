@@ -1,0 +1,239 @@
+"""Compara entre si los diagramas y especificaciones de un mismo sistema. Puede faltar cualquiera.
+
+Uso: python3 verificar_sistema.py archivo_o_carpeta ... [--viejo "Nombre"] [--viejo "Cliente=Cliente Mayorista"]
+
+Lee los *.resumen.json que deja cada script al dibujar o verificar (ver references/resumenes.md). En los demas
+archivos que se le pasen, y en los resumenes, --viejo busca menciones de un nombre que se reemplazo o se quito.
+Si el nombre nuevo contiene al viejo, pasar los dos con un igual.
+Imprime OK o un AVISO por problema, y una NOTA por lo que falta y puede ser a proposito. No entiende el
+contenido: datos, reglas y postcondiciones hay que leerlos.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+SUFIJO = '.resumen.json'
+CAMPOS = {
+    'casos-de-uso': {'casos', 'actores', 'comunica', 'incluye', 'extiende', 'avisos'},
+    'especificacion': {'nombre', 'tipo', 'principales', 'secundarios', 'incluidos', 'puntos', 'precondiciones', 'externos', 'texto', 'avisos'},
+    'clases': {'clases', 'controladores', 'casos', 'gestionar', 'avisos'},
+}
+
+
+def plano(t):
+    """Para comparar nombres sin importar mayusculas, tildes, espacios ni guiones bajos."""
+    t = t.lower().replace('ñ', 'ni').translate(str.maketrans('áéíóúü', 'aeiouu'))
+    return re.sub(r'[\W_]', '', t)
+
+
+def leer(rutas):
+    """Agrupa los resumenes por tipo. Devuelve (partes, avisos), con partes listas para comparar()."""
+    av, por = [], {}
+    for r in rutas:
+        try:
+            j = json.loads(r.read_text(encoding='utf-8'))
+        except ValueError:
+            av.append(f'{r.name}: no se puede leer; volver a correr el script que lo genera')
+            continue
+        t = j.get('diagrama')
+        if t not in CAMPOS:
+            av.append(f'{r.name}: tipo de diagrama "{t}" que esta skill no sabe comparar')
+        elif CAMPOS[t] - set(j):
+            av.append(f'{r.name}: al resumen le falta {", ".join(sorted(CAMPOS[t] - set(j)))}; cambio la skill que lo genera')
+        else:
+            por.setdefault(t, []).append(j)
+    for t in ('casos-de-uso', 'clases'):
+        if len(por.get(t, ())) > 1:
+            av.append(f'hay mas de un resumen de {t}; pasar solo el vigente')
+    d, c = por.get('casos-de-uso'), por.get('clases')
+    return (preparar_dcu(d[0]) if d else None, preparar_clases(c[0]) if c else None,
+            [preparar_especificacion(e) for e in por.get('especificacion', ())]), av
+
+
+def preparar_dcu(j):
+    return {'casos': {c['nombre']: c['subfuncion'] for c in j['casos']},
+            'puntos': {c['nombre']: set(c['puntos']) for c in j['casos']},
+            'actores': {a['nombre'] for a in j['actores']},
+            'externos': {a['nombre'] for a in j['actores'] if a['externo']},
+            'une': {tuple(x) for x in j['comunica']}, 'incluye': {tuple(x) for x in j['incluye']},
+            'extiende': {tuple(x) for x in j['extiende']}, 'avisos': j['avisos']}
+
+
+def preparar_clases(j):
+    return {'metodos': {plano(m): f'{c}.{m}' for c, ms in j['controladores'].items() for m in ms},
+            'nombres': set(j['clases']), 'casos': j['casos'], 'gestionar': j['gestionar'], 'avisos': j['avisos']}
+
+
+def preparar_especificacion(j):
+    return {**j, **{k: set(j[k]) for k in ('incluidos', 'puntos', 'precondiciones', 'externos')}}
+
+
+def comparar(dcu=None, clases=None, esp=()):
+    av = [f'diagrama de casos de uso: {x}' for x in (dcu or {}).get('avisos', ())]
+    av += [f'diagrama de clases: {x}' for x in (clases or {}).get('avisos', ())]
+    por = {}
+    for e in esp:
+        av += [f'especificacion "{e["nombre"]}": {x}' for x in e['avisos']]
+        if e['nombre'] in por:
+            av.append(f'hay dos especificaciones de "{e["nombre"]}"')
+        por[e['nombre']] = e
+    entre_especificaciones(por, av)
+    if dcu:
+        for n, e in por.items():
+            especificacion_con_dcu(n, e, dcu, av)
+    if clases and (dcu or por):
+        clases_con_casos(clases, dcu, por, av)
+    return list(dict.fromkeys(av))
+
+
+def entre_especificaciones(por, av):
+    def exige(n):
+        """Todas las precondiciones de un caso, directas e indirectas, de las que tienen especificacion."""
+        r, cola = set(), [n]
+        while cola:
+            c = cola.pop()
+            nuevas = (por[c]['precondiciones'] if c in por else set()) - r
+            r |= nuevas
+            cola += nuevas
+        return r
+    for n, e in por.items():
+        pre = e['precondiciones']
+        if n in exige(n):
+            av.append(f'especificacion "{n}": termina siendo precondicion de si misma')
+            continue
+        for p in sorted(pre):
+            for q in sorted(pre - {p}):
+                if p in exige(q):
+                    av.append(f'especificacion "{n}": la precondicion "{p}" no es inmediata, ya la exige "{q}"')
+        for i in sorted(e['incluidos']):
+            if i in por and por[i]['tipo'] == 'Extend':
+                av.append(f'especificacion "{i}": es Tipo Extend y "{n}" lo incluye')
+
+
+def especificacion_con_dcu(n, e, d, av):
+    q = f'especificacion "{n}"'
+    if n not in d['casos']:
+        av.append(f'{q}: ese caso no esta en el DCU')
+        return
+    # Tipo
+    extiende = {x for x, _, _ in d['extiende']}
+    incluido = {x for _, x in d['incluye']}
+    bien = {'Base'} if not d['casos'][n] else ({'Extend'} if n in extiende else set()) | ({'Include'} if n in incluido else set())
+    if bien and e['tipo'] not in bien:
+        av.append(f'{q}: es Tipo {e["tipo"]} y en el DCU es {" o ".join(sorted(bien))}')
+    # Actores. A un caso de subfuncion lo dispara el actor de alguno de los que lo usan
+    usan, cola = {n}, [n]
+    while cola:
+        c = cola.pop()
+        for b in {b for b, i in d['incluye'] if i == c} | {b for x, b, _ in d['extiende'] if x == c}:
+            if b not in usan:
+                usan.add(b)
+                cola.append(b)
+    for a in e['principales']:
+        if a not in d['actores']:
+            av.append(f'{q}: el actor "{a}" no esta en el DCU')
+        elif not any((a, c) in d['une'] for c in (usan if d['casos'][n] else {n})):
+            av.append(f'{q}: el actor principal "{a}" no esta unido al caso en el DCU')
+    for a in e['secundarios']:
+        if (a, n) not in d['une']:
+            av.append(f'{q}: el actor secundario "{a}" no esta unido al caso en el DCU')
+    for a in sorted(a for a, c in d['une'] if c == n and a not in e['texto']):
+        av.append(f'{q}: el actor "{a}" esta unido al caso en el DCU y no se lo nombra')
+    for x in sorted(e['externos']):
+        if (x, n) not in d['une']:
+            av.append(f'{q}: se comunica con "{x}", que no esta unido al caso en el DCU')
+    # Include, extend y precondiciones
+    for x in sorted(e['incluidos'] ^ {i for b, i in d['incluye'] if b == n}):
+        av.append(f'{q}: el include de "{x}" no coincide con el DCU')
+    for x in sorted(e['puntos'] ^ d['puntos'][n]):
+        av.append(f'{q}: el punto de extension "{x}" no coincide con el DCU')
+    for x in sorted(e['precondiciones'] - set(d['casos'])):
+        av.append(f'{q}: la precondicion "{x}" no esta en el DCU')
+
+
+def clases_con_casos(c, d, por, av):
+    es_gestion = lambda n: n in c['gestionar'] or re.match(r'(Gestionar|Manage) ', n)
+    con_metodo = {n for n, sub in d['casos'].items() if not sub} if d else {n for n, e in por.items() if e['tipo'] == 'Base'}
+    sin_metodo = {n for n, sub in d['casos'].items() if sub} if d else {n for n, e in por.items() if e['tipo'] in ('Include', 'Extend')}
+    for n in sorted(con_metodo):
+        if not es_gestion(n) and plano(n) not in c['metodos']:
+            av.append(f'clases: ningun controlador tiene un metodo con el nombre del caso "{n}"')
+        if es_gestion(n) and not c['gestionar'].get(n):
+            av.append(f'clases: no se indicaron las operaciones de "{n}"')
+    for n in sorted(sin_metodo):
+        if plano(n) in c['metodos']:
+            av.append(f'clases: {c["metodos"][plano(n)]} es un caso de subfuncion; lo resuelven los objetos, no el controlador')
+    for n, ops in c['gestionar'].items():
+        av += [f'clases: falta el metodo "{o}" del caso "{n}"' for o in ops if plano(o) not in c['metodos']]
+    if d:
+        if c['casos'] is None:
+            av.append('clases: hay DCU y no se indicaron sus casos al dibujar')
+        for n in sorted((set(c['casos'] or ()) | set(c['gestionar'])) - con_metodo):
+            av.append(f'clases: "{n}" no es un caso del DCU iniciado por un actor')
+        ops = {plano(o) for v in c['gestionar'].values() for o in v} | {plano(n) for n in con_metodo | sin_metodo}
+        av += [f'clases: {m} no corresponde a ningun caso del DCU' for p, m in c['metodos'].items() if p not in ops]
+    # Sistemas externos y adaptadores
+    externos = set(d['externos']) if d else set().union(*(e['externos'] for e in por.values()))
+    adap = {plano(re.sub(r'^Adaptador|Adapter$', '', x)): x for x in c['nombres'] if re.match(r'Adaptador|\w+Adapter$', x)}
+    for x in sorted(externos):
+        if plano(x) not in adap:
+            av.append(f'clases: no hay un adaptador para el sistema externo "{x}"')
+    if d:
+        for p, x in adap.items():
+            if p not in {plano(e) for e in externos}:
+                av.append(f'clases: {x} no corresponde a ningun sistema externo del DCU')
+
+
+def notas(dcu=None, clases=None, esp=()):
+    """Lo que falta y puede ser a proposito: no todos los casos se especifican."""
+    r, con = [], {e['nombre'] for e in esp}
+    if dcu and esp:
+        r += [f'"{n}" esta en el DCU y no tiene especificacion' for n in sorted(set(dcu['casos']) - con)]
+    if clases and esp and not dcu:
+        ops = {plano(o) for v in clases['gestionar'].values() for o in v} | {plano(n) for n in con}
+        r += [f'{m} no corresponde a ninguna especificacion' for p, m in clases['metodos'].items() if p not in ops]
+    return r
+
+
+def buscar_viejo(nombre, archivos):
+    """Menciones de un nombre reemplazado, tambien dentro de otro, como en registrarX.
+
+    Con "Viejo=Nuevo" no cuenta las que ya son parte del nuevo, por si uno contiene al otro.
+    """
+    sin = lambda t: t.lower().translate(str.maketrans('áéíóúüñ', 'aeiouun'))
+    patron = lambda t: r'(?:\\n|[\s_\-])*'.join(map(re.escape, sin(t).split()))
+    viejo, _, nuevo = nombre.partition('=')
+    r = []
+    for f in archivos:
+        for i, l in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+            t = re.sub(patron(nuevo), '', sin(l)) if nuevo else sin(l)
+            for m in re.finditer(patron(viejo), t):
+                r.append(f'{f.name}, linea {i}: todavia dice "{viejo}": ...{t[max(0, m.start() - 30):m.end() + 30].strip()}...')
+    return r
+
+
+def main():
+    a = argparse.ArgumentParser(usage=__doc__)
+    a.add_argument('rutas', type=Path, nargs='+')
+    a.add_argument('--viejo', action='append', default=[])
+    o = a.parse_args()
+    archivos = [f for r in o.rutas for f in (sorted(r.rglob('*' + SUFIJO)) if r.is_dir() else [r])]
+    partes, av = leer([f for f in archivos if f.name.endswith(SUFIJO)])
+    d, c, e = partes
+    print('Se comparan:', ', '.join(x for x in ('diagrama de casos de uso' if d else '', f'{len(e)} especificaciones' if e else '',
+                                                'diagrama de clases' if c else '') if x) or 'nada')
+    av += comparar(*partes)
+    for v in o.viejo:
+        av += buscar_viejo(v, archivos)
+    for x in av:
+        print('AVISO:', x)
+    for x in notas(*partes):
+        print('NOTA:', x)
+    print('OK' if not av else f'{len(av)} avisos')
+    return bool(av)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

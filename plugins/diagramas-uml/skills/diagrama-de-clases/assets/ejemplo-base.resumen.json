@@ -1,0 +1,218 @@
+{
+ "diagrama": "clases",
+ "clases": {
+  "ControladorVencimientos": [
+   "+ controlarVencimientos(hoy: Fecha)"
+  ],
+  "ControladorPrestamos": [
+   "+ solicitarPrestamo(dni, codigo): Prestamo",
+   "+ registrarDevolucion(dni, codigo, condicion, obs, cargo)",
+   "+ reservarRecurso(dni, codigo): Reserva",
+   "+ cancelarReserva(dni, codigo)"
+  ],
+  "ControladorAdministracion": [
+   "+ registrarAlumno(datos)",
+   "+ registrarProfesor(datos)",
+   "+ cambiarEstadoSocio(dni, estado)",
+   "+ registrarLibro(datos)",
+   "+ registrarHerramienta(datos, tipo)",
+   "+ registrarRevistaDigital(datos)",
+   "+ enviarAMantenimiento(codigo)",
+   "+ reincorporarRecurso(codigo)"
+  ],
+  "ServicioNotificaciones": [
+   "+ avisarPrestamoPorVencer(socio, prestamo)",
+   "+ avisarPrestamoVencido(socio, prestamo)",
+   "+ avisarRecursoDisponible(reserva, recurso)",
+   "+ avisarReservaPorVencer(reserva, recurso)"
+  ],
+  "CanalDeMensajes": [
+   "+ enviar(celular, texto)"
+  ],
+  "AdaptadorWhatsApp": [
+   "+ enviar(celular, texto)"
+  ],
+  "Instituto": [
+   "- nombre: Texto",
+   "- multaPorDia: Dinero",
+   "+ registrarAlumno(datos): Alumno",
+   "+ registrarProfesor(datos): Profesor",
+   "+ buscarSocio(dni): Socio [0..1]",
+   "+ socios(): Socio [0..*]",
+   "+ buscarRecurso(codigo): Recurso [0..1]",
+   "+ recursosReservados(): Recurso [0..*]"
+  ],
+  "Catalogo": [
+   "+ registrarLibro(datos): Libro",
+   "+ registrarHerramienta(datos, tipo): Herramienta",
+   "+ registrarRevistaDigital(datos): RevistaDigital",
+   "+ buscar(codigo): Recurso [0..1]",
+   "+ reservados(): Recurso [0..*]"
+  ],
+  "Socio": [
+   "- nombre: Texto",
+   "- dni: Texto",
+   "- celular: Texto",
+   "- correo: Texto",
+   "- estado: EstadoSocio",
+   "- MAX_PRESTAMOS: Entero = 10 {constante}",
+   "+ solicitarPrestamo(recurso, hoy): Prestamo",
+   "+ puedePedirPrestado(): Booleano",
+   "+ prestamosActivos(): Prestamo [0..10]",
+   "+ prestamoActivoDe(recurso): Prestamo [0..1]",
+   "+ cambiarEstado(estado)",
+   "+ diasDePrestamo(): Entero"
+  ],
+  "Reserva": [
+   "- fechaCreacion: Fecha",
+   "- fechaLimite: Fecha [0..1]",
+   "- estado: EstadoReserva",
+   "+ habilitarRetiro(limite: Fecha)",
+   "+ concretar()",
+   "+ vencer()",
+   "+ cancelar()",
+   "+ esDe(socio): Booleano",
+   "+ estaVencida(hoy): Booleano",
+   "+ porVencer(hoy): Booleano"
+  ],
+  "Recurso": [
+   "- codigo: Texto",
+   "- descripcion: Texto",
+   "- estado: EstadoRecurso",
+   "+ disponiblePara(socio): Booleano",
+   "+ puedePrestarseA(socio): Booleano",
+   "+ prestarA(socio)",
+   "+ recibir(devolucion): Reserva [0..1]",
+   "+ liberar(hoy): Reserva [0..1]",
+   "+ reservar(socio, hoy): Reserva",
+   "+ cancelarReserva(socio, hoy): Reserva [0..1]",
+   "+ vencerReserva(hoy): Reserva [0..1]",
+   "+ enviarAMantenimiento()",
+   "+ plazoMaximo(): Entero [0..1]",
+   "+ requiereDevolucion(): Booleano"
+  ],
+  "Prestamo": [
+   "- fechaInicio: Fecha",
+   "- fechaVencimiento: Fecha",
+   "- calcularVencimiento(diasSocio): Fecha",
+   "+ estaActivo(): Booleano",
+   "+ estaVencido(hoy): Booleano",
+   "+ porVencer(hoy): Booleano",
+   "+ diasDeAtraso(fecha): Entero",
+   "+ registrarDevolucion(fecha, cond, obs, tarifa): Devolucion"
+  ],
+  "Alumno": [
+   "+ diasDePrestamo()",
+   "{ devuelve 7 }"
+  ],
+  "Profesor": [
+   "+ diasDePrestamo()",
+   "{ devuelve 15 }"
+  ],
+  "Libro": [
+   "- autor: Texto",
+   "- isbn: Texto",
+   "- editorial: Texto"
+  ],
+  "Herramienta": [
+   "- caracteristicas: Texto",
+   "+ plazoMaximo(): Entero [0..1]",
+   "+ recibir(devolucion): Reserva [0..1]"
+  ],
+  "RevistaDigital": [
+   "- editorial: Texto",
+   "- direccionAcceso: Texto",
+   "+ requiereDevolucion(): Booleano",
+   "{ devuelve falso }"
+  ],
+  "Devolucion": [
+   "- fecha: Fecha",
+   "- condicion: CondicionDevolucion [0..1]",
+   "- observacion: Texto [0..1]",
+   "+ agregarCargo(motivo, monto)",
+   "+ tieneDaño(): Booleano",
+   "+ totalCargos(): Dinero"
+  ],
+  "Cargo": [
+   "- motivo: MotivoCargo",
+   "- monto: Dinero"
+  ],
+  "TipoHerramienta": [
+   "- nombre: Texto",
+   "- esSensor: Booleano",
+   "- tieneMotor: Booleano",
+   "+ plazoMaximo(): Entero [0..1]",
+   "{ 3 si es sensor o tiene motor }"
+  ],
+  "EstadoRecurso": [
+   "Disponible",
+   "EnPrestamo",
+   "Reservado",
+   "EnMantenimiento",
+   "Inoperable"
+  ],
+  "EstadoReserva": [
+   "Pendiente",
+   "DisponibleParaRetirar",
+   "Concretada",
+   "Vencida",
+   "Cancelada"
+  ],
+  "EstadoSocio": [
+   "Habilitado",
+   "Suspendido"
+  ],
+  "CondicionDevolucion": [
+   "Bueno",
+   "Dañado",
+   "Incompleto"
+  ],
+  "MotivoCargo": [
+   "MultaPorAtraso",
+   "Daño"
+  ]
+ },
+ "controladores": {
+  "ControladorVencimientos": [
+   "controlarVencimientos"
+  ],
+  "ControladorPrestamos": [
+   "solicitarPrestamo",
+   "registrarDevolucion",
+   "reservarRecurso",
+   "cancelarReserva"
+  ],
+  "ControladorAdministracion": [
+   "registrarAlumno",
+   "registrarProfesor",
+   "cambiarEstadoSocio",
+   "registrarLibro",
+   "registrarHerramienta",
+   "registrarRevistaDigital",
+   "enviarAMantenimiento",
+   "reincorporarRecurso"
+  ]
+ },
+ "casos": [
+  "Registrar Devolución",
+  "Solicitar Préstamo",
+  "Reservar Recurso",
+  "Cancelar Reserva",
+  "Controlar Vencimientos"
+ ],
+ "gestionar": {
+  "Gestionar Socios": [
+   "registrarAlumno",
+   "registrarProfesor",
+   "cambiarEstadoSocio"
+  ],
+  "Gestionar Recursos": [
+   "registrarLibro",
+   "registrarHerramienta",
+   "registrarRevistaDigital",
+   "enviarAMantenimiento",
+   "reincorporarRecurso"
+  ]
+ },
+ "avisos": []
+}

@@ -1,0 +1,143 @@
+{
+ "diagrama": "casos-de-uso",
+ "casos": [
+  {
+   "nombre": "Registrar Devolución",
+   "subfuncion": false,
+   "puntos": [
+    "Condición de devolución"
+   ]
+  },
+  {
+   "nombre": "Gestionar Recursos",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Gestionar Socios",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Cancelar Reserva",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Reservar Recurso",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Solicitar Préstamo",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Controlar Vencimientos",
+   "subfuncion": false,
+   "puntos": []
+  },
+  {
+   "nombre": "Registrar Cargo por Daño",
+   "subfuncion": true,
+   "puntos": []
+  },
+  {
+   "nombre": "Asignar Recurso al Siguiente Socio",
+   "subfuncion": true,
+   "puntos": []
+  },
+  {
+   "nombre": "Notificar al Socio",
+   "subfuncion": true,
+   "puntos": []
+  }
+ ],
+ "actores": [
+  {
+   "nombre": "Encargado",
+   "externo": false
+  },
+  {
+   "nombre": "Socio",
+   "externo": false
+  },
+  {
+   "nombre": "Reloj",
+   "externo": false
+  },
+  {
+   "nombre": "WhatsApp",
+   "externo": true
+  }
+ ],
+ "comunica": [
+  [
+   "Encargado",
+   "Registrar Devolución"
+  ],
+  [
+   "Encargado",
+   "Gestionar Recursos"
+  ],
+  [
+   "Encargado",
+   "Gestionar Socios"
+  ],
+  [
+   "Socio",
+   "Cancelar Reserva"
+  ],
+  [
+   "Socio",
+   "Reservar Recurso"
+  ],
+  [
+   "Socio",
+   "Solicitar Préstamo"
+  ],
+  [
+   "Reloj",
+   "Controlar Vencimientos"
+  ],
+  [
+   "WhatsApp",
+   "Notificar al Socio"
+  ]
+ ],
+ "incluye": [
+  [
+   "Registrar Devolución",
+   "Asignar Recurso al Siguiente Socio"
+  ],
+  [
+   "Gestionar Recursos",
+   "Asignar Recurso al Siguiente Socio"
+  ],
+  [
+   "Cancelar Reserva",
+   "Asignar Recurso al Siguiente Socio"
+  ],
+  [
+   "Controlar Vencimientos",
+   "Asignar Recurso al Siguiente Socio"
+  ],
+  [
+   "Controlar Vencimientos",
+   "Notificar al Socio"
+  ],
+  [
+   "Asignar Recurso al Siguiente Socio",
+   "Notificar al Socio"
+  ]
+ ],
+ "extiende": [
+  [
+   "Registrar Cargo por Daño",
+   "Registrar Devolución",
+   "Condición de devolución"
+  ]
+ ],
+ "avisos": []
+}

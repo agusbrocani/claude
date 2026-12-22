@@ -1,0 +1,15 @@
+# Resúmenes
+
+Es lo único que esta skill sabe de las otras por dentro. Cada script deja un `.resumen.json` al dibujar o verificar, con lo que contiene el diagrama y nada de cómo se dibuja. Así una skill puede cambiar su código, su estilo o sus archivos sin afectar a ésta ni a las demás, siempre que su resumen siga trayendo estos campos.
+
+| `diagrama` | Campos |
+| --- | --- |
+| `casos-de-uso` | `casos` (nombre, subfuncion, puntos), `actores` (nombre, externo), `comunica` [actor, caso], `incluye` [base, incluido], `extiende` [extensión, base, etiqueta] |
+| `especificacion` | `nombre`, `tipo`, `principales`, `secundarios`, `incluidos`, `puntos`, `precondiciones`, `externos`, `texto` |
+| `clases` | `clases` {clase: miembros}, `controladores` {clase: métodos}, `casos` y `gestionar` (los del diagrama de casos de uso, si se indicaron) |
+
+Todos llevan además `avisos`: lo que el propio script encontró mal.
+
+- `externo` es verdadero sólo si un tercero le presta un servicio al sistema. El Reloj no lo es, porque inicia.
+- Si falta un campo, `verificar_sistema.py` lo dice en vez de dar por buena la comparación.
+- Un resumen es de la última vez que se corrió el script: si se editó el diagrama, correrlo de nuevo antes de comparar.

@@ -1,0 +1,22 @@
+# Dibujar con `uml.py`
+
+El script de cada diagrama va en la carpeta de trabajo, no en la skill, y empieza así:
+
+```python
+import sys
+sys.path.insert(0, '<carpeta de esta skill>/scripts')
+from uml import Diagrama
+```
+
+Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chromium. Si el navegador está en una carpeta poco común, indicarla en la variable de entorno `CHROME`.
+
+- Lienzo de referencia: 2270 × 1660 para unas 20 clases. Achicarlo si hay menos.
+- Disposición: controladores arriba, raíz y catálogo debajo, entidades al medio, subclases debajo de su clase base, servicios e interfaces a la derecha, enumeraciones a un costado.
+- `clase(id, x, y, nombre, atributos, metodos, rol)` calcula el ancho sola. También hay `interfaz` y `enumeracion`.
+- `relacion(a, b, nombre, card_a, card_b, camino, tipo)`: `a` es el todo en composición y agregación. El camino usa `('der'|'izq', y)` y `('arriba'|'abajo', x)` en los extremos, y puntos `(x, y)` en los codos.
+- Dejar 110 o más de separación donde vaya un nombre de relación en horizontal.
+- `izq`, `der`, `arriba`, `abajo` y `centro` devuelven posiciones de una clase ya puesta.
+- `verificar_casos(casos, gestionar)`: sólo si hay DCU, antes de `guardar`. `casos` son los nombres tal cual figuran en el DCU, sin los de subfunción; `gestionar` es `{'Gestionar Socios': ['registrarAlumno', ...]}`.
+- Si un nombre queda pisado, usar `nombre_en=(x, y, 'start')` o `lado='izq'`.
+
+Ejemplo completo: `scripts/ejemplo_base.py`.
