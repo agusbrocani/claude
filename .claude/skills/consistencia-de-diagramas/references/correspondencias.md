@@ -19,7 +19,7 @@
 | Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración |
 | Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta |
-| Términos del dominio | Iguales en los tres | Iguales en los tres | Iguales en los tres |
+| Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos |
 
 El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista.
 
@@ -37,7 +37,7 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | «include» nuevo | DCU: óvalo y flecha. Especificación: tabla y paso; que el base no repita los pasos del incluido. Clases: que algún objeto lo resuelva | Los pasos repetidos y las clases, no |
 | «extend» o etiqueta, nuevo o renombrado | La misma etiqueta en el óvalo, la flecha, la tabla y el paso; que el caso base siga completo sin él | Sí |
 | Un extend pasa a include, o al revés | DCU: flecha y etiqueta. Especificación: tipo de uno, tabla y paso del otro. Un include ocurre siempre: que no quede como opcional | Sí |
-| Un caso incluido pasa a iniciarlo un actor | Lo de la tabla de arriba, en los tres | Sí |
+| Un caso incluido pasa a iniciarlo un actor | Lo de la tabla de arriba, en todos | Sí |
 | Algo interno pasa a un tercero | DCU: actor. Especificación: secundario si es obligatorio, aclaración y alternativo por si falla. Clases: interfaz y adaptador | El alternativo, no |
 | Un tercero pasa a ser interno | Quitar todo lo anterior, también el alternativo de la falla | El alternativo, no |
 | Cambia el proveedor externo | DCU: nombre del actor. Especificación: tabla y aclaración. Clases: sólo el adaptador; la interfaz queda igual | Sí |

@@ -91,8 +91,6 @@ def main():
                 avisos.append(f'{k}: nombra a la skill "{ref}"; cada una se ocupa solo de lo suyo')
             elif ref not in textos:
                 avisos.append(f'{k}: nombra a "{ref}", que no existe')
-        if k != CENTRAL and CENTRAL in textos and f'`{k}`' not in textos[CENTRAL]:
-            avisos.append(f'{CENTRAL}: no incluye a {k} en su alcance')
 
     for a, b in combinations(sorted(textos), 2):
         for e in sorted(set(encabezados(todas[a])) & set(encabezados(todas[b]))):

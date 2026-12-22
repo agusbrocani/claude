@@ -7,7 +7,7 @@ description: Supervisa que los diagramas, las especificaciones y las skills que 
 
 Un cambio en cualquier diagrama o especificación, o en la skill que los hace, puede afectar a los demás. Cada skill responde sólo por su diagrama y no sabe que las otras existen; ésta es la única que conoce al conjunto y la **única fuente del mapeo**.
 
-**Alcance:** toda skill cuyo nombre empiece con `diagrama-` o `especificacion-`. Hoy son `diagrama-de-casos-de-uso` (DCU), `especificacion-de-casos-de-uso` y `diagrama-de-clases`.
+**Alcance:** toda skill cuyo nombre empiece con `diagrama-` o `especificacion-`. DCU es el diagrama de casos de uso.
 
 ## Recursos
 
@@ -55,18 +55,18 @@ Nunca decir que quedó consistente sin haber corrido la verificación sobre las 
 Cada skill tiene su propia versión, para no depender de otra. Si una cambia, revisar las que se indican:
 
 - **Qué es el actor principal, el secundario y un sistema externo:** DCU y especificación.
-- **Cuándo un caso es Include, Extend o de objetivo de usuario:** las tres.
+- **Cuándo un caso es Include, Extend o de objetivo de usuario:** todas.
 - **Cómo se nombra un caso de uso:** DCU, y los métodos de los controladores en clases.
-- **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** las tres.
-- **Dudas y supuestos en el chat, no en el documento:** las tres.
-- **El ejemplo de referencia**, el Instituto de Jardinería: las tres.
+- **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** todas.
+- **Dudas y supuestos en el chat, no en el documento:** todas.
+- **El ejemplo de referencia**, el Instituto de Jardinería: todas.
 
 ## Si se agrega una skill de otro diagrama
 
 Por ejemplo, de secuencia o de estados:
 
 1. Nombrarla `diagrama-de-` y el tipo, para que entre en el alcance.
-2. Agregar su columna y sus filas en `references/correspondencias.md`, y su nombre en el alcance de arriba.
+2. Agregar su columna y sus filas en `references/correspondencias.md`.
 3. Definir su resumen en `references/resumenes.md` y sumar la comparación a `scripts/verificar_sistema.py`.
 4. Usar el mismo ejemplo de referencia. La skill nueva no nombra a ninguna otra.
 5. Seguir los pasos de "Si cambia una skill".

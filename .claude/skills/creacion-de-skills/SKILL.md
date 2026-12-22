@@ -59,7 +59,7 @@ Es lo único que Claude ve antes de decidir si usa la skill. Por eso todo el "cu
 - **Ejemplos concretos** de entrada y salida cuando importan el estilo o el detalle. Muestran más que una descripción.
 - **Una plantilla** si la salida tiene un formato. Decir si es exacta o si se puede adaptar.
 - **Un solo término por concepto**, sin alternar sinónimos.
-- **Nada que venza**, como fechas o "la versión nueva".
+- **Nada que venza**, como fechas, "la versión nueva" o cantidades ("las tres skills"). Decir "todas", o el criterio que las define.
 - **Lo crítico, arriba.** Lo que falla seguido, con su solución.
 - **Sin sorpresas:** que no haga nada que su descripción no anticipe, ni lleve credenciales o datos personales.
 
