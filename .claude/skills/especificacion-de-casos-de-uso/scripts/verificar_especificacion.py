@@ -14,9 +14,10 @@ CAMPOS = ['Nombre', 'Tipo', 'Descripción general', 'Actor principal', 'Actor se
 SECCIONES = ['Precondiciones', 'Flujo normal', 'Postcondiciones', 'Flujos alternativos']
 IA = re.compile(r'\b(claude|chat ?gpt|gpt|gemini|copilot|openai|anthropic|codex|ia|inteligencia artificial)\b', re.I)
 INTERNOS = (r'registra|cierra|guarda|actualiza|valida|verifica|calcula|procesa|busca|persiste|almacena|graba|inserta|crea|elimina|'
-            r'borra|modifica|asigna|asocia|comprueba|chequea|determina|descuenta|base de datos')
+            r'borra|modifica|asigna|asocia|comprueba|chequea|determina|descuenta')
 # Tambien pueden ser sustantivos ("muestra la marca"): solo cuentan como primer verbo del sistema
 INTERNOS_AL_INICIO = r'marca|consulta|reserva|cambia|controla|revisa|genera'
+SUBORDINA = r'que|si|cuando|donde|quien|quienes|cual|cuales|mientras|porque'
 VACIO = {'no tiene', 'no aplica', ''}
 
 
@@ -67,9 +68,17 @@ def quien(texto, actores):
 
 
 def es_interno(texto):
-    """El sistema hace algo que el actor no ve. Lo que va entre comillas es lo que se muestra, asi que no cuenta."""
+    """El sistema hace algo que el actor no ve.
+
+    No cuenta lo que va entre comillas, que es lo que se muestra, ni el verbo que depende de un "que" o un "si":
+    en "muestra el préstamo que registra el atraso", lo que hace el sistema es mostrar.
+    """
     t = re.sub(r'"[^"]*"', '', texto)
-    return re.search(rf'\b({INTERNOS})\b', t) or re.match(rf'El sistema ({INTERNOS_AL_INICIO})\b', t)
+    if 'en la base de datos' in t or re.match(rf'El sistema ({INTERNOS_AL_INICIO})\b', t):
+        return True
+    t = re.sub(rf'\bsi ({INTERNOS})\b[^,;.]*', '', t)      # una pregunta entera: "si guarda los cambios y cierra la sesión"
+    partes = re.split(r'[,;.]| (?:y|e|o) ', t)
+    return any(re.match(rf'(?:(?!\b(?:{SUBORDINA})\b).)*?\b({INTERNOS})\b', p) for p in partes)
 
 
 def es_fecha(t):

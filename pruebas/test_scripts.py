@@ -101,7 +101,11 @@ class Especificacion(unittest.TestCase):
         for t in ('El sistema persiste la devolución en la base de datos.', 'El **sistema** **almacena** la devolución.',
                   'El sistema graba la devolución.', 'El sistema crea la devolución.', 'El sistema marca el préstamo como devuelto.',
                   'El sistema comprueba la condición.', 'El sistema muestra el resumen y elimina el préstamo.',
-                  'El sistema registra la devolución.', 'El sistema deja la devolución en la base de datos.'):
+                  'El sistema registra la devolución.', 'El sistema deja la devolución en la base de datos.',
+                  'El sistema la registra.', 'El sistema automáticamente calcula la multa.', 'El sistema, si hay atraso, calcula la multa.',
+                  'El sistema muestra el préstamo que registra el atraso y elimina la reserva.',
+                  'El sistema muestra el préstamo que eligió el socio, registra la devolución y muestra el mensaje.',
+                  'El sistema muestra si hay atraso y registra la devolución.'):
             self.assertTrue(any('interno' in a for a in self.paso8(t)), t)
 
     def test_rechaza_acciones_internas_en_alternativos(self):
@@ -111,7 +115,10 @@ class Especificacion(unittest.TestCase):
     def test_no_avisa_de_mas(self):
         for t in ('El sistema muestra la patente, la marca y el modelo.', 'El sistema muestra la patente, marca y modelo.',
                   'El sistema muestra la consulta, la reserva y la orden.', 'El sistema muestra el mensaje *“Se guarda el lunes”*.',
-                  'El sistema imprime el comprobante.', 'El sistema muestra una fecha válida y carga los turnos.'):
+                  'El sistema imprime el comprobante.', 'El sistema muestra una fecha válida y carga los turnos.',
+                  'El sistema pregunta si guarda los cambios.', 'El sistema pregunta si guarda los cambios y cierra la sesión.',
+                  'El sistema muestra el préstamo que registra el atraso.', 'El sistema muestra los turnos que el médico asigna.',
+                  'El sistema muestra el resumen, que calcula el recargo, y carga los medios de pago.'):
             self.assertEqual(self.paso8(t), [], t)
 
     def test_fecha(self):
