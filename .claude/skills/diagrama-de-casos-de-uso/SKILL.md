@@ -21,7 +21,7 @@ El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`,
 
 1. **Leer el enunciado completo** y anotar lo que no aclara: serán supuestos.
 2. **Definir el límite del sistema.** Lo que queda afuera son actores.
-3. **Armar la lista actor-objetivo.** De cada objetivo sale un caso de uso.
+3. **Armar la lista actor-objetivo.** De cada objetivo sale un caso de uso. Después repasar los **eventos de afuera** a los que el sistema tiene que reaccionar: muestran casos que ningún actor pide, como un aviso automático.
 4. **Buscar relaciones** «include» y «extend», con los criterios de abajo.
 5. **Dibujar** con `scripts/casos_de_uso.py`. Las funciones están en `references/dibujar.md`.
 6. **Corregir hasta que imprima `OK`.** Avisa por reglas que no se cumplen y por superposiciones. Una `NOTA` es algo para pensar, no un error.
@@ -42,7 +42,7 @@ Dibujar sólo lo pedido.
 ## Casos de uso
 
 - El nombre empieza con un **verbo en infinitivo** y expresa el objetivo: Solicitar Préstamo.
-- Nivel de **objetivo de usuario**: algo que se completa de una vez y deja un resultado útil. Validar un dato o calcular una fecha son pasos, no casos de uso.
+- Nivel de **objetivo de usuario**: algo que se completa de una vez y deja un resultado útil. Validar un dato o calcular una fecha son pasos, no casos de uso. Para reconocerlo, preguntar **para qué** lo hace el actor: si la respuesta es otra cosa que también hace en el sistema, ese es el caso.
 - Altas, bajas, cambios y consultas de lo mismo se agrupan en **Gestionar X**.
 - Mantenerlo **sencillo**. Para Larman lo importante es el texto de los casos de uso, y el diagrama da el contexto.
 
