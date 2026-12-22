@@ -54,6 +54,8 @@ El caso o los casos de uso **inmediatos anteriores**, sólo el nombre. No va tod
 
 El verbo depende del caso de uso y de lo que se construye; no repetir siempre los mismos. Según la interfaz pueden ir otros, como presiona o elige.
 
+Los ligados a la pantalla (oprime un botón, lista desplegable, caja de texto) son una convención de la UNLaM. Larman recomienda escribir la intención, sin la interfaz: "el Encargado confirma". Acá se usan los de la UNLaM.
+
 | Quién | Verbo | Cuándo se usa |
 | --- | --- | --- |
 | Actor | inicia | Empieza el caso de uso |
