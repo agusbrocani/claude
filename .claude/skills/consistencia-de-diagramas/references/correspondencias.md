@@ -16,7 +16,7 @@
 | «extend» | Etiqueta en el óvalo base; flecha con la etiqueta y la condición | Puntos de extensión con la misma etiqueta y su paso; el que extiende es Tipo Extend | Igual que «include» |
 | Caso incluido que además inicia un actor | De objetivo de usuario, unido a ese actor | Tipo Base | Con método en el controlador |
 | Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador |
-| Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da |
+| Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración |
 | Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta |
 | Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos |
@@ -42,7 +42,7 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Un tercero pasa a ser interno | Quitar todo lo anterior, también el alternativo de la falla | El alternativo, no |
 | Cambia el proveedor externo | DCU: nombre del actor. Especificación: tabla y aclaración. Clases: sólo el adaptador; la interfaz queda igual | Sí |
 | Operación de un ABM agregada o quitada | Especificación: su alternativo, y la postcondición. Clases: el método. DCU: nada | No |
-| Dato nuevo en un paso | Clases: parámetro y dónde se guarda | No |
+| Dato nuevo en un paso | Clases: si se ingresa, parámetro y dónde se guarda. Si se muestra, quién lo devuelve | No |
 | Postcondición nueva | Clases: qué clase, atributo o estado la refleja | No |
-| Método de controlador nuevo o renombrado | DCU: su caso de uso. Si no hay, sobra el método o falta el caso: preguntar | Sí |
+| Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar | Sí |
 | Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos | Con `--viejo` |

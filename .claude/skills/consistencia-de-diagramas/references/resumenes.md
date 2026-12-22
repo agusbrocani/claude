@@ -6,7 +6,7 @@ Es lo único que esta skill sabe de las otras por dentro. Cada script deja un `.
 | --- | --- |
 | `casos-de-uso` | `casos` (nombre, subfuncion, puntos), `actores` (nombre, externo), `comunica` [actor, caso], `incluye` [base, incluido], `extiende` [extensión, base, etiqueta] |
 | `especificacion` | `nombre`, `tipo`, `principales`, `secundarios`, `incluidos`, `puntos`, `precondiciones`, `externos`, `texto` |
-| `clases` | `clases` {clase: miembros}, `controladores` {clase: métodos}, `casos` y `gestionar` (los del diagrama de casos de uso, si se indicaron) |
+| `clases` | `clases` {clase: miembros}, `controladores` {clase: métodos}, `casos` y `gestionar` (los del diagrama de casos de uso, si se indicaron), `pasos` {caso: otros métodos que necesita}, que puede faltar |
 
 Todos llevan además `avisos`: lo que el propio script encontró mal.
 

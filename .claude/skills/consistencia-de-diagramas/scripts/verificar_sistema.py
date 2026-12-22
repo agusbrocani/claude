@@ -63,7 +63,8 @@ def preparar_dcu(j):
 
 def preparar_clases(j):
     return {'metodos': {plano(m): f'{c}.{m}' for c, ms in j['controladores'].items() for m in ms},
-            'nombres': set(j['clases']), 'casos': j['casos'], 'gestionar': j['gestionar'], 'avisos': j['avisos']}
+            'nombres': set(j['clases']), 'casos': j['casos'], 'gestionar': j['gestionar'],
+            'pasos': j.get('pasos', {}), 'avisos': j['avisos']}
 
 
 def preparar_especificacion(j):
@@ -153,6 +154,11 @@ def especificacion_con_dcu(n, e, d, av):
         av.append(f'{q}: la precondicion "{x}" no esta en el DCU')
 
 
+def operaciones(c):
+    """Los metodos de cada Gestionar X y los que respaldan un paso de algun caso."""
+    return {plano(o) for d in (c['gestionar'], c['pasos']) for v in d.values() for o in v}
+
+
 def clases_con_casos(c, d, por, av):
     es_gestion = lambda n: n in c['gestionar'] or re.match(r'(Gestionar|Manage) ', n)
     con_metodo = {n for n, sub in d['casos'].items() if not sub} if d else {n for n, e in por.items() if e['tipo'] == 'Base'}
@@ -172,7 +178,9 @@ def clases_con_casos(c, d, por, av):
             av.append('clases: hay DCU y no se indicaron sus casos al dibujar')
         for n in sorted((set(c['casos'] or ()) | set(c['gestionar'])) - con_metodo):
             av.append(f'clases: "{n}" no es un caso del DCU iniciado por un actor')
-        ops = {plano(o) for v in c['gestionar'].values() for o in v} | {plano(n) for n in con_metodo | sin_metodo}
+        for n in sorted(set(c['pasos']) - con_metodo):
+            av.append(f'clases: hay metodos de los pasos de "{n}", que no es un caso del DCU iniciado por un actor')
+        ops = operaciones(c) | {plano(n) for n in con_metodo | sin_metodo}
         av += [f'clases: {m} no corresponde a ningun caso del DCU' for p, m in c['metodos'].items() if p not in ops]
     # Sistemas externos y adaptadores
     externos = set(d['externos']) if d else set().union(*(e['externos'] for e in por.values()))
@@ -192,7 +200,7 @@ def notas(dcu=None, clases=None, esp=()):
     if dcu and esp:
         r += [f'"{n}" esta en el DCU y no tiene especificacion' for n in sorted(set(dcu['casos']) - con)]
     if clases and esp and not dcu:
-        ops = {plano(o) for v in clases['gestionar'].values() for o in v} | {plano(n) for n in con}
+        ops = operaciones(clases) | {plano(n) for n in con}
         r += [f'{m} no corresponde a ninguna especificacion' for p, m in clases['metodos'].items() if p not in ops]
     return r
 

@@ -88,7 +88,7 @@ class Diagrama:
         self.enumeraciones, self.interfaces, self.abstractas = set(), set(), set()
         self.conectadas, self.con_hijas, self.composiciones = set(), set(), {}
         self.roles, self.tipos, self.lugar_referencias = set(), set(), None
-        self.controladores, self.miembros, self.casos, self.gestionar = {}, {}, None, {}
+        self.controladores, self.miembros, self.casos, self.gestionar, self.pasos = {}, {}, None, {}, {}
 
     # ---------- posiciones utiles para ubicar lo que sigue ----------
     def izq(self, k): return self.cajas[k][0]
@@ -297,14 +297,15 @@ class Diagrama:
             self._rotulo(x, y + (len(colores) + len(lineas)) * 30 + 20, t['omitidos'])
 
     # ---------- consistencia con el diagrama de casos de uso ----------
-    def verificar_casos(self, casos, gestionar=None):
+    def verificar_casos(self, casos, gestionar=None, pasos=None):
         """Compara los metodos de los controladores con el DCU. Llamarla antes de guardar.
 
         casos: nombres de los casos que inicia un actor, escritos como en el DCU, salvo los Gestionar X.
         gestionar: {'Gestionar Socios': ['registrarAlumno', ...]}, las operaciones de cada Gestionar X.
+        pasos: {'Registrar Devolución': ['consultarPrestamosActivos']}, los demas metodos que necesita algun paso de un caso.
         Los casos de subfuncion (include o extend) no van: los resuelven los objetos en los que se delega.
         """
-        self.casos, self.gestionar = list(casos), dict(gestionar or {})
+        self.casos, self.gestionar, self.pasos = list(casos), dict(gestionar or {}), dict(pasos or {})
 
         def plano(t):
             t = t.lower().replace('ñ', 'ni').translate(str.maketrans('áéíóúü', 'aeiouu'))
@@ -329,6 +330,16 @@ class Diagrama:
                 self.avisos.append(f'DCU: "{caso}" no tiene operaciones')
             if len(cs) > 1:
                 self.avisos.append(f'DCU: "{caso}" esta repartido entre {", ".join(sorted(cs))}; va en un solo controlador')
+        for caso, ms in self.pasos.items():
+            if caso not in self.casos and caso not in self.gestionar:
+                self.avisos.append(f'DCU: "{caso}" tiene metodos de sus pasos y no es un caso indicado')
+            suyos = {c for n in [caso, *self.gestionar.get(caso, ())] for _, c in donde.get(plano(n), [])}
+            for m in ms:
+                usados.add(plano(m))
+                if plano(m) not in donde:
+                    self.avisos.append(f'DCU: falta el metodo "{m}", de un paso de "{caso}"')
+                elif suyos and not suyos & {c for _, c in donde[plano(m)]}:
+                    self.avisos.append(f'DCU: "{m}" es de "{caso}"; va en {", ".join(sorted(suyos))}')
         for p, ms in donde.items():
             for m, c in ms:
                 if p not in usados:
@@ -410,7 +421,7 @@ class Diagrama:
     def resumen(self):
         """Que contiene el diagrama, sin nada del dibujo, para poder compararlo con otros."""
         return {'diagrama': 'clases', 'clases': self.miembros, 'controladores': self.controladores,
-                'casos': self.casos, 'gestionar': self.gestionar, 'avisos': list(dict.fromkeys(self.avisos))}
+                'casos': self.casos, 'gestionar': self.gestionar, 'pasos': self.pasos, 'avisos': list(dict.fromkeys(self.avisos))}
 
     def guardar(self, ruta):
         if self.lugar_referencias:
