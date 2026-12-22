@@ -1,6 +1,6 @@
 ---
 name: consistencia-de-diagramas
-description: Supervisa que los diagramas y las skills de diagramas del usuario (casos de uso, especificación, clases y las que se agreguen) sean consistentes entre sí. Usar siempre después de crear o modificar un diagrama o una especificación, aunque no lo pida, si existe otro del mismo sistema. También siempre que pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar una de esas skills o algo de ellas, con esas palabras o cualquier sinónimo, para llevar el cambio a las relacionadas, o cuando pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
+description: Supervisa que los diagramas y las skills de diagramas (casos de uso, especificación, clases y las que se agreguen) sean consistentes entre sí. Usar siempre después de crear o modificar un diagrama o una especificación, aunque no lo pida, si existe otro del mismo sistema. También siempre que pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar una de esas skills o algo de ellas, con esas palabras o cualquier sinónimo, para llevar el cambio a las relacionadas, o cuando pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
 ---
 
 # Consistencia de diagramas

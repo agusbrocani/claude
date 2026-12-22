@@ -5,7 +5,7 @@ description: Escribe especificaciones de casos de uso con el formato aprobado (L
 
 # Especificación de casos de uso
 
-Combina la claridad de Larman con la estructura de la plantilla de Análisis de Sistemas de la UNLaM. El formato ya está aprobado por el usuario: no agregar secciones, títulos ni campos.
+Combina la claridad de Larman con la estructura de la plantilla de Análisis de Sistemas de la UNLaM. El formato es fijo: no agregar secciones, títulos ni campos.
 
 ## Recursos
 
@@ -19,7 +19,7 @@ Combina la claridad de Larman con la estructura de la plantilla de Análisis de 
 ## Pasos
 
 1. **Leer el diagrama de casos de uso, si hay.** Los nombres de actores, casos incluidos, precondiciones y puntos de extensión salen de ahí, letra por letra. Si no hay, usar los del enunciado y avisar en el chat.
-2. **Definir el autor.** Siempre una persona, con nombre y apellido, nunca una IA aunque el texto se haya generado con una. Si la usa Agustín Brocani, poner ese nombre. Si es otra persona o no se sabe, preguntarlo.
+2. **Definir el autor.** Siempre una persona, con nombre y apellido, nunca una IA aunque el texto se haya generado con una. Si ya se conoce el nombre del usuario, poner ése. Si no, preguntarlo.
 3. **Escribir** a partir de `assets/plantilla.md`, con las reglas de abajo.
 4. **Corregir hasta que el script imprima `OK`:** `python3 scripts/verificar_especificacion.py archivo.md`.
 5. **Releer** lo que el script no puede ver (ver Revisión).

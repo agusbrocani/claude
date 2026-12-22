@@ -6,7 +6,7 @@
 | **Descripción general** | El caso de uso inicia cuando el Encargado selecciona “Registrar Devolución”. El Encargado ingresa el DNI del socio, selecciona el préstamo, indica la condición de devolución si es una herramienta y confirma. Finaliza cuando el sistema registra la devolución y cierra el préstamo, con lo que el Encargado deja asentado que el recurso volvió y, si es una herramienta, en qué condición. |
 | **Actor principal** | Encargado |
 | **Actor secundario** | No aplica |
-| **Autor** | Agustín Brocani |
+| **Autor** | Juan Pérez |
 | **Fecha de creación** | 22/12/2026 |
 | **Casos incluidos** | Asignar Recurso al Siguiente Socio |
 | **Puntos de extensión** | Condición de devolución, paso 7 |

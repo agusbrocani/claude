@@ -1,11 +1,11 @@
 ---
 name: diagrama-de-casos-de-uso
-description: Hace diagramas de casos de uso UML según Larman, con el estilo ya aprobado por el usuario. Usar siempre que pida un diagrama de casos de uso, identificar actores y casos de uso de un enunciado, modelar include o extend, resolver esa parte de un parcial de diseño o análisis, o corregir uno de esos diagramas, aunque no nombre a Larman. También al cambiar una especificación de caso de uso, para verificar que el diagrama siga coincidiendo. También para la variante en inglés. No usar para diagramas de clases, de secuencia o de actividades.
+description: Hace diagramas de casos de uso UML según Larman, con un estilo fijo. Usar siempre que pida un diagrama de casos de uso, identificar actores y casos de uso de un enunciado, modelar include o extend, resolver esa parte de un parcial de diseño o análisis, o corregir uno de esos diagramas, aunque no nombre a Larman. También al cambiar una especificación de caso de uso, para verificar que el diagrama siga coincidiendo. También para la variante en inglés. No usar para diagramas de clases, de secuencia o de actividades.
 ---
 
 # Diagramas de casos de uso según Larman
 
-El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia aprobada por el usuario.
+El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia de estilo.
 
 ## Recursos
 

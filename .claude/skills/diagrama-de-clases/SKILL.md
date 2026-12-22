@@ -1,11 +1,11 @@
 ---
 name: diagrama-de-clases
-description: Hace diagramas de clases de diseño UML según Larman y los patrones GRASP, con el estilo ya aprobado por el usuario. Usar siempre que pida un diagrama de clases, un DCD, resolver un parcial o ejercicio de diseño de software, modelar un enunciado en clases, o corregir uno de esos diagramas, aunque no nombre a Larman ni a GRASP. También para la variante en inglés o según un lenguaje (Java, C#, Python, TypeScript). No usar para diagramas de secuencia, casos de uso o entidad-relación.
+description: Hace diagramas de clases de diseño UML según Larman y los patrones GRASP, con un estilo fijo. Usar siempre que pida un diagrama de clases, un DCD, resolver un parcial o ejercicio de diseño de software, modelar un enunciado en clases, o corregir uno de esos diagramas, aunque no nombre a Larman ni a GRASP. También para la variante en inglés o según un lenguaje (Java, C#, Python, TypeScript). No usar para diagramas de secuencia, casos de uso o entidad-relación.
 ---
 
 # Diagramas de clases según Larman y GRASP
 
-El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia aprobada por el usuario. Si no aclara nada más, va todo en español y con tipos genéricos (Texto, Entero, Booleano, Fecha, Dinero).
+El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia de estilo. Si no aclara nada más, va todo en español y con tipos genéricos (Texto, Entero, Booleano, Fecha, Dinero).
 
 ## Recursos
 
