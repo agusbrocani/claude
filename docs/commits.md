@@ -10,36 +10,32 @@ tipo(alcance): descripción
 
 | Tipo | Cuándo |
 | --- | --- |
-| `feat` | Una skill nueva, o algo que una skill antes no hacía |
-| `fix` | Algo que estaba mal |
+| `feat` | Algo nuevo |
+| `fix` | Corrige un error |
 | `docs` | Sólo documentación |
 | `refactor` | Cambia por dentro y hace lo mismo |
-| `chore` | Configuración del repositorio |
-
-Si cambia una skill y su documentación juntas, vale el tipo del cambio en la skill.
+| `test` | Sólo pruebas |
+| `chore` | Configuración y mantenimiento |
 
 ## Alcance
 
-El nombre de la skill. Si son varias del mismo grupo, el grupo. Si es de todo el repositorio, se omite.
+La parte que cambia. Es opcional: si el cambio es general, se omite.
 
 ## Descripción
 
 - Empieza con un verbo en infinitivo y en minúscula: agregar, corregir, quitar.
-- Dice qué cambia, no qué archivo se tocó.
-- Sin punto final. Toda la línea, en 72 caracteres o menos.
+- Dice qué cambia, sin punto final y en 72 caracteres o menos toda la línea.
 - Si el motivo no es obvio, va en el cuerpo, después de una línea en blanco.
 
-Un cambio que obliga a hacer algo a quien ya la usa, como renombrar una skill, lleva `!` antes de los dos puntos y se explica en el cuerpo.
+Si el cambio rompe algo para quien ya lo usa, lleva `!` antes de los dos puntos y se explica en el cuerpo.
 
 ## Ejemplos
 
 ```
-feat(diagrama-de-secuencia): agregar la skill
-fix(diagrama-de-clases): buscar el navegador también en Windows
-docs(especificacion-de-casos-de-uso): explicar la numeración
-refactor(documentacion): unificar la búsqueda de fuentes
-chore: ignorar los archivos temporales de Python
-feat(diagrama-de-clases)!: renombrar a diagrama-de-diseno
+feat(login): agregar el inicio de sesión con Google
+fix(reportes): corregir el total cuando no hay ventas
+docs: explicar cómo instalar el proyecto
+refactor(usuarios)!: renombrar el campo mail a email
 ```
 
-Un commit, un cambio. Si la descripción necesita una "y", probablemente sean dos.
+Un commit, un cambio.
