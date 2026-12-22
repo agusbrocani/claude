@@ -16,7 +16,7 @@ Para documentar el análisis y el diseño de un sistema, según Larman y GRASP.
 | [diagrama-de-casos-de-uso](.claude/skills/diagrama-de-casos-de-uso/SKILL.md) | Dibuja actores, casos de uso, «include» y «extend» | "Hacé el diagrama de casos de uso de este enunciado" | `especificacion-de-casos-de-uso` y `diagrama-de-clases`: les da los nombres |
 | [especificacion-de-casos-de-uso](.claude/skills/especificacion-de-casos-de-uso/SKILL.md) | Escribe el detalle de un caso de uso | "Especificá Registrar Devolución" | `diagrama-de-casos-de-uso`: toma sus nombres |
 | [diagrama-de-clases](.claude/skills/diagrama-de-clases/SKILL.md) | Dibuja el diagrama de clases de diseño | "Hacé el diagrama de clases en Java" | `diagrama-de-casos-de-uso`: nombra igual los métodos de los controladores |
-| [consistencia-de-diagramas](.claude/skills/consistencia-de-diagramas/SKILL.md) | Revisa que los tres anteriores digan lo mismo y, si se modifica una de esas skills, actualiza las relacionadas | "Verificá la consistencia" o "Modificá, agregá o eliminá... en la skill de diagrama de clases" | Las tres |
+| [consistencia-de-diagramas](.claude/skills/consistencia-de-diagramas/SKILL.md) | Revisa que toda la documentación hecha con las tres anteriores diga lo mismo. Si cambia un documento o una de esas skills, actualiza los relacionados | "Verificá la consistencia" o "Modificá, agregá o eliminá..." en cualquier diagrama, especificación o skill de las tres | Las tres |
 
 **Dependencias**
 

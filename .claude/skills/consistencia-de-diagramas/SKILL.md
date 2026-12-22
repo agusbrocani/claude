@@ -1,11 +1,11 @@
 ---
 name: consistencia-de-diagramas
-description: Supervisa que los diagramas y las skills de diagramas (casos de uso, especificación, clases y las que se agreguen) sean consistentes entre sí. Usar siempre después de crear o modificar un diagrama o una especificación, aunque no lo pida, si existe otro del mismo sistema. También siempre que pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar una de esas skills o algo de ellas, con esas palabras o cualquier sinónimo, para llevar el cambio a las relacionadas, o cuando pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
+description: Supervisa que los diagramas, las especificaciones y las skills que los hacen (casos de uso, especificación, clases y las que se agreguen) sean consistentes entre sí. Usar siempre que se pida crear, agregar, modificar, editar, cambiar, renombrar, eliminar, borrar o quitar algo, con esas palabras o cualquier sinónimo, en cualquiera de esos documentos si existe otro del mismo sistema, o en cualquiera de esas skills, para llevar el cambio a los relacionados, aunque no se pida revisar. También cuando se pida revisar o verificar consistencia. No dibuja, eso lo hace la skill de cada diagrama.
 ---
 
 # Consistencia de diagramas
 
-Un cambio en un diagrama, o en la skill que lo hace, puede afectar a los demás. Cada skill responde sólo por su diagrama y no sabe que las otras existen; ésta es la única que conoce al conjunto y la **única fuente del mapeo**.
+Un cambio en cualquier diagrama o especificación, o en la skill que los hace, puede afectar a los demás. Cada skill responde sólo por su diagrama y no sabe que las otras existen; ésta es la única que conoce al conjunto y la **única fuente del mapeo**.
 
 **Alcance:** toda skill cuyo nombre empiece con `diagrama-` o `especificacion-`. Hoy son `diagrama-de-casos-de-uso` (DCU), `especificacion-de-casos-de-uso` y `diagrama-de-clases`.
 
