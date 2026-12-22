@@ -24,8 +24,8 @@ Dibuja un diseño, no lo decide. El resultado es una imagen PNG con el mismo est
 1. **Partir de un diseño:** clases, responsabilidades y su justificación. Si ya está definido, dibujarlo tal cual; si algo no cierra, decirlo en lugar de cambiarlo. Si sólo hay un enunciado, definir antes el diseño, con cada responsabilidad justificada con GRASP.
 2. **Nombrar los métodos de los controladores.** Si hay diagrama de casos de uso (DCU), salen de ahí.
 3. **Dibujar** con `scripts/uml.py`. Las funciones están en `references/dibujar.md`.
-4. **Corregir hasta que imprima `OK`.** `guardar` avisa por cada regla de estilo que no se cumple y por cada superposición.
-5. **Abrir la imagen y mirarla.** El control automático no ve si quedó desprolija o difícil de seguir.
+4. **Corregir hasta que imprima `OK`.** `guardar` avisa por cada regla que no se cumple, por lo que no cierra en el conjunto y por cada superposición. Una `NOTA` es algo para pensar, no un error.
+5. **Abrir la imagen y mirarla**, y repasar la Revisión.
 6. **Entregar** el PNG con una explicación corta.
 
 Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla como criterio, no como pedido de empezar otra cosa.
@@ -35,17 +35,36 @@ Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla com
 - **Si hay diagrama de casos de uso (DCU)**, llevan los nombres de los casos de uso: Registrar Devolución es `registrarDevolucion`. Así se puede seguir un caso de un diagrama al otro. Leer `references/controladores-y-dcu.md` y verificarlo siempre.
 - **Puede no haber DCU.** En ese caso los nombres salen de los eventos del enunciado. No pedirlo, no hacerlo por cuenta propia y no decir que se verificó.
 
+## Qué mostrar
+
+- **Un solo punto de vista: el diseño.** No mezclarlo con conceptos del negocio que no van a ser clases, ni con detalles de cómo se guardan los datos.
+- **Atributo o relación, nunca las dos.** Un valor simple (texto, número, fecha, dinero, enumeración) es un atributo. Si el tipo es una clase del diagrama, es una relación: repetirla como atributo dice lo mismo dos veces.
+- **Dato que se calcula** a partir de otros: con una barra adelante, `- /total: Dinero`, sólo si aclara algo. Si no, alcanza con el método.
+- **Entre llaves**, sólo la regla que el dibujo no llega a decir: `{ordenada}`, `{devuelve 7}`.
+- **Las operaciones que importan.** Las que se deducen de los atributos no van.
+- **Lo justo de notación.** Un símbolo poco común se usa sólo si evita una confusión.
+
 ## Notación
 
-- **Rombo relleno (composición):** la parte depende del todo. **Rombo hueco (agregación):** la parte existe por su cuenta. Dibujarlos siempre que correspondan. Ante la duda, asociación.
+
+- **Rombo relleno (composición):** la parte depende del todo. **Rombo hueco (agregación):** la parte existe por su cuenta. Dibujarlos siempre que correspondan. Ante la duda, asociación. En una composición, la parte es de un solo todo a la vez: de ese lado va `1` o `0..1`.
 - **Toda relación** lleva nombre (tiene, contiene, posee, realiza) y cardinalidad en los dos extremos. Herencia e implementación de interfaz no llevan ninguna de las dos.
 - **Cardinalidad completa:** `1`, `0..1`, `0..*`, `1..*`. Nunca `*` solo. Un tope sobre los simultáneos va en el método (`[0..10]`), no en una relación que guarda historial.
 - **Sentido de lectura:** lo da la flecha de la línea. El nombre se lee de la clase que sale a la que llega. Sin triángulos junto al nombre.
 - **Símbolo de acceso** en cada miembro: `+` público, `-` privado, `#` protegido, `~` de paquete. Nunca la palabra.
-- **Clase y operación abstractas** en cursiva.
+- **Clase y operación abstractas** en cursiva. **Miembro de la clase**, no de cada objeto (`static`), subrayado.
 - **Omitir** constructores y métodos de acceso triviales, y las dependencias por parámetro que llenarían el dibujo de líneas.
 - **Referencias abajo a la derecha**, con `referencias(x, y)`. Muestran sólo lo que el diagrama usa.
 - **Colores por rol:** violeta controlador, verde dominio, naranja fabricación pura e interfaces, gris enumeraciones.
+
+## Revisión
+
+Lo que el script no ve:
+
+- [ ] Cada relación se lee como una oración que tiene sentido: "Gimnasio ofrece Plan"
+- [ ] Cada cardinalidad es cierta en los dos sentidos, también al principio, cuando todavía no hay nada cargado
+- [ ] Está todo lo que define el diseño, con los mismos nombres, y nada de más
+- [ ] Se sigue con la vista sin perderse
 
 ## Entregar
 

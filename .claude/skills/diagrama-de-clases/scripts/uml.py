@@ -82,7 +82,9 @@ class Diagrama:
     def __init__(self, ancho, alto, idioma='es', lenguaje=None):
         self.W, self.H, self.idioma, self.lenguaje = ancho, alto, idioma, lenguaje
         self.cajas, self.nombres, self.lineas, self.formas = {}, {}, [], []
-        self.segmentos, self.rotulos, self.avisos = [], [], []
+        self.segmentos, self.rotulos, self.avisos, self.notas = [], [], [], []
+        self.enumeraciones, self.interfaces, self.abstractas = set(), set(), set()
+        self.conectadas, self.con_hijas, self.composiciones = set(), set(), {}
         self.roles, self.tipos, self.lugar_referencias = set(), set(), None
         self.controladores, self.miembros, self.casos, self.gestionar = {}, {}, None, {}
 
@@ -95,8 +97,10 @@ class Diagrama:
 
     # ---------- clases ----------
     def clase(self, k, x, y, nombre, atributos=(), metodos=(), rol='dominio', estereotipo=None,
-              abstracta=False, metodos_abstractos=(), ancho=None):
-        """rol: controlador | dominio | fabricacion. El ancho se calcula solo si no se pasa."""
+              abstracta=False, metodos_abstractos=(), ancho=None, de_clase=()):
+        """rol: controlador | dominio | fabricacion. El ancho se calcula solo si no se pasa.
+        de_clase: miembros que son de la clase y no de cada objeto (static). Van subrayados.
+        """
         atributos, metodos = list(atributos), list(metodos)
         if rol == 'controlador':
             self.controladores[nombre] = [m[1] for m in (re.match(r'^[+\-#~] (\w+)\(', t) for t in metodos) if m]
@@ -117,16 +121,20 @@ class Diagrama:
                         self.avisos.append(f'{nombre}: "{t}" no indica el tipo de retorno')
                 elif re.match(r'^[+\-#~] ', t) and ':' not in t:
                     self.avisos.append(f'{nombre}: "{t}" no indica el tipo')
-        self._caja(k, x, y, nombre, atributos, metodos, rol, estereotipo, abstracta, metodos_abstractos, ancho)
+        if abstracta:
+            self.abstractas.add(k)
+        self._caja(k, x, y, nombre, atributos, metodos, rol, estereotipo, abstracta, metodos_abstractos, ancho, de_clase)
 
     def interfaz(self, k, x, y, nombre, metodos, ancho=None, rol='fabricacion'):
+        self.interfaces.add(k)
         self.clase(k, x, y, nombre, [], metodos, rol, TEXTOS[self.idioma]['interfaz'], ancho=ancho)
 
     def enumeracion(self, k, x, y, nombre, valores, ancho=240):
+        self.enumeraciones.add(k)
         self._caja(k, x, y, nombre, list(valores), [], 'enumeracion', TEXTOS[self.idioma]['enumeracion'],
                    False, (), ancho)
 
-    def _caja(self, k, x, y, nombre, atr, met, rol, est, abstracta, met_abs, ancho):
+    def _caja(self, k, x, y, nombre, atr, met, rol, est, abstracta, met_abs, ancho, de_clase=()):
         for t in [nombre] + atr + met:
             if self.lenguaje and re.search('[ñÑáéíóúÁÉÍÓÚüÜ]', t):
                 self.avisos.append(f'{nombre}: "{t}" tiene ñ o tilde y el diagrama es segun un lenguaje')
@@ -149,16 +157,17 @@ class Diagrama:
             s += f'<text x="{cx}" y="{y+18}" text-anchor="middle" font-size="14">«{est}»</text>'
             ty = y + 39
         it = ' font-style="italic"'
+        sub = ' text-decoration="underline"'
         s += f'<text x="{cx}" y="{ty}" text-anchor="middle" font-size="17" font-weight="600"{it if abstracta else ""}>{escape(nombre)}</text>'
         yy = y + hh + 6
         for t in atr:
-            s += f'<text x="{x+11}" y="{yy+16}" xml:space="preserve">{escape(t)}</text>'
+            s += f'<text x="{x+11}" y="{yy+16}" xml:space="preserve"{sub if t in de_clase else ""}>{escape(t)}</text>'
             yy += FILA
         if hm:
             s += f'<line x1="{x}" x2="{x+w}" y1="{y+hh+ha}" y2="{y+hh+ha}" {borde}/>'
             yy = y + hh + ha + 6
             for t in met:
-                s += f'<text x="{x+11}" y="{yy+16}" xml:space="preserve"{it if t in met_abs else ""}>{escape(t)}</text>'
+                s += f'<text x="{x+11}" y="{yy+16}" xml:space="preserve"{it if t in met_abs else ""}{sub if t in de_clase else ""}>{escape(t)}</text>'
                 yy += FILA
         self.formas.append(s)
 
@@ -180,6 +189,14 @@ class Diagrama:
         if re.search('[▶◀▲▼►◄]', nombre or ''):
             self.avisos.append(f'{quien}: el nombre no lleva triangulos')
         self.tipos.add(tipo)
+        self.conectadas |= {a, b}
+        if tipo == 'composicion':
+            todo = (card_a or '').strip()
+            if todo not in ('1', '0..1'):
+                self.avisos.append(f'{quien}: en una composicion la parte es de un solo todo; del lado de '
+                                   f'{self.nombres[a]} va 1 o 0..1, no "{card_a}"')
+            if todo == '1':
+                self.composiciones.setdefault(b, set()).add(a)
         pts = self._puntos(a, b, camino)
         marca = {'composicion': ' marker-start="url(#comp)"', 'agregacion': ' marker-start="url(#agr)"', 'asociacion': ''}[tipo]
         self._linea(pts, marca + ' marker-end="url(#nav)"', (a, b), quien)
@@ -236,6 +253,8 @@ class Diagrama:
         yb = y_barra or min(self.arriba(h) for h in hijas) - 45
         xs = [self.centro(h) for h in hijas] + [self.centro(padre)]
         quien = f'herencia de {self.nombres[padre]}'
+        self.conectadas |= {padre, *hijas}
+        self.con_hijas.add(padre)
         self._linea([(self.centro(padre), yb), (self.centro(padre), self.abajo(padre))], ' marker-end="url(#gen)"', (), quien)
         self._linea([(min(xs), yb), (max(xs), yb)], '', (), quien)
         for h in hijas:
@@ -243,6 +262,8 @@ class Diagrama:
 
     def implementa(self, clase, interfaz):
         """Linea punteada con triangulo; la clase va debajo de la interfaz."""
+        self.conectadas |= {clase, interfaz}
+        self.con_hijas.add(interfaz)
         x = self.centro(interfaz)
         if not self.izq(clase) <= x <= self.der(clase):
             self.avisos.append(f'{self.nombres[clase]} no esta debajo de {self.nombres[interfaz]}: la linea no la toca')
@@ -308,6 +329,45 @@ class Diagrama:
                 self.avisos.append(f'DCU: "{ms[0][0]}" esta en mas de un controlador')
 
     # ---------- control y salida ----------
+    def _controlar_modelo(self):
+        """Lo que no depende del dibujo: que cada elemento tenga sentido en el conjunto."""
+        propias = {self.nombres[k] for k in self.cajas if k not in self.enumeraciones}
+        for k in self.cajas:
+            n = self.nombres[k]
+            if k in self.enumeraciones:
+                usada = any(re.search(rf'\b{re.escape(n)}\b', t) for c, ms in self.miembros.items() if c != n for t in ms)
+                if not usada and k not in self.conectadas:
+                    self.avisos.append(f'{n}: ningun atributo ni metodo usa esta enumeracion')
+                continue
+            if k not in self.conectadas and len(self.cajas) > 1:
+                self.avisos.append(f'{n}: no se relaciona con ninguna clase')
+            if k in self.abstractas and k not in self.con_hijas:
+                self.notas.append(f'{n} es abstracta y no tiene subclases')
+            if k in self.interfaces and k not in self.con_hijas:
+                self.notas.append(f'{n} es una interfaz y nadie la implementa')
+            for t in self.miembros[n]:
+                m = re.match(r'^[+\-#~] /?\w+: (.+)$', t)
+                repetidas = propias & set(re.findall(r'\w+', re.sub(r'\{.*?\}|=.*', '', m[1]))) if m else ()
+                for c in sorted(repetidas):
+                    self.avisos.append(f'{n}: "{t}" ya es una clase del diagrama; va como relacion con {c}, no como atributo')
+        for parte, todos in self.composiciones.items():
+            if len(todos) > 1:
+                self.avisos.append(f'{self.nombres[parte]}: es parte obligatoria de {" y de ".join(sorted(self.nombres[t] for t in todos))}; '
+                                   'una parte es de un solo todo. Usar 0..1 en cada uno, o que una sea agregacion')
+
+    def _controlar_cruces(self):
+        for i, ((x1, y1), (x2, y2), q) in enumerate(self.segmentos):
+            for (x3, y3), (x4, y4), q2 in self.segmentos[i + 1:]:
+                if q == q2:
+                    continue
+                if x1 == x2 == x3 == x4 and min(max(y1, y2), max(y3, y4)) > max(min(y1, y2), min(y3, y4)) or \
+                        y1 == y2 == y3 == y4 and min(max(x1, x2), max(x3, x4)) > max(min(x1, x2), min(x3, x4)):
+                    self.avisos.append(f'las lineas {q} y {q2} van una encima de la otra')
+                elif (x1 == x2) != (x3 == x4):
+                    (vx, a, b), (hy, c, d) = ((x1, y1, y2), (y3, x3, x4)) if x1 == x2 else ((x3, y3, y4), (y1, x1, x2))
+                    if min(c, d) < vx < max(c, d) and min(a, b) < hy < max(a, b):
+                        self.notas.append(f'las lineas {q} y {q2} se cruzan; si se puede, reubicar')
+
     def _controlar(self):
         ks = list(self.cajas)
         for i, a in enumerate(ks):
@@ -348,6 +408,8 @@ class Diagrama:
         if self.lugar_referencias:
             self._dibujar_referencias()
         self._controlar()
+        self._controlar_modelo()
+        self._controlar_cruces()
         marcas = ('<marker id="nav" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L12 6L1 11" fill="none" stroke="#333" stroke-width="1.5"/></marker>'
                   '<marker id="gen" markerWidth="20" markerHeight="18" refX="18" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L18 9L1 17Z" fill="#fff" stroke="#333" stroke-width="1.4"/></marker>')
         for i, f in (('comp', '#333'), ('agr', '#fff')):
@@ -361,6 +423,8 @@ class Diagrama:
             json.dump(self.resumen(), f, ensure_ascii=False, indent=1)
         for a in dict.fromkeys(self.avisos):
             print('AVISO:', a)
+        for n in dict.fromkeys(self.notas):
+            print('NOTA:', n)
         print('OK' if not self.avisos else f'{len(set(self.avisos))} avisos', '->', ruta)
 
     def _png(self, svg, ruta):
