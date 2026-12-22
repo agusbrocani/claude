@@ -19,7 +19,7 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - Si dos líneas se cruzan, probar primero cambiar de lugar las clases, y después el lado por el que sale la línea.
 - `izq`, `der`, `arriba`, `abajo` y `centro` devuelven posiciones de una clase ya puesta.
 - `herencia(padre, [hijas])` e `implementa(clase, interfaz)` ponen el triángulo. Si varias clases implementan la misma interfaz, `implementa([clases], interfaz)`: van debajo, una al lado de la otra.
-- `verificar_casos(casos, gestionar, pasos)`: sólo si hay DCU, antes de `guardar`. `casos` son los nombres tal cual figuran en el DCU, sin los de subfunción; `gestionar` es `{'Gestionar Socios': ['registrarAlumno', ...]}`, y `pasos`, los demás métodos que necesita algún paso de un caso: `{'Registrar Devolución': ['consultarPrestamosActivos']}`.
+- `verificar_casos(casos, gestionar, pasos)`: sólo si hay DCU, antes de `guardar`. `casos` son los nombres tal cual figuran en el DCU, sin los de subfunción; `gestionar` es `{'Gestionar Socios': ['registrarAlumno', ...]}`, y `pasos`, los demás métodos que necesita algún paso de un caso: `{'Responder Presupuesto': ['consultarPresupuesto']}`.
 - Si un nombre queda pisado, usar `nombre_en=(x, y, 'start')` o `lado='izq'`.
 
 `guardar` va al final, con un diagrama por script: si hay avisos, deja la imagen igual y termina con código 1.

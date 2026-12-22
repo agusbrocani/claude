@@ -305,7 +305,7 @@ class Diagrama:
 
         casos: nombres de los casos que inicia un actor, escritos como en el DCU, salvo los Gestionar X.
         gestionar: {'Gestionar Socios': ['registrarAlumno', ...]}, las operaciones de cada Gestionar X.
-        pasos: {'Registrar Devolución': ['consultarPrestamosActivos']}, los demas metodos que necesita algun paso de un caso.
+        pasos: {'Responder Presupuesto': ['consultarPresupuesto']}, los demas metodos que necesita algun paso de un caso.
         Los casos de subfuncion (include o extend) no van: los resuelven los objetos en los que se delega.
         """
         self.casos, self.gestionar, self.pasos = list(casos), dict(gestionar or {}), dict(pasos or {})
