@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import ImageFont
 
 FILA = 22
+MEDIO_ROMBO = 8   # el marcador del rombo mide 16 de alto: mas cerca de la esquina sobresale
 COLOR = {'controlador': '#E4E0FB', 'dominio': '#E3F1EC', 'fabricacion': '#FCEBCB', 'enumeracion': '#EEEEEE'}
 TEXTOS = {
     'es': {'interfaz': 'interfaz', 'enumeracion': 'enumeración',
@@ -82,6 +83,7 @@ class Diagrama:
         self.W, self.H, self.idioma, self.lenguaje = ancho, alto, idioma, lenguaje
         self.cajas, self.nombres, self.lineas, self.formas = {}, {}, [], []
         self.segmentos, self.rotulos, self.avisos = [], [], []
+        self.roles, self.tipos, self.lugar_referencias = set(), set(), None
         self.controladores, self.miembros, self.casos, self.gestionar = {}, {}, None, {}
 
     # ---------- posiciones utiles para ubicar lo que sigue ----------
@@ -138,6 +140,7 @@ class Diagrama:
         h = hh + ha + hm
         self.cajas[k], self.nombres[k] = (x, y, w, h), nombre
         self.miembros[nombre] = atr + met
+        self.roles.add(rol)
         borde = 'stroke="#333" stroke-width="1.4"'
         s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" {borde}/>'
         s += f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="{COLOR[rol]}" {borde}/>'
@@ -176,6 +179,7 @@ class Diagrama:
                 self.avisos.append(f'{quien}: cardinalidad "{c}" incompleta; usar 1, 0..1, 0..* o 1..*')
         if re.search('[▶◀▲▼►◄]', nombre or ''):
             self.avisos.append(f'{quien}: el nombre no lleva triangulos')
+        self.tipos.add(tipo)
         pts = self._puntos(a, b, camino)
         marca = {'composicion': ' marker-start="url(#comp)"', 'agregacion': ' marker-start="url(#agr)"', 'asociacion': ''}[tipo]
         self._linea(pts, marca + ' marker-end="url(#nav)"', (a, b), quien)
@@ -193,6 +197,10 @@ class Diagrama:
     def _puntos(self, a, b, camino):
         def borde(k, p):
             lado, v = p
+            ini, fin = (self.arriba(k), self.abajo(k)) if lado in ('der', 'izq') else (self.izq(k), self.der(k))
+            if not ini + MEDIO_ROMBO <= v <= fin - MEDIO_ROMBO:
+                self.avisos.append(f'{self.nombres[a]} - {self.nombres[b]}: la linea no toca a {self.nombres[k]}; '
+                                   f'en el lado {lado} va entre {ini + MEDIO_ROMBO:.0f} y {fin - MEDIO_ROMBO:.0f}, no en {v:.0f}')
             return {'der': (self.der(k), v), 'izq': (self.izq(k), v), 'arriba': (v, self.arriba(k)), 'abajo': (v, self.abajo(k))}[lado]
         fin = borde(b, camino[-1])
         pts = [borde(a, camino[0])]
@@ -236,15 +244,25 @@ class Diagrama:
     def implementa(self, clase, interfaz):
         """Linea punteada con triangulo; la clase va debajo de la interfaz."""
         x = self.centro(interfaz)
+        if not self.izq(clase) <= x <= self.der(clase):
+            self.avisos.append(f'{self.nombres[clase]} no esta debajo de {self.nombres[interfaz]}: la linea no la toca')
         self._linea([(x, self.arriba(clase)), (x, self.abajo(interfaz))], ' marker-end="url(#gen)"', (), 'implementa', True)
 
     def referencias(self, x, y):
+        """Reserva el lugar. Se dibujan al guardar, solo con los roles y las lineas que el diagrama usa."""
+        self.lugar_referencias = (x, y)
+
+    def _dibujar_referencias(self):
+        x, y = self.lugar_referencias
         t = TEXTOS[self.idioma]
-        for i, (c, s) in enumerate(zip(COLOR_ORDEN, t['colores'])):
+        colores = [(c, s) for c, s in zip(COLOR_ORDEN, t['colores']) if c in self.roles]
+        tipos = (('composicion', 'comp'), ('agregacion', 'agr'), ('asociacion', None))
+        lineas = [(m, s) for (tipo, m), s in zip(tipos, t['lineas']) if tipo in self.tipos]
+        for i, (c, s) in enumerate(colores):
             self.formas.append(f'<rect x="{x}" y="{y+i*30}" width="26" height="18" fill="{COLOR[c]}" stroke="#333"/>')
             self._rotulo(x + 56, y + 14 + i * 30, s)
-        for i, (m, s) in enumerate(zip(('comp', 'agr', None), t['lineas'])):
-            yy = y + 135 + i * 30
+        for i, (m, s) in enumerate(lineas):
+            yy = y + len(colores) * 30 + 15 + i * 30
             ini = f' marker-start="url(#{m})"' if m else ''
             self.lineas.append(f'<path d="M{x-8} {yy}L{x+44} {yy}" fill="none" stroke="#333" stroke-width="1.5"{ini} marker-end="url(#nav)"/>')
             self._rotulo(x + 56, yy + 5, s)
@@ -327,6 +345,8 @@ class Diagrama:
                 'casos': self.casos, 'gestionar': self.gestionar, 'avisos': list(dict.fromkeys(self.avisos))}
 
     def guardar(self, ruta):
+        if self.lugar_referencias:
+            self._dibujar_referencias()
         self._controlar()
         marcas = ('<marker id="nav" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L12 6L1 11" fill="none" stroke="#333" stroke-width="1.5"/></marker>'
                   '<marker id="gen" markerWidth="20" markerHeight="18" refX="18" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L18 9L1 17Z" fill="#fff" stroke="#333" stroke-width="1.4"/></marker>')
