@@ -63,8 +63,8 @@ flowchart TD
     ES[especificacion-de-casos-de-uso]
     CL[diagrama-de-clases]
     CO{{consistencia-de-diagramas}}
-    CU -->|nombres| ES
     CU -->|casos de uso| CL
+    CU -->|nombres| ES
     ES -->|pasos| CL
     CU -.->|resumen| CO
     ES -.->|resumen| CO
