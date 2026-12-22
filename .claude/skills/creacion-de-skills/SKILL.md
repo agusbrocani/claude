@@ -19,13 +19,25 @@ Una skill le enseña a Claude algo que no sabe hacer bien solo: un formato, un c
 ## Pasos
 
 1. **Entender el pedido.** Reunir dos o tres casos de uso concretos: qué se pide, qué pasos lleva y qué se entrega. Tomar de la conversación lo que ya esté, también las correcciones, y preguntar sólo lo que cambie el resultado.
-2. **Confirmar que corresponde una skill.** Para algo de una sola vez alcanza con pedirlo. Lo que vale en toda sesión va en `CLAUDE.md`, y lo que tiene que ocurrir siempre, sin excepción, en un hook. Si ya hay una skill que lo hace, proponer mejorarla en lugar de duplicarla.
+2. **Decidir si es una skill, varias o ninguna.** Ver "Una o varias". Para algo de una sola vez alcanza con pedirlo. Lo que vale en toda sesión va en `CLAUDE.md`, y lo que tiene que ocurrir siempre, sin excepción, en un hook. Si ya hay una skill que lo hace, proponer mejorarla en lugar de duplicarla.
 3. **Definir tres pruebas** antes de escribir, según `references/pruebas.md`. Muestran qué falta de verdad y evitan documentar problemas imaginarios.
 4. **Escribir** a partir de `assets/plantilla.md`, con las reglas de abajo. Empezar por lo mínimo que resuelve las pruebas.
 5. **Validar** hasta que imprima `OK`: `python3 scripts/validar_skill.py carpeta-de-la-skill`.
 6. **Releer** con la lista de Revisión, que cubre lo que el script no ve.
 7. **Probar** y corregir. Si algo falla, volver al paso 4.
 8. **Entregar** (ver Entregar).
+
+## Una o varias
+
+Cada skill, una sola responsabilidad. Así se puede cambiar o usar una sin afectar a las demás.
+
+- **Dividir** si las partes se piden por separado, entregan resultados distintos o cambian por motivos distintos.
+- **No dividir** si siempre se usan juntas o son pasos de una misma tarea. Skills de más compiten por activarse.
+- **Sin depender entre sí:** cada una funciona sola y no nombra a las otras. Si hay que mantenerlas de acuerdo, una skill aparte las coordina y es la única que las conoce.
+
+Si conviene dividir, mostrar antes la propuesta, con el nombre y la responsabilidad de cada una, y esperar el visto bueno. Después, seguir los pasos con cada una.
+
+**Ejemplo:** "una skill para documentar sistemas" se divide en una por tipo de documento, y otra que controla que sean consistentes. "Una skill para escribir y validar un informe" es una sola: validar es un paso de escribirlo.
 
 ## Nombre
 
@@ -74,7 +86,7 @@ nombre-de-la-skill/
 ```
 
 - Crear sólo las carpetas que se usen. Muchas skills son un único `SKILL.md`.
-- `SKILL.md`, en menos de 500 líneas. Lo que se usa a veces va en `references/`, separado por tema para leer sólo el que corresponde.
+- `SKILL.md`, lo más corto posible: 500 líneas es el máximo, no la meta. Lo que se usa a veces va en `references/`, separado por tema para leer sólo el que corresponde.
 - `SKILL.md` nombra cada archivo y dice **cuándo** usarlo, y si es para leer o para ejecutar. Lo que no se nombra, Claude no lo encuentra.
 - Un solo nivel: un archivo de `references/` no manda a otro, porque Claude puede leerlo a medias.
 - Si un archivo de `references/` pasa de 100 líneas, empieza con un índice.
@@ -83,6 +95,7 @@ nombre-de-la-skill/
 
 ## Revisión
 
+- [ ] Tiene una sola responsabilidad
 - [ ] La descripción dice qué hace y cuándo, con palabras de quien la pide
 - [ ] No sobra ninguna línea que Claude ya sabría
 - [ ] Los pasos son claros y los ejemplos, concretos
