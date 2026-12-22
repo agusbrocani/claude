@@ -9,63 +9,29 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
 
 ### Árbol de skills
 
+- [Análisis y diseño](#análisis-y-diseño)
+  - [analisis-de-casos-de-uso](#analisis-de-casos-de-uso)
+  - [patrones-grasp](#patrones-grasp)
+  - [patrones-gof](#patrones-gof)
 - [Documentación](#documentación)
   - [diagrama-de-casos-de-uso](#diagrama-de-casos-de-uso)
   - [especificacion-de-casos-de-uso](#especificacion-de-casos-de-uso)
   - [diagrama-de-clases](#diagrama-de-clases)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
-- [Diseño](#diseño)
-  - [patrones-grasp](#patrones-grasp)
-  - [patrones-gof](#patrones-gof)
 - [Creación de skills](#creación-de-skills)
   - [creacion-de-skills](#creacion-de-skills)
 
-### Documentación
+### Análisis y diseño
 
-Para documentar el análisis y el diseño de un sistema.
+Deciden qué tiene sentido, y por qué. No dibujan.
 
-```
-consistencia-de-diagramas
-├── diagrama-de-casos-de-uso
-├── especificacion-de-casos-de-uso
-└── diagrama-de-clases
-```
+#### analisis-de-casos-de-uso
 
-La de arriba depende de las de abajo, que funcionan solas. Las que dibujan necesitan Python 3.10 o más, Pillow y Chrome, Edge o Chromium.
+Identifica los actores, los casos de uso, y cuándo va «include» o «extend».
 
-#### diagrama-de-casos-de-uso
-
-Dibuja actores, casos de uso, «include» y «extend».
-
-- **Ejemplo de pedido:** "Hacé el diagrama de casos de uso de este enunciado"
-- **Colabora con:** `especificacion-de-casos-de-uso` y `diagrama-de-clases`, les da los nombres
-- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-casos-de-uso/SKILL.md)
-
-#### especificacion-de-casos-de-uso
-
-Escribe el detalle de un caso de uso.
-
-- **Ejemplo de pedido:** "Especificá Registrar Devolución"
-- **Colabora con:** `diagrama-de-casos-de-uso`, toma sus nombres
-- **Detalle:** [SKILL.md](.claude/skills/especificacion-de-casos-de-uso/SKILL.md)
-
-#### diagrama-de-clases
-
-Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y referencias. No decide el diseño.
-
-- **Ejemplo de pedido:** "Hacé el diagrama de clases en Java"
-- **Colabora con:** `patrones-grasp` y `patrones-gof`, dibuja lo que deciden, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
-- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-clases/SKILL.md)
-
-#### consistencia-de-diagramas
-
-Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un documento o una skill de este grupo, actualiza los relacionados.
-
-- **Ejemplo de pedido:** "Verificá la consistencia" o "Modificá, agregá o eliminá..." en cualquier documento o skill de este grupo
-- **Colabora con:** todas las de este grupo
-- **Detalle:** [SKILL.md](.claude/skills/consistencia-de-diagramas/SKILL.md)
-
-### Diseño
+- **Ejemplo de pedido:** "¿Quién usa este sistema y para qué?" o "¿Esto es un caso de uso o un paso?"
+- **Colabora con:** `diagrama-de-casos-de-uso` y `especificacion-de-casos-de-uso`, les da los actores y los casos
+- **Detalle:** [SKILL.md](.claude/skills/analisis-de-casos-de-uso/SKILL.md)
 
 #### patrones-grasp
 
@@ -82,6 +48,51 @@ Aplica el patrón GoF que corresponde cuando reconoce un problema común, y eval
 - **Ejemplo de pedido:** "¿Qué patrón conviene acá?" o "¿Strategy o State?"
 - **Colabora con:** `patrones-grasp`, justifica cada patrón con sus principios, y `diagrama-de-clases`, le da la estructura para dibujar
 - **Detalle:** [SKILL.md](.claude/skills/patrones-gof/SKILL.md)
+
+### Documentación
+
+Para documentar el análisis y el diseño de un sistema. Muestran lo que ya se decidió.
+
+```
+consistencia-de-diagramas
+├── diagrama-de-casos-de-uso
+├── especificacion-de-casos-de-uso
+└── diagrama-de-clases
+```
+
+La de arriba depende de las de abajo, que funcionan solas. Las que dibujan necesitan Python 3.10 o más, Pillow y Chrome, Edge o Chromium.
+
+#### diagrama-de-casos-de-uso
+
+Dibuja actores, casos de uso, «include» y «extend». No decide cuáles hay.
+
+- **Ejemplo de pedido:** "Hacé el diagrama de casos de uso de este enunciado"
+- **Colabora con:** `analisis-de-casos-de-uso`, dibuja lo que decidió. A `especificacion-de-casos-de-uso` y `diagrama-de-clases` les da los nombres
+- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-casos-de-uso/SKILL.md)
+
+#### especificacion-de-casos-de-uso
+
+Escribe el detalle de un caso de uso.
+
+- **Ejemplo de pedido:** "Especificá Registrar Devolución"
+- **Colabora con:** `analisis-de-casos-de-uso` y `diagrama-de-casos-de-uso`, toma sus nombres
+- **Detalle:** [SKILL.md](.claude/skills/especificacion-de-casos-de-uso/SKILL.md)
+
+#### diagrama-de-clases
+
+Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y referencias. No decide el diseño.
+
+- **Ejemplo de pedido:** "Hacé el diagrama de clases en Java"
+- **Colabora con:** `patrones-grasp` y `patrones-gof`, dibuja lo que deciden, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
+- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-clases/SKILL.md)
+
+#### consistencia-de-diagramas
+
+Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un documento o una de las skills de análisis, diseño o documentación, actualiza los relacionados.
+
+- **Ejemplo de pedido:** "Verificá la consistencia" o "Modificá, agregá o eliminá..." en cualquiera de esos documentos o skills
+- **Colabora con:** todas las de documentación, compara lo que hacen. De las de análisis y diseño, compara las reglas
+- **Detalle:** [SKILL.md](.claude/skills/consistencia-de-diagramas/SKILL.md)
 
 ### Creación de skills
 
