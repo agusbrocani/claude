@@ -250,18 +250,22 @@ class Diagrama:
 
     def herencia(self, padre, hijas, y_barra=None):
         """Generalizacion con una barra comun. Las hijas van debajo de la clase padre."""
+        self._con_barra(padre, hijas, y_barra, f'herencia de {self.nombres[padre]}')
+
+    def _con_barra(self, padre, hijas, y_barra, quien, guion=False):
         yb = y_barra or min(self.arriba(h) for h in hijas) - 45
         xs = [self.centro(h) for h in hijas] + [self.centro(padre)]
-        quien = f'herencia de {self.nombres[padre]}'
         self.conectadas |= {padre, *hijas}
         self.con_hijas.add(padre)
-        self._linea([(self.centro(padre), yb), (self.centro(padre), self.abajo(padre))], ' marker-end="url(#gen)"', (), quien)
-        self._linea([(min(xs), yb), (max(xs), yb)], '', (), quien)
+        self._linea([(self.centro(padre), yb), (self.centro(padre), self.abajo(padre))], ' marker-end="url(#gen)"', (), quien, guion)
+        self._linea([(min(xs), yb), (max(xs), yb)], '', (), quien, guion)
         for h in hijas:
-            self._linea([(self.centro(h), yb), (self.centro(h), self.arriba(h))], '', (), quien)
+            self._linea([(self.centro(h), yb), (self.centro(h), self.arriba(h))], '', (), quien, guion)
 
-    def implementa(self, clase, interfaz):
-        """Linea punteada con triangulo; la clase va debajo de la interfaz."""
+    def implementa(self, clase, interfaz, y_barra=None):
+        """Linea punteada con triangulo; la clase va debajo de la interfaz. Si son varias, una lista: van con una barra comun."""
+        if not isinstance(clase, str):
+            return self._con_barra(interfaz, clase, y_barra, f'implementaciones de {self.nombres[interfaz]}', True)
         self.conectadas |= {clase, interfaz}
         self.con_hijas.add(interfaz)
         x = self.centro(interfaz)

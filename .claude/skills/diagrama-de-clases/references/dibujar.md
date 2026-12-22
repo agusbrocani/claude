@@ -18,6 +18,7 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - `clase(..., abstracta=True, metodos_abstractos=[...])` pone la cursiva, y `de_clase=[...]` subraya los miembros `static`. Los textos se pasan igual que en la lista de miembros.
 - Si dos líneas se cruzan, probar primero cambiar de lugar las clases, y después el lado por el que sale la línea.
 - `izq`, `der`, `arriba`, `abajo` y `centro` devuelven posiciones de una clase ya puesta.
+- `herencia(padre, [hijas])` e `implementa(clase, interfaz)` ponen el triángulo. Si varias clases implementan la misma interfaz, `implementa([clases], interfaz)`: van debajo, una al lado de la otra.
 - `verificar_casos(casos, gestionar)`: sólo si hay DCU, antes de `guardar`. `casos` son los nombres tal cual figuran en el DCU, sin los de subfunción; `gestionar` es `{'Gestionar Socios': ['registrarAlumno', ...]}`.
 - Si un nombre queda pisado, usar `nombre_en=(x, y, 'start')` o `lado='izq'`.
 
