@@ -14,7 +14,7 @@ tipo(alcance): descripción
 | `fix` | Algo que estaba mal |
 | `docs` | Sólo documentación |
 | `refactor` | Cambia por dentro y hace lo mismo |
-| `chore` | Herramientas y configuración del repositorio |
+| `chore` | Configuración del repositorio |
 
 Si cambia una skill y su documentación juntas, vale el tipo del cambio en la skill.
 
@@ -37,8 +37,8 @@ Un cambio que obliga a hacer algo a quien ya la usa, como renombrar una skill, l
 feat(diagrama-de-secuencia): agregar la skill
 fix(diagrama-de-clases): buscar el navegador también en Windows
 docs(especificacion-de-casos-de-uso): explicar la numeración
-refactor(diagramas-uml): unificar la búsqueda de fuentes
-chore: validar los enlaces de la documentación
+refactor(documentacion): unificar la búsqueda de fuentes
+chore: ignorar los archivos temporales de Python
 feat(diagrama-de-clases)!: renombrar a diagrama-de-diseno
 ```
 

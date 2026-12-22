@@ -1,6 +1,6 @@
-# diagramas-uml
+# documentacion
 
-Cuatro skills para analizar y diseñar un sistema según Larman (*UML y Patrones*) y los patrones GRASP. La especificación usa además la estructura de la plantilla de Análisis de Sistemas de la UNLaM.
+Cuatro skills para documentar el análisis y el diseño de un sistema según Larman (*UML y Patrones*) y los patrones GRASP. La especificación usa además la estructura de la plantilla de Análisis de Sistemas de la UNLaM.
 
 | Skill | Qué responde |
 | --- | --- |
@@ -20,8 +20,8 @@ flowchart TD
     D[diagrama-de-clases] -- resumen --> C
 ```
 
-- **Las tres primeras no se conocen entre sí.** Cada una responde por su diagrama y se puede usar sola.
-- **Cada script deja un resumen** (`.resumen.json`) con lo que contiene el diagrama, sin nada del dibujo.
+- **Las tres primeras no se conocen entre sí.** Cada una responde por su documento y se puede usar sola.
+- **Cada script deja un resumen** (`.resumen.json`) con lo que contiene el documento, sin nada del formato.
 - **La de consistencia lee sólo esos resúmenes.** Por eso se puede cambiar el código o el estilo de una sin afectar a las demás.
 
 ## Ejemplo de uso

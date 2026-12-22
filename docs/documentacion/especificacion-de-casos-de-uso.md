@@ -2,7 +2,7 @@
 
 Escribe el detalle de un caso de uso: quién lo inicia, qué hace cada parte paso a paso, qué puede salir distinto y qué queda hecho.
 
-Ver la [plantilla](../../plugins/diagramas-uml/skills/especificacion-de-casos-de-uso/assets/plantilla.md) y un [ejemplo completo](../../plugins/diagramas-uml/skills/especificacion-de-casos-de-uso/references/ejemplo.md).
+Ver la [plantilla](../../skills/documentacion/especificacion-de-casos-de-uso/assets/plantilla.md) y un [ejemplo completo](../../skills/documentacion/especificacion-de-casos-de-uso/references/ejemplo.md).
 
 ## Cómo pedirla
 

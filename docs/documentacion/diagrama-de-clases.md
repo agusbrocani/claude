@@ -2,7 +2,7 @@
 
 Dibuja el diagrama de clases de diseño de un sistema, con las responsabilidades asignadas según GRASP.
 
-![Ejemplo](../../plugins/diagramas-uml/skills/diagrama-de-clases/assets/ejemplo-base.png)
+![Ejemplo](../../skills/documentacion/diagrama-de-clases/assets/ejemplo-base.png)
 
 ## Cómo pedirla
 

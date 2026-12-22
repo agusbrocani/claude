@@ -2,7 +2,7 @@
 
 Dibuja el diagrama de casos de uso de un sistema: actores, casos, «include» y «extend», según Larman.
 
-![Ejemplo](../../plugins/diagramas-uml/skills/diagrama-de-casos-de-uso/assets/ejemplo-base.png)
+![Ejemplo](../../skills/documentacion/diagrama-de-casos-de-uso/assets/ejemplo-base.png)
 
 ## Cómo pedirla
 
