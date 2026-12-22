@@ -17,6 +17,7 @@ from PIL import ImageFont
 
 FILA = 22
 MEDIO_ROMBO = 8   # el marcador del rombo mide 16 de alto: mas cerca de la esquina sobresale
+CARDINALIDAD = re.compile(r'(\d+)(?:\.\.(\d+|\*))?(?:\s*\{[^{}]+\})?')   # n, n..m o n..*, y al final una restriccion
 COLOR = {'controlador': '#E4E0FB', 'dominio': '#E3F1EC', 'fabricacion': '#FCEBCB', 'enumeracion': '#EEEEEE'}
 TEXTOS = {
     'es': {'interfaz': 'interfaz', 'enumeracion': 'enumeración',
@@ -185,15 +186,17 @@ class Diagrama:
         quien = f'{self.nombres[a]} - {self.nombres[b]}'
         if not nombre:
             self.avisos.append(f'{quien}: falta el nombre de la relacion')
+        card_a, card_b = card_a or '', card_b or ''
         for c in (card_a, card_b):
-            if not c or c.strip().startswith('*'):
-                self.avisos.append(f'{quien}: cardinalidad "{c}" incompleta; usar 1, 0..1, 0..* o 1..*')
+            m = CARDINALIDAD.fullmatch(c.strip())
+            if not m or (m[2] or '*') != '*' and int(m[1]) > int(m[2]):
+                self.avisos.append(f'{quien}: cardinalidad "{c}" invalida; usar 1, 0..1, 0..*, 1..* o n..m, de menor a mayor')
         if re.search('[▶◀▲▼►◄]', nombre or ''):
             self.avisos.append(f'{quien}: el nombre no lleva triangulos')
         self.tipos.add(tipo)
         self.conectadas |= {a, b}
         if tipo == 'composicion':
-            todo = (card_a or '').strip()
+            todo = card_a.strip()
             if todo not in ('1', '0..1'):
                 self.avisos.append(f'{quien}: en una composicion la parte es de un solo todo; del lado de '
                                    f'{self.nombres[a]} va 1 o 0..1, no "{card_a}"')
