@@ -1,109 +1,108 @@
 ---
 name: patrones-gof
-description: Reconoce cuándo un problema de diseño encaja en un patrón GoF, lo aplica, evalúa si conviene combinarlo con otro y lo justifica con el principio GRASP que cumple. Usar siempre que se pregunte qué patrón de diseño conviene, se nombre uno (Adapter, Strategy, State, Composite, Observer, Facade u otro), se pida explicarlos, compararlos o combinarlos, o el problema tenga sistemas externos, varias formas de calcular lo mismo, comportamiento según el estado, grupos tratados como elementos o avisos a varios interesados. No dibuja diagramas.
+description: Reconoce cuándo un problema de diseño encaja en un patrón GoF, elige cuál, evalúa si conviene combinarlo con otro y lo justifica con el principio GRASP que cumple. Usar siempre que se pregunte qué patrón de diseño conviene, se nombre uno (Strategy, State, Observer, Adapter, Factory Method, Decorator u otro), se pida explicarlos, compararlos o combinarlos, o haya varias formas de hacer lo mismo, comportamiento según el estado, sistemas externos, grupos tratados como elementos, avisos a varios interesados o deshacer. No dibuja diagramas.
 ---
 
 # Patrones GoF
 
-Cuando se identifica un problema común, se aplica el patrón que le corresponde. Sin un problema identificado no va ninguno: de más, suma clases y complica el diseño.
+Cuando se identifica un problema común, se aplica el patrón que le corresponde. Casi todos hacen lo mismo: separan **lo que tiene que poder cambiar** de lo que queda fijo. Si nada va a cambiar, no hace falta ninguno, y agregarlo sólo suma clases.
+
+## Recursos
+
+| Archivo | Cuándo usarlo |
+| --- | --- |
+| `references/creacion.md` | Leerlo si el candidato es de creación |
+| `references/estructura.md` | Leerlo si el candidato es de estructura |
+| `references/comportamiento.md` | Leerlo si el candidato es de comportamiento |
 
 ## Pasos
 
-1. **Buscar la señal** en el problema, con la tabla de abajo. Sin señal, no proponer ninguno y decirlo.
-2. **Leer el patrón candidato** y comprobar que no caiga en su "No".
-3. **Aplicarlo:** qué clase del problema cumple cada papel, con los nombres del problema y no los del patrón.
-4. **Evaluar si conviene combinarlo** con otro.
-5. **Ajustarlo al lenguaje**, si se conoce.
-6. **Justificarlo con GRASP:** qué principio cumple y qué mejora frente a no usarlo.
-7. **Entregar.**
+1. **Decir el problema** en una frase, sin nombrar patrones. Si no se puede, no hay nada que resolver con uno.
+2. **Preguntar qué tiene que poder cambiar** sin tocar el resto, y buscarlo en la tabla.
+3. **Leer el candidato** en su archivo y comprobar que no caiga en su "No". Si hay otro parecido, compararlos.
+4. **Evaluar si conviene combinarlo.**
+5. **Aplicarlo:** qué clase del problema cumple cada papel, con los nombres del problema y no los del patrón.
+6. **Ajustarlo al lenguaje**, si se conoce.
+7. **Justificarlo con GRASP:** qué principio cumple, qué mejora y qué cuesta.
 
-## Señales
+Si hay duda entre usarlo o no, no usarlo y mencionarlo como alternativa.
 
-| Señal en el problema | Candidato |
+## Qué tiene que poder cambiar
+
+| Tiene que poder cambiar | Señal en el problema | Patrón |
+| --- | --- | --- |
+| **Comportamiento** | | |
+| La forma de calcular o decidir algo | Varias políticas para lo mismo, que se eligen o se suman | Strategy |
+| Lo que hace un objeto según en qué estado está | La misma pregunta por el estado, repetida en varias operaciones | State |
+| Quiénes se enteran de un cambio | Varios interesados, que quien cambia no debería conocer | Observer |
+| Algunos pasos de un proceso fijo | Varias clases hacen lo mismo salvo una parte | Template Method |
+| Cuándo y quién ejecuta un pedido | Deshacer, encolar, programar o registrar acciones | Command |
+| Quién resuelve un pedido | Aprobaciones por nivel, controles uno tras otro | Chain of Responsibility |
+| Cómo se coordinan varios objetos | Todos se conocen con todos | Mediator |
+| Las operaciones sobre un conjunto de clases estable | Se agregan reportes o exportaciones, y las clases casi no cambian | Visitor |
+| El estado al que se puede volver | Guardar un momento y restaurarlo, sin exponer el interior | Memento |
+| Cómo se recorre una colección | Varios recorridos, sin mostrar cómo está guardada | Iterator |
+| Las reglas de un lenguaje chico | Fórmulas o filtros que escribe el usuario | Interpreter |
+| **Estructura** | | |
+| El proveedor de un servicio externo | Un sistema de un tercero, con su propia interfaz | Adapter |
+| Cuántos elementos hay adentro | Un grupo se usa igual que un elemento | Composite |
+| Qué agregados tiene un objeto | Extras opcionales que se combinan | Decorator |
+| Lo que hay detrás de una entrada simple | Un subsistema complejo, usado desde muchos lados | Facade |
+| Cómo se accede a un objeto | Permisos, carga demorada o acceso remoto, sin que se note | Proxy |
+| Dos cosas a la vez, cada una por su lado | Una subclase por cada combinación | Bridge |
+| Cuánta memoria ocupan muchos objetos iguales | Miles de objetos que repiten datos | Flyweight |
+| **Creación** | | |
+| Qué clase concreta se crea | Quien la usa no debería saber cuál es | Factory Method |
+| La familia completa que se crea | Varias cosas que tienen que ser del mismo juego | Abstract Factory |
+| Cómo se arma algo complejo | Muchas partes opcionales, por pasos | Builder |
+| El modelo del que se parte | Copiar uno ya configurado es más simple que crearlo | Prototype |
+| Nada: tiene que haber uno solo | Una única instancia, por una razón del problema | Singleton |
+
+**Si cambia sólo un valor**, como un precio o un porcentaje, no es un patrón: es un dato.
+
+## Los que se confunden
+
+| Entre | Cómo distinguirlos |
 | --- | --- |
-| Un sistema externo, de un tercero | Adapter |
-| Varias formas de calcular o decidir lo mismo, que se eligen o cambian | Strategy |
-| Un objeto se comporta distinto según su estado | State |
-| Un grupo se trata igual que un elemento | Composite |
-| Varios tienen que enterarse de un cambio, sin que quien cambia los conozca | Observer |
-| Hay que usar un subsistema complejo desde muchos lados | Facade |
-
-Si encaja otro GoF, usarlo con la misma condición. Si hay duda, no usarlo y mencionarlo como alternativa.
-
-## Los patrones
-
-### Adapter
-
-- **Lo pide:** un sistema externo con una interfaz propia, que puede cambiar o reemplazarse.
-- **Cómo queda:** una interfaz con lo que el sistema necesita, y un `Adaptador` con el nombre del externo que la implementa.
-- **GRASP:** Indirección, Variaciones Protegidas y Polimorfismo.
-- **No:** si lo hace el propio sistema.
-
-### Strategy
-
-- **Lo pide:** varias formas de calcular lo mismo, que se eligen en el momento o cambian con el tiempo, como políticas de precio.
-- **Cómo queda:** una interfaz con la operación, una clase por forma de calcular, y el objeto que la usa guarda una.
-- **GRASP:** Polimorfismo y Variaciones Protegidas.
-- **No:** si sólo cambia un valor. Tampoco si la variante es parte de lo que el objeto es y no cambia: ahí alcanza con subclases.
-
-### State
-
-- **Lo pide:** el mismo pedido se resuelve distinto según el estado, y los condicionales por estado se repiten en varias operaciones.
-- **Cómo queda:** una clase abstracta de estado con esas operaciones, una subclase por estado, y el objeto delega en el actual.
-- **GRASP:** Polimorfismo y Alta Cohesión.
-- **No:** si el estado sólo se consulta o tiene pocas reglas. Alcanza con una enumeración.
-
-### Composite
-
-- **Lo pide:** elementos y grupos de elementos que se usan igual, como un producto y un combo.
-- **Cómo queda:** una clase abstracta común; el grupo contiene elementos de ese tipo común y resuelve la operación recorriéndolos.
-- **GRASP:** Polimorfismo y Experto en Información.
-- **No:** si el grupo no se usa en el lugar de un elemento. Es una composición común.
-
-### Observer
-
-- **Lo pide:** un cambio que interesa a varios, cuando quien cambia no debería conocerlos.
-- **Cómo queda:** una interfaz de observador; el observado guarda la lista y avisa a todos.
-- **GRASP:** Bajo Acoplamiento y Variaciones Protegidas.
-- **No:** si hay un único interesado y es fijo. Una llamada directa es más clara.
-
-### Facade
-
-- **Lo pide:** un subsistema de varias clases que se usa desde muchos lados.
-- **Cómo queda:** una clase con las pocas operaciones que se necesitan, que delega en el subsistema.
-- **GRASP:** Indirección y Bajo Acoplamiento.
-- **No:** si es un controlador. El controlador recibe eventos de afuera; una fachada simplifica algo de adentro.
+| Strategy y State | En Strategy elige quien lo usa, y las opciones no se conocen. En State el cambio lo provoca lo que va pasando, y un estado lleva a otro |
+| Strategy y Template Method | Strategy cambia el cálculo entero, con otro objeto y en cualquier momento. Template Method cambia pasos, con herencia, y queda fijo |
+| Adapter y Facade | Adapter hace entrar algo en una interfaz que ya se necesita. Facade inventa una más simple |
+| Decorator y Proxy | Decorator agrega algo. Proxy controla el acceso, sin agregar |
+| Composite y Decorator | Composite reúne muchos. Decorator envuelve a uno solo |
+| Observer y Mediator | Observer avisa a quien quiera escuchar. Mediator coordina a un grupo conocido |
+| Factory Method y Abstract Factory | Una sola cosa, o un juego de cosas que van juntas |
 
 ## Combinar patrones
 
 Es habitual: un patrón resuelve un problema y deja a la vista otro.
 
-| Situación | Combinación | Qué resuelve cada uno |
-| --- | --- | --- |
-| Varias políticas que se aplican juntas, como descuentos acumulables | Strategy y Composite | Strategy, cada política. Composite, tratar varias como una |
-| Varios proveedores externos, y se elige cuál usar | Adapter y una fábrica | Adapter, la interfaz común. La fábrica, crear el que corresponde |
-| La estrategia se elige según una regla | Strategy y una fábrica | La fábrica tiene la regla, y quien usa la estrategia no la conoce |
-| Hay que avisar cuando un objeto cambia de estado | State y Observer | State, el comportamiento. Observer, el aviso |
-| Un subsistema complejo que además es externo | Facade y Adapter | Facade simplifica. Adapter aísla al proveedor |
+| Situación | Combinación |
+| --- | --- |
+| Políticas que se aplican juntas, como descuentos acumulables | Strategy, cada política; Composite, tratarlas como una |
+| Varios proveedores, y se elige cuál | Adapter, la interfaz común; una fábrica, crear el que corresponde |
+| La forma de calcular se elige con una regla | Strategy; una fábrica tiene la regla |
+| Avisar cuando algo cambia de estado | State, el comportamiento; Observer, el aviso |
+| Un subsistema externo y complejo | Facade lo simplifica; Adapter lo aísla |
+| Deshacer varios pasos | Command, cada acción; Memento, cómo estaba antes |
+| Recorrer u operar sobre un árbol | Composite, el árbol; Iterator o Visitor, el recorrido o la operación |
 
-- **Cada patrón resuelve un problema distinto.** Si al sacar uno no se pierde nada, sobra.
+- **Cada uno resuelve un problema distinto.** Si al sacar uno no se pierde nada, sobra.
 - **Sumarlos de a uno**, empezando por el problema principal.
-- Una misma clase puede cumplir un papel en más de un patrón. Decirlo al entregar.
+- Una misma clase puede cumplir un papel en más de uno. Decirlo al entregar.
 
 ## Según el lenguaje
 
-El problema y la justificación no cambian; a veces cambia cuánto hay que escribir.
+El problema y la justificación no cambian; a veces cambia cuánto hay que escribir. Sin lenguaje definido, la forma con clases.
 
-- **Si las funciones se pasan como valor** (lambdas en Java, `Func` en C#, funciones en TypeScript y Python), una Strategy de una sola operación y sin datos propios puede ser una función.
-- **Si el lenguaje trae el mecanismo**, usarlo: en C#, los eventos ya resuelven Observer.
-- **Si las enumeraciones tienen comportamiento**, como en Java, un State simple puede ser una.
-
-Sin lenguaje definido, la forma con clases.
+- **Funciones que se pasan como valor** (lambdas en Java, `Func` en C#, funciones en TypeScript y Python): una Strategy de una sola operación y sin datos propios, o un Command sin deshacer, pueden ser una función.
+- **Mecanismos que ya trae el lenguaje:** los eventos de C# resuelven Observer, y el `for` sobre colecciones, Iterator.
+- **Enumeraciones con comportamiento**, como en Java: alcanzan para un State simple.
 
 ## Entregar
 
 Corto, con el resumen primero:
 
-1. Qué patrón conviene, o que no hace falta ninguno. Si es una combinación, qué problema resuelve cada uno.
+1. Qué patrón conviene, o que no hace falta ninguno, y qué problema resuelve. Si es una combinación, qué resuelve cada uno.
 2. Qué clase del problema cumple cada papel.
-3. Qué principio GRASP lo justifica, y qué costo tiene.
+3. Qué principio GRASP lo justifica, y qué cuesta.
+4. La alternativa más parecida, y por qué no.
