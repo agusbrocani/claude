@@ -71,6 +71,8 @@ Primero el/los beneficio/s que obtuvo el actor. Después los registros, notifica
 
 ## Flujos alternativos
 
+Para encontrarlos, preguntar en cada paso: **¿qué puede fallar?** y **¿de qué otra forma puede seguir?** Van sólo los que el enunciado o el negocio hacen posibles.
+
 - **A0: Cancelación** va primero, con `*.1)` y `*.2)`, en cualquier momento antes del paso de confirmación. No va si el actor no vuelve a actuar después de iniciar, como con el Reloj: no habría cuándo cancelar. En ese caso se empieza en A1.
 - Si no hay ningún alternativo, poner "No tiene".
 - **En un Gestionar X** (alta, baja y modificación), el flujo normal es el alta. La modificación y la baja son alternativos del paso en que el actor elige la operación.
