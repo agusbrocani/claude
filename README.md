@@ -29,6 +29,12 @@ consistencia-de-diagramas
 
 Las tres de abajo funcionan solas. Las que dibujan necesitan Python 3.10 o más, Pillow y Chrome, Edge o Chromium.
 
+### Creación de skills
+
+| Skill | Qué hace | Ejemplo de pedido | Colabora con |
+| --- | --- | --- | --- |
+| [creacion-de-skills](.claude/skills/creacion-de-skills/SKILL.md) | Crea una skill con las buenas prácticas de Anthropic, la valida y la prueba | "Creá una skill para..." o "Convertí esto en una skill" | Ninguna: funciona sola |
+
 ## Commits
 
 Ver la [política de nombres](docs/commits.md).
