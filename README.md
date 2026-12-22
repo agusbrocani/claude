@@ -7,6 +7,8 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
 1. **Copiar** la carpeta de la skill a `.claude/skills/` del proyecto.
 2. **Invocarla** pidiendo la tarea con palabras propias, o con `/` y su nombre: `/diagrama-de-clases`.
 
+**Requisitos:** las que dibujan necesitan Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chromium. Las demás que tienen scripts, sólo Python. El resto, nada.
+
 ### Árbol de skills
 
 - [Análisis y diseño](#análisis-y-diseño)
@@ -60,7 +62,7 @@ consistencia-de-diagramas
 └── diagrama-de-clases
 ```
 
-La de arriba depende de las de abajo, que funcionan solas. Las que dibujan necesitan Python 3.10 o más, Pillow y Chrome, Edge o Chromium.
+La de arriba depende de las de abajo, que funcionan solas.
 
 #### diagrama-de-casos-de-uso
 
@@ -72,7 +74,7 @@ Dibuja actores, casos de uso, «include» y «extend». No decide cuáles hay.
 
 #### especificacion-de-casos-de-uso
 
-Escribe el detalle de un caso de uso.
+Escribe el detalle de un caso de uso: precondiciones con el estado que necesita, flujo normal, postcondiciones y alternativos.
 
 - **Ejemplo de pedido:** "Especificá Registrar Devolución"
 - **Colabora con:** `analisis-de-casos-de-uso` y `diagrama-de-casos-de-uso`, toma sus nombres
@@ -103,6 +105,14 @@ Crea una skill con las buenas prácticas de Anthropic, la valida y la prueba.
 - **Ejemplo de pedido:** "Creá una skill para..." o "Convertí esto en una skill"
 - **Colabora con:** ninguna, funciona sola
 - **Detalle:** [SKILL.md](.claude/skills/creacion-de-skills/SKILL.md)
+
+## Pruebas
+
+```
+python3 -m unittest discover pruebas
+```
+
+Controlan los scripts, los ejemplos y que este README nombre todas las skills. `pruebas/activacion.json` tiene pedidos de ejemplo y la skill que corresponde a cada uno, para medir si se activa la correcta.
 
 ## Commits
 
