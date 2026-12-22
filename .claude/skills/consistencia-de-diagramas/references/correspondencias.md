@@ -36,7 +36,7 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Caso o relación que se quita | Toda mención; qué precondición lo reemplaza; el método que queda sin caso | Sí |
 | «include» nuevo | DCU: óvalo y flecha. Especificación: tabla y paso; que el base no repita los pasos del incluido. Clases: que algún objeto lo resuelva | Los pasos repetidos y las clases, no |
 | «extend» o etiqueta, nuevo o renombrado | La misma etiqueta en el óvalo, la flecha, la tabla y el paso; que el caso base siga completo sin él. **Los pasos y datos del que extiende van en su propia especificación**: si el base tiene la suya, escribirla. Clases: dónde se guardan esos datos | La etiqueta, sí. Lo demás, no |
-| Un extend pasa a include, o al revés | DCU: flecha y etiqueta. Especificación: tipo de uno, tabla y paso del otro. Un include ocurre siempre: que no quede como opcional | Sí |
+| Un extend pasa a include, o al revés | DCU: flecha y etiqueta. Especificación: tipo de uno, tabla y paso del otro. Un include ocurre cada vez que el base llega a su paso: que no dependa de que el actor quiera | Sí |
 | Un caso incluido pasa a iniciarlo un actor | Lo de la tabla de arriba, en todos | Sí |
 | Algo interno pasa a un tercero | DCU: actor. Especificación: secundario si es obligatorio, aclaración y alternativo por si falla. Clases: interfaz y adaptador | El alternativo, no |
 | Un tercero pasa a ser interno | Quitar todo lo anterior, también el alternativo de la falla | El alternativo, no |

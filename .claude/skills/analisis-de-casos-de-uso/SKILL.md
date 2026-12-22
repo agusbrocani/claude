@@ -38,7 +38,7 @@ Decide qué actores y casos tiene un sistema, y por qué. Se parte de los objeti
 | | «include» | «extend» |
 | --- | --- | --- |
 | **Para qué sirve** | No repetir pasos que comparten varios casos | Agregar pasos opcionales sin tocar el caso base |
-| **Cuándo ocurre** | Siempre que el caso base lo invoca | Sólo si se cumple la condición |
+| **Cuándo ocurre** | Cada vez que el caso base llega a ese paso, que puede estar en un alternativo | Sólo si se cumple la condición |
 | **Quién conoce a quién** | El base conoce al incluido | El que extiende conoce al base; el base está completo solo |
 | **Cuándo usarlo** | Los pasos se repiten en dos o más casos, o el base es muy largo | El enunciado marca algo opcional: "puede generar", "en caso de" |
 
