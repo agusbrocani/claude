@@ -10,6 +10,7 @@ Es lo único que esta skill sabe de las otras por dentro. Cada script deja un `.
 
 Todos llevan además `avisos`: lo que el propio script encontró mal.
 
+- `precondiciones` tiene sólo los nombres de los casos: el estado que deja cada uno está en `texto`.
 - `externo` es verdadero sólo si un tercero le presta un servicio al sistema. El Reloj no lo es, porque inicia.
 - Si falta un campo, `verificar_sistema.py` lo dice en vez de dar por buena la comparación.
 - Un resumen es de la última vez que se corrió el script: si se editó el diagrama, correrlo de nuevo antes de comparar.

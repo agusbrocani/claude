@@ -21,7 +21,7 @@
 | Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta |
 | Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos |
 
-El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista.
+El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista. El estado que nombra tiene que salir de las postcondiciones de ese caso, y ser un atributo o valor de alguna clase.
 
 ## Qué revisar ante cada cambio
 
@@ -43,6 +43,6 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Cambia el proveedor externo | DCU: nombre del actor. Especificación: tabla y aclaración. Clases: sólo el adaptador; la interfaz queda igual | Sí |
 | Operación de un ABM agregada o quitada | Especificación: su alternativo, y la postcondición. Clases: el método. DCU: nada | No |
 | Dato nuevo en un paso | Clases: si se ingresa, parámetro y dónde se guarda. Si se muestra, quién lo devuelve | No |
-| Postcondición nueva | Clases: qué clase, atributo o estado la refleja | No |
+| Postcondición nueva o cambiada | Clases: qué clase, atributo o estado la refleja. Especificación: el estado de las precondiciones que nombran a ese caso | No |
 | Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar | Sí |
 | Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos | Con `--viejo` |

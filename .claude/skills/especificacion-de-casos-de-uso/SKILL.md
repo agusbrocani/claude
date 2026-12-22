@@ -36,10 +36,14 @@ Combina la claridad de Larman con la estructura de la plantilla de Análisis de 
 
 ## Precondiciones
 
-El caso o los casos de uso **inmediatos anteriores**, sólo el nombre. No va toda la cadena: si una precondición ya exige otro caso, ese otro no se repite, porque ya está implícito.
+El caso o los casos de uso **inmediatos anteriores**, cada uno con el estado que deja y que éste necesita: *Solicitar Préstamo: el socio tiene un préstamo activo*. El estado dice qué tiene que ser cierto al empezar; el nombre solo no alcanza, porque ese caso pudo terminar de otra forma. Uno por renglón. Si no hay ninguna, "No tiene".
 
-- Registrar Artículo: Iniciar Sesión.
-- Agregar Multa Artículo: Registrar Artículo (no Iniciar Sesión).
+No va toda la cadena: si una precondición ya exige otro caso, ese otro no se repite, porque ya está implícito.
+
+| Para | Va | No va |
+| --- | --- | --- |
+| Registrar Artículo | Iniciar Sesión: el usuario está identificado | |
+| Agregar Multa Artículo | Registrar Artículo: el artículo está cargado | Iniciar Sesión, porque ya la exige Registrar Artículo |
 
 ## Flujo normal
 
@@ -96,7 +100,7 @@ Todo en español, salvo Include y Extend. "El [nombre del actor]" en verde azula
 Lo que el script no controla:
 
 - ¿Actores, casos incluidos, precondiciones y puntos de extensión coinciden con el diagrama?
-- ¿Las precondiciones son sólo las inmediatas?
+- ¿Las precondiciones son sólo las inmediatas, y ese caso deja de verdad el estado que dicen?
 - ¿Los alternativos siguen siendo ciertos combinados entre sí, por ejemplo, un libro que además está vencido?
 - ¿Todo lo que dicen las postcondiciones sale de algún flujo?
 

@@ -13,7 +13,7 @@
 
 ## Precondiciones
 
-- [Caso/s de uso inmediato/s anterior/es, con el mismo nombre que en el diagrama, o “No tiene”]
+- [Caso de uso inmediato anterior, con el mismo nombre que en el diagrama]: [estado que deja y que este caso necesita]. Uno por renglón, o “No tiene”
 
 ## Flujo normal
 

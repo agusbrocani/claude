@@ -6,7 +6,7 @@ Lee los *.resumen.json que deja cada script al dibujar o verificar (ver referenc
 archivos que se le pasen, y en los resumenes, --viejo busca menciones de un nombre que se reemplazo o se quito.
 Si el nombre nuevo contiene al viejo, pasar los dos con un igual.
 Imprime OK o un AVISO por problema, y una NOTA por lo que falta y puede ser a proposito. No entiende el
-contenido: datos, reglas y postcondiciones hay que leerlos.
+contenido: datos, reglas, postcondiciones y el estado que deja cada precondicion hay que leerlos.
 """
 import argparse
 import json

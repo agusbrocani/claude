@@ -13,7 +13,7 @@
 
 ## Precondiciones
 
-- Solicitar Préstamo
+- Solicitar Préstamo: el socio tiene un préstamo activo
 
 ## Flujo normal
 

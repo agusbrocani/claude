@@ -87,20 +87,28 @@ def lista(t):
     return [x.strip() for x in re.split(r'[,;]', t) if x.strip().lower() not in VACIO]
 
 
+def precondiciones(lineas):
+    """Pares (caso, estado que deja). El estado va despues de los dos puntos y puede llevar comas."""
+    r = []
+    for l in lineas:
+        caso, _, estado = plano(l).lstrip('- ').partition(':')
+        r += [(x, estado.strip()) for x in lista(caso.strip().rstrip('.'))]
+    return r
+
+
 def resumir(ruta):
     """Que contiene la especificacion, para poder compararla con otros documentos."""
     campos, _, cuerpo = leer(ruta)
     ps, notas = pasos(cuerpo.get('Flujo normal', []))
     aps, anotas = pasos(cuerpo.get('Flujos alternativos', []))
     todas = [x for d in (notas, anotas) for xs in d.values() for x in xs]
-    pre = [plano(l).lstrip('- ').strip() for l in cuerpo.get('Precondiciones', [])]
     return {
         'diagrama': 'especificacion',
         'nombre': campos.get('Nombre', ''), 'tipo': campos.get('Tipo', ''),
         'principales': lista(campos.get('Actor principal', '')), 'secundarios': lista(campos.get('Actor secundario', '')),
         'incluidos': lista(campos.get('Casos incluidos', '')),
         'puntos': [x.strip() for x in re.findall(r'([^,;]+), paso', campos.get('Puntos de extensión', ''))],
-        'precondiciones': [x for l in pre for x in lista(l)],
+        'precondiciones': [c for c, _ in precondiciones(cuerpo.get('Precondiciones', []))],
         'externos': sorted({m[1].strip() for x in todas for m in [re.match(r'Se incluye comunicación con (?:el |la )?(.+?), a los efectos', x)] if m}),
         'texto': Path(ruta).read_text(encoding='utf-8'),
     }
@@ -122,6 +130,9 @@ def verificar(ruta):
     fecha = campos.get('Fecha de creación', '')
     if fecha and not es_fecha(fecha):
         av.append(f'Fecha de creación "{fecha}": tiene que ser una fecha real, como DD/MM/AAAA')
+
+    av += [f'precondicion "{c}": falta el estado que deja, como "{c}: el socio tiene un préstamo activo"'
+           for c, estado in precondiciones(cuerpo.get('Precondiciones', [])) if not estado]
 
     actores = lista(campos.get('Actor principal', '')) + lista(campos.get('Actor secundario', ''))
     ps, notas = pasos(cuerpo.get('Flujo normal', []))
