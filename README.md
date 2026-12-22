@@ -9,7 +9,7 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
 
 ### Documentación
 
-Para documentar el análisis y el diseño de un sistema, según Larman y GRASP.
+Para documentar el análisis y el diseño de un sistema.
 
 | Skill | Qué hace | Ejemplo de pedido | Colabora con |
 | --- | --- | --- | --- |
