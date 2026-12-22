@@ -7,7 +7,7 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
 1. **Copiar** la carpeta de la skill a `.claude/skills/` del proyecto.
 2. **Invocarla** pidiendo la tarea con palabras propias, o con `/` y su nombre: `/diagrama-de-clases`.
 
-### Índice
+### Árbol de skills
 
 - [Documentación](#documentación)
   - [diagrama-de-casos-de-uso](#diagrama-de-casos-de-uso)
