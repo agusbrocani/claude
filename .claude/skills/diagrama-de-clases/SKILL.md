@@ -46,7 +46,6 @@ Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla com
 
 ## Notación
 
-
 - **Rombo relleno (composición):** la parte depende del todo. **Rombo hueco (agregación):** la parte existe por su cuenta. Dibujarlos siempre que correspondan. Ante la duda, asociación. En una composición, la parte es de un solo todo a la vez: de ese lado va `1` o `0..1`.
 - **Toda relación** lleva nombre (tiene, contiene, posee, realiza) y cardinalidad en los dos extremos. Herencia e implementación de interfaz no llevan ninguna de las dos.
 - **Cardinalidad completa:** `1`, `0..1`, `0..*`, `1..*`. Nunca `*` solo. Un tope sobre los simultáneos va en el método (`[0..10]`), no en una relación que guarda historial.
