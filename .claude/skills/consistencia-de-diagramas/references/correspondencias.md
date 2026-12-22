@@ -9,7 +9,7 @@
 | Nombre del caso de uso | Óvalo | Nombre y paso 1; precondiciones y casos incluidos de otros casos | Método del controlador con el mismo nombre |
 | Gestionar X (ABM) | Un solo óvalo | Alta en el flujo normal; modificación y baja en alternativos | Un método por operación, todos en el mismo controlador |
 | Actor que inicia | Actor unido al caso | Actor principal, y su nombre en los pasos | Clase sólo si el sistema guarda datos de él |
-| Otro actor | Actor unido al caso | Actor secundario, si es obligatorio para finalizarlo | Clase sólo si el sistema guarda datos de él |
+| Otro actor | Actor unido al caso | Actor secundario, si es obligatorio para finalizarlo. Si participa sólo en un alternativo, se lo nombra ahí | Clase sólo si el sistema guarda datos de él |
 | Sistema externo, de un tercero | Actor en caja, unido al caso que lo usa | *[Se incluye comunicación con...]* en el paso, y un alternativo por si falla | Interfaz y `Adaptador` con su nombre |
 | Servicio interno, como un aviso en la aplicación | Nada, o un caso de subfunción si se repite | Lo que ve el actor, sin aclaración | Clase o servicio propio, sin interfaz ni adaptador |
 | «include» | Flecha del base al incluido | Casos incluidos y *[Se incluye...]* en su paso; el incluido es Tipo Include | Sin método en el controlador: lo resuelven los objetos en los que delega |

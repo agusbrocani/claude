@@ -145,6 +145,8 @@ def especificacion_con_dcu(n, e, d, av):
     for x in sorted(e['externos']):
         if (x, n) not in d['une']:
             av.append(f'{q}: se comunica con "{x}", que no esta unido al caso en el DCU')
+    for x in sorted(x for x in d['externos'] - e['externos'] if (x, n) in d['une']):
+        av.append(f'{q}: "{x}" esta unido al caso en el DCU y ningun paso dice que se comunica con el')
     # Include, extend y precondiciones
     for x in sorted(e['incluidos'] ^ {i for b, i in d['incluye'] if b == n}):
         av.append(f'{q}: el include de "{x}" no coincide con el DCU')
