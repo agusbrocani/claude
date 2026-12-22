@@ -8,9 +8,9 @@ Uso minimo:
     d.herencia('SO', ['AL', 'PF'])
     d.referencias(1720, 1375)
     d.verificar_casos(['Registrar Devolución'], {'Gestionar Socios': ['registrarAlumno']})   # si hay DCU
-    d.guardar('diagrama.png')                     # imprime AVISO por cada problema y deja diagrama.resumen.json
+    d.guardar('diagrama.png')                     # deja diagrama.resumen.json, e imprime AVISO y termina con codigo 1 si hay problemas
 """
-import base64, glob, json, os, re, shutil, subprocess, tempfile
+import base64, glob, json, os, re, shutil, subprocess, sys, tempfile
 from html import escape
 from pathlib import Path
 from PIL import ImageFont
@@ -448,6 +448,8 @@ class Diagrama:
         for n in dict.fromkeys(self.notas):
             print('NOTA:', n)
         print('OK' if not self.avisos else f'{len(set(self.avisos))} avisos', '->', ruta)
+        if self.avisos:
+            sys.exit(1)
 
     def _png(self, svg, ruta):
         _a_png(svg, ruta, self.W, self.H)

@@ -22,4 +22,6 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - `verificar_casos(casos, gestionar, pasos)`: sólo si hay DCU, antes de `guardar`. `casos` son los nombres tal cual figuran en el DCU, sin los de subfunción; `gestionar` es `{'Gestionar Socios': ['registrarAlumno', ...]}`, y `pasos`, los demás métodos que necesita algún paso de un caso: `{'Registrar Devolución': ['consultarPrestamosActivos']}`.
 - Si un nombre queda pisado, usar `nombre_en=(x, y, 'start')` o `lado='izq'`.
 
+`guardar` va al final, con un diagrama por script: si hay avisos, deja la imagen igual y termina con código 1.
+
 Ejemplo completo: `scripts/ejemplo_base.py`.

@@ -9,9 +9,9 @@
     d.incluye('base', 'incluido')
     d.extiende('extension', 'base', 'Punto', 'si pasa tal cosa')
     d.referencias(60, 1005)
-    d.guardar('casos.png')                           # imprime AVISO por cada problema y deja casos.resumen.json
+    d.guardar('casos.png')                           # deja casos.resumen.json, e imprime AVISO y termina con codigo 1 si hay problemas
 """
-import base64, glob, json, math, os, re, shutil, subprocess, tempfile
+import base64, glob, json, math, os, re, shutil, subprocess, sys, tempfile
 from html import escape
 from pathlib import Path
 from PIL import ImageFont
@@ -298,6 +298,8 @@ class CasosDeUso:
         for a in dict.fromkeys(self.notas):
             print('NOTA:', a)
         print('OK' if not avisos else f'{len(avisos)} avisos', '->', ruta)
+        if avisos:
+            sys.exit(1)
 
     def _png(self, svg, ruta):
         _a_png(svg, ruta, self.W, self.H)

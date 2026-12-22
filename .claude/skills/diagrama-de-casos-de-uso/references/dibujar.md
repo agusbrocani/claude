@@ -27,4 +27,6 @@ Si una línea cruza un caso, probar en este orden:
 3. Un caso que inicia un actor y que además otros incluyen va en la segunda columna, a una altura en que la línea del actor pase libre, por ejemplo arriba o abajo de todos.
 4. Agrandar el alto del lienzo y del límite: con más de ocho casos en la columna hace falta.
 
+`guardar` va al final, con un diagrama por script: si hay avisos, deja la imagen igual y termina con código 1.
+
 Ejemplo completo: `scripts/ejemplo_base.py`.
