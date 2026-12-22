@@ -35,16 +35,24 @@ Cada skill, una sola responsabilidad. Así se puede cambiar o usar una sin afect
 - **No dividir** si siempre se usan juntas o son pasos de una misma tarea. Skills de más compiten por activarse.
 - **Sin depender entre sí:** cada una funciona sola y no nombra a las otras. Si hay que mantenerlas de acuerdo, una skill aparte las coordina y es la única que las conoce.
 
-Si conviene dividir, **plantearle al usuario un árbol de skills** antes de escribir, y esperar su visto bueno. Cada una con su responsabilidad, y debajo de cada skill, las que necesita. Por ejemplo, para "una skill para documentar sistemas":
+Si conviene dividir, **plantearle al usuario un árbol de skills** antes de escribir, y esperar su visto bueno. Muestra la jerarquía, qué hace cada una y cómo colaboran. Por ejemplo, para "una skill para documentar sistemas":
 
 ```
 consistencia-de-documentos     controla que todos digan lo mismo
 ├── casos-de-uso               dibuja el diagrama
 ├── especificacion             escribe el detalle de cada caso
 └── clases                     dibuja el diagrama de diseño
+
+Cómo colaboran
+casos-de-uso → especificacion              le da los nombres de actores y casos
+casos-de-uso → clases                      le da los nombres de los métodos
+todas        → consistencia-de-documentos  le dan su documento para comparar
 ```
 
-Si ninguna necesita a otra, van todas al mismo nivel. Con el árbol aprobado, seguir los pasos con cada una, empezando por las de abajo.
+- **Jerarquía:** debajo de cada skill van las que necesita para funcionar. Si ninguna necesita a otra, van todas al mismo nivel.
+- **Colaboración:** qué aprovecha una de lo que hizo otra, si existe. Si no, trabaja igual.
+
+Con el árbol aprobado, seguir los pasos con cada una, empezando por las de abajo.
 
 En cambio, "una skill para escribir y validar un informe" es una sola: validar es un paso de escribirlo.
 
