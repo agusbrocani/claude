@@ -52,7 +52,7 @@ Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla com
 - **Sentido de lectura:** lo da la flecha de la línea. El nombre se lee de la clase que sale a la que llega. Sin triángulos junto al nombre.
 - **Símbolo de acceso** en cada miembro: `+` público, `-` privado, `#` protegido, `~` de paquete. Nunca la palabra.
 - **Clase y operación abstractas** en cursiva. **Miembro de la clase**, no de cada objeto (`static`), subrayado.
-- **Omitir** constructores y métodos de acceso triviales, y las dependencias por parámetro que llenarían el dibujo de líneas.
+- **Omitir** constructores, getters y setters, que se dan por hechos y las referencias lo aclaran, y las dependencias por parámetro que llenarían el dibujo de líneas.
 - **Referencias abajo a la derecha**, con `referencias(x, y)`. Muestran sólo lo que el diagrama usa.
 - **Colores por rol:** violeta controlador, verde dominio, naranja fabricación pura e interfaces, gris enumeraciones.
 

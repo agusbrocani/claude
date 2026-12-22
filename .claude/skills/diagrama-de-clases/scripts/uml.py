@@ -23,12 +23,14 @@ TEXTOS = {
            'colores': ['Controlador', 'Dominio: Experto, Creador, Polimorfismo',
                        'Fabricación Pura, Indirección, Variaciones Protegidas', 'Enumeración'],
            'lineas': ['Composición: la parte depende del todo', 'Agregación: la parte existe por su cuenta',
-                      'Asociación navegable']},
+                      'Asociación navegable'],
+           'omitidos': 'No se muestran constructores, getters ni setters'},
     'en': {'interfaz': 'interface', 'enumeracion': 'enumeration',
            'colores': ['Controller', 'Domain: Information Expert, Creator, Polymorphism',
                        'Pure Fabrication, Indirection, Protected Variations', 'Enumeration'],
            'lineas': ['Composition: the part depends on the whole', 'Aggregation: the part exists on its own',
-                      'Navigable association']},
+                      'Navigable association'],
+           'omitidos': 'Constructors, getters and setters are not shown'},
 }
 
 
@@ -291,6 +293,8 @@ class Diagrama:
             ini = f' marker-start="url(#{m})"' if m else ''
             self.lineas.append(f'<path d="M{x-8} {yy}L{x+44} {yy}" fill="none" stroke="#333" stroke-width="1.5"{ini} marker-end="url(#nav)"/>')
             self._rotulo(x + 56, yy + 5, s)
+        if any(re.match(r'- /?\w+:', m) for ms in self.miembros.values() for m in ms):
+            self._rotulo(x, y + (len(colores) + len(lineas)) * 30 + 20, t['omitidos'])
 
     # ---------- consistencia con el diagrama de casos de uso ----------
     def verificar_casos(self, casos, gestionar=None):
