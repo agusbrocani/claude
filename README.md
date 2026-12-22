@@ -69,15 +69,15 @@ Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un docu
 
 #### patrones-grasp
 
-Decide qué clase se ocupa de qué, y lo justifica.
+Guía general de buen diseño: decide responsabilidades, relaciones, y si va una interfaz o una clase abstracta. Tiene en cuenta el lenguaje, si se conoce.
 
-- **Ejemplo de pedido:** "Diseñá las clases de este enunciado" o "¿Quién debería calcular el total?"
+- **Ejemplo de pedido:** "Diseñá las clases de este enunciado" o "¿Interfaz o clase abstracta?"
 - **Colabora con:** `diagrama-de-clases`, le da el diseño justificado para dibujar
 - **Detalle:** [SKILL.md](.claude/skills/patrones-grasp/SKILL.md)
 
 #### patrones-gof
 
-Propone un patrón de diseño GoF, sólo si el problema encaja.
+Aplica el patrón GoF que corresponde cuando reconoce un problema común, y evalúa si conviene combinarlo con otro.
 
 - **Ejemplo de pedido:** "¿Qué patrón conviene acá?" o "¿Strategy o State?"
 - **Colabora con:** `patrones-grasp`, justifica cada patrón con sus principios, y `diagrama-de-clases`, le da la estructura para dibujar

@@ -1,19 +1,27 @@
 ---
 name: patrones-grasp
-description: Asigna las responsabilidades de un sistema a sus clases y justifica cada una con los patrones GRASP. Usar siempre que haya que diseñar o modelar un sistema en clases, también antes de dibujar un diagrama de clases, resolver un parcial o ejercicio de diseño, decidir qué clase se ocupa de algo, explicar un patrón GRASP, o revisar si un diseño o un código está bien repartido, aunque no se nombre GRASP. No dibuja diagramas.
+description: Guía general de buen diseño con los patrones GRASP. Decide y justifica responsabilidades, relaciones entre clases, herencia, y si usar interfaz o clase abstracta, también según el lenguaje. Usar siempre que haya que diseñar o modelar un sistema en clases, o ante cualquier duda de diseño, también antes de dibujar un diagrama de clases, resolver un parcial o ejercicio de diseño, decidir qué clase se ocupa de algo, explicar un patrón GRASP, o revisar si un diseño o un código está bien repartido, aunque no se nombre GRASP. No dibuja diagramas.
 ---
 
 # Patrones GRASP
 
-Todo diseño se justifica con GRASP: cada responsabilidad tiene una clase, y un motivo para estar ahí.
+Es la guía general del diseño: toda decisión se justifica con GRASP, y ante una duda (de responsabilidades, relaciones o jerarquías) se resuelve con estos principios.
+
+## Recursos
+
+| Archivo | Cuándo usarlo |
+| --- | --- |
+| `references/segun-el-lenguaje.md` | Leerlo sólo si se sabe en qué lenguaje se va a desarrollar |
 
 ## Pasos
 
 1. **Leer el enunciado o el código completo.** Anotar conceptos (clases), reglas (responsabilidades) y lo que no aclara (supuestos).
 2. **Listar las responsabilidades:** qué hay que saber, qué hay que hacer y qué eventos llegan de afuera. Si hay casos de uso, cada uno es un evento.
 3. **Asignar cada una con GRASP**, con la tabla de abajo.
-4. **Revisar:** ninguna responsabilidad sin dueño, ninguna clase que haga todo, ninguna sin comportamiento ni datos propios. Si algo falla, volver al paso 3.
-5. **Entregar.**
+4. **Definir las relaciones** entre las clases, y dónde va una interfaz o una clase abstracta.
+5. **Ajustar al lenguaje**, si se conoce. Si no, dejar el diseño neutro, sin preguntar.
+6. **Revisar:** ninguna responsabilidad sin dueño, ninguna clase que haga todo, ninguna sin comportamiento ni datos propios. Si algo falla, volver al paso 3.
+7. **Entregar.**
 
 ## Los patrones
 
@@ -36,13 +44,40 @@ Todo diseño se justifica con GRASP: cada responsabilidad tiene una clase, y un 
 - **Un patrón GoF no reemplaza a GRASP:** si el diseño usa uno, también se justifica con estos principios.
 - **Un servicio interno**, como un aviso dentro de la aplicación, no necesita interfaz ni adaptador.
 
+## Relaciones
+
+| Situación | Relación | Por qué |
+| --- | --- | --- |
+| Una clase necesita recordar a otra para cumplir lo suyo | Asociación | Sin eso no podría ser experta |
+| La usa sólo durante una operación | Dependencia, por parámetro | Bajo Acoplamiento |
+| La parte no existe sin el todo | Composición. El todo la crea | Creador |
+| La parte existe por su cuenta | Agregación | El todo la agrupa, no la crea |
+| Siempre "es un", y sirve en cualquier lugar donde se espera la base | Herencia | Polimorfismo |
+| Sólo se quiere reutilizar código | Delegar en otra clase, no heredar | Bajo Acoplamiento: heredar ata a todo lo de la base |
+
+- **En un solo sentido** por defecto: conoce quien necesita preguntar. En los dos, sólo si ambos lo necesitan.
+- **Si dos clases se conocen mutuamente** y eso complica los cambios, poner una Indirección.
+- **Ante la duda** entre composición, agregación y asociación, asociación.
+
+## Interfaz o clase abstracta
+
+| Situación | Usar |
+| --- | --- |
+| Importa qué se puede pedir, no cómo se hace. O lo cumplen clases que no tienen nada más en común | Interfaz |
+| Es el límite con algo externo | Interfaz |
+| Hay atributos o código comunes, y las subclases son un tipo de la base | Clase abstracta |
+| Se dan las dos cosas | Interfaz hacia afuera, y una clase abstracta que la implementa con lo común |
+| Hay una sola implementación y nada indica que vaya a variar | Ninguna: una clase concreta |
+
+La interfaz aplica Variaciones Protegidas y acopla menos. La clase abstracta aplica Polimorfismo y evita repetir. Si alcanza con cualquiera, interfaz.
+
 ## Entregar
 
 Corto, con el resumen primero:
 
 1. La idea central, en pocas frases.
 2. Tabla de responsabilidad, clase, patrón y motivo.
-3. Dónde chocan dos patrones y qué se priorizó, si pasa.
+3. Dónde chocan dos patrones y qué se priorizó, si pasa. También las decisiones de relación, interfaz o clase abstracta que no sean obvias.
 4. Supuestos sobre lo que el enunciado no aclara.
 
 Si el pedido es una consulta o una revisión, responder sólo eso, con el mismo criterio de justificación.
