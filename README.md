@@ -1,24 +1,24 @@
-# Skills para Claude
+# Biblioteca para Claude
 
-Biblioteca de skills de Agustín Brocani, listas para usar en cualquier proyecto.
+De Agustín Brocani, para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.claude`.
 
-## Cómo usarlas
+## Skills
 
 1. **Copiar** la carpeta de la skill a `.claude/skills/` del proyecto.
 2. **Invocarla** pidiendo la tarea con palabras propias, o con `/` y su nombre: `/diagrama-de-clases`.
 
-## Documentación
+### Documentación
 
 Para documentar el análisis y el diseño de un sistema, según Larman y GRASP.
 
 | Skill | Qué hace | Ejemplo de pedido | Colabora con |
 | --- | --- | --- | --- |
-| [diagrama-de-casos-de-uso](skills/documentacion/diagrama-de-casos-de-uso/SKILL.md) | Dibuja actores, casos de uso, «include» y «extend» ([ver](skills/documentacion/diagrama-de-casos-de-uso/assets/ejemplo-base.png)) | "Hacé el diagrama de casos de uso de este enunciado" | `especificacion-de-casos-de-uso` y `diagrama-de-clases`: les da los nombres |
-| [especificacion-de-casos-de-uso](skills/documentacion/especificacion-de-casos-de-uso/SKILL.md) | Escribe el detalle de un caso de uso ([ver](skills/documentacion/especificacion-de-casos-de-uso/references/ejemplo.md)) | "Especificá Registrar Devolución" | `diagrama-de-casos-de-uso`: toma sus nombres |
-| [diagrama-de-clases](skills/documentacion/diagrama-de-clases/SKILL.md) | Dibuja el diagrama de clases de diseño ([ver](skills/documentacion/diagrama-de-clases/assets/ejemplo-base.png)) | "Hacé el diagrama de clases en Java" | `diagrama-de-casos-de-uso`: nombra igual los métodos de los controladores |
-| [consistencia-de-diagramas](skills/documentacion/consistencia-de-diagramas/SKILL.md) | Revisa que los tres anteriores digan lo mismo | "Verificá la consistencia" | Las tres |
+| [diagrama-de-casos-de-uso](.claude/skills/diagrama-de-casos-de-uso/SKILL.md) | Dibuja actores, casos de uso, «include» y «extend» ([ver](.claude/skills/diagrama-de-casos-de-uso/assets/ejemplo-base.png)) | "Hacé el diagrama de casos de uso de este enunciado" | `especificacion-de-casos-de-uso` y `diagrama-de-clases`: les da los nombres |
+| [especificacion-de-casos-de-uso](.claude/skills/especificacion-de-casos-de-uso/SKILL.md) | Escribe el detalle de un caso de uso ([ver](.claude/skills/especificacion-de-casos-de-uso/references/ejemplo.md)) | "Especificá Registrar Devolución" | `diagrama-de-casos-de-uso`: toma sus nombres |
+| [diagrama-de-clases](.claude/skills/diagrama-de-clases/SKILL.md) | Dibuja el diagrama de clases de diseño ([ver](.claude/skills/diagrama-de-clases/assets/ejemplo-base.png)) | "Hacé el diagrama de clases en Java" | `diagrama-de-casos-de-uso`: nombra igual los métodos de los controladores |
+| [consistencia-de-diagramas](.claude/skills/consistencia-de-diagramas/SKILL.md) | Revisa que los tres anteriores digan lo mismo | "Verificá la consistencia" | Las tres |
 
-### Dependencias
+**Dependencias**
 
 ```
 consistencia-de-diagramas
