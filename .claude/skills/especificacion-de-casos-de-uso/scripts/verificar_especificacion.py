@@ -12,7 +12,10 @@ CAMPOS = ['Nombre', 'Tipo', 'Descripción general', 'Actor principal', 'Actor se
           'Fecha de creación', 'Casos incluidos', 'Puntos de extensión']
 SECCIONES = ['Precondiciones', 'Flujo normal', 'Postcondiciones', 'Flujos alternativos']
 IA = re.compile(r'\b(claude|chat ?gpt|gpt|gemini|copilot|openai|anthropic|codex|ia|inteligencia artificial)\b', re.I)
-INTERNOS = r'registra|cierra|guarda|actualiza|valida|verifica|calcula|procesa|busca'
+INTERNOS = (r'registra|cierra|guarda|actualiza|valida|verifica|calcula|procesa|busca|persiste|almacena|graba|inserta|crea|elimina|'
+            r'borra|modifica|asigna|asocia|comprueba|chequea|determina|descuenta|base de datos')
+# Tambien pueden ser sustantivos ("muestra la marca"): solo cuentan como primer verbo del sistema
+INTERNOS_AL_INICIO = r'marca|consulta|reserva|cambia|controla|revisa|genera'
 VACIO = {'no tiene', 'no aplica', ''}
 
 
@@ -60,6 +63,12 @@ def quien(texto, actores):
     if re.match(r'sistema\b', m[1]):
         return 'sistema'
     return next((a for a in actores if m[1].lower().startswith(a.lower())), None)
+
+
+def es_interno(texto):
+    """El sistema hace algo que el actor no ve. Lo que va entre comillas es lo que se muestra, asi que no cuenta."""
+    t = re.sub(r'"[^"]*"', '', texto)
+    return re.search(rf'\b({INTERNOS})\b', t) or re.match(rf'El sistema ({INTERNOS_AL_INICIO})\b', t)
 
 
 def lista(t):
@@ -118,7 +127,7 @@ def verificar(ruta):
     for n, q in quienes.items():
         if q is None:
             av.append(f'paso {n}: tiene que empezar con el nombre de un actor de la tabla o con "El sistema"')
-        if q == 'sistema' and re.search(rf'\b({INTERNOS})\b', re.sub(r'"[^"]*"', '', ps[n])):
+        if q == 'sistema' and es_interno(ps[n]):
             av.append(f'paso {n}: el sistema hace algo interno; su resultado va en las postcondiciones')
     ns = list(quienes)
     for a, b in zip(ns, ns[1:]):
@@ -151,6 +160,8 @@ def verificar(ruta):
             if x not in ps:
                 av.append(f'un alternativo nombra el paso {x}, que no existe')
     aps, anotas = pasos(alt)
+    av += [f'alternativo {n}: el sistema hace algo interno; su resultado va en las postcondiciones'
+           for n, t in aps.items() if quien(t, actores) == 'sistema' and es_interno(t)]
     grupos = {}
     for n in aps:
         if not n.startswith('*'):
