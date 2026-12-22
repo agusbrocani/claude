@@ -6,6 +6,7 @@ Imprime OK o un AVISO por problema y deja archivo.resumen.json. No juzga el cont
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 CAMPOS = ['Nombre', 'Tipo', 'Descripción general', 'Actor principal', 'Actor secundario', 'Autor',
@@ -71,6 +72,16 @@ def es_interno(texto):
     return re.search(rf'\b({INTERNOS})\b', t) or re.match(rf'El sistema ({INTERNOS_AL_INICIO})\b', t)
 
 
+def es_fecha(t):
+    """DD/MM/AAAA, y que ese dia exista."""
+    if not re.fullmatch(r'[0-9]{2}/[0-9]{2}/[0-9]{4}', t):
+        return False
+    try:
+        return bool(datetime.strptime(t, '%d/%m/%Y'))
+    except ValueError:
+        return False
+
+
 def lista(t):
     """Nombres separados por coma o punto y coma. "y" no separa: puede ser parte del nombre."""
     return [x.strip() for x in re.split(r'[,;]', t) if x.strip().lower() not in VACIO]
@@ -108,6 +119,9 @@ def verificar(ruta):
         av.append(f'Tipo "{tipo}": tiene que ser Base, Include o Extend')
     if IA.search(campos.get('Autor', '')):
         av.append('el autor tiene que ser una persona, no una IA')
+    fecha = campos.get('Fecha de creación', '')
+    if fecha and not es_fecha(fecha):
+        av.append(f'Fecha de creación "{fecha}": tiene que ser una fecha real, como DD/MM/AAAA')
 
     actores = lista(campos.get('Actor principal', '')) + lista(campos.get('Actor secundario', ''))
     ps, notas = pasos(cuerpo.get('Flujo normal', []))
