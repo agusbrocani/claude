@@ -16,7 +16,7 @@
 | «extend» | Etiqueta en el óvalo base; flecha con la etiqueta y la condición | Puntos de extensión con la misma etiqueta y su paso; el que extiende es Tipo Extend | Igual que «include». Los datos que ingresa un actor son parámetros del método del caso base | Igual que «include», con la condición en el mensaje |
 | Caso incluido que además inicia un actor | De objetivo de usuario, unido a ese actor | Tipo Base | Con método en el controlador | Con diagrama propio, y marcado en el del caso que lo incluye |
 | Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador | Argumentos del mensaje del actor |
-| Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso | Retorno al actor, si el método devuelve algo |
+| Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso | Retorno al actor: lo que devuelve el método, u `ok` si no devuelve nada |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración | Mensaje que crea el objeto o lo cambia |
 | Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición o iteración del mensaje |
 | Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos | Iguales en todos |
@@ -27,9 +27,9 @@ Entre clases y secuencia hay además un mapeo propio:
 | --- | --- |
 | Objeto | Clase, nunca una enumeración |
 | Mensaje | Método de la clase que lo recibe, propio o heredado, con la misma cantidad de parámetros y accesible para quien lo envía |
-| Retorno, `x := ...` | El método devuelve algo, y del tipo del objeto que se llama `x` |
+| Retorno, la flecha punteada | Lo que devuelve el método: la clase, el dato, u `ok` si no devuelve nada. Si después participa como objeto, es de esa clase |
 | Quien envía conoce a quien recibe | Relación entre las dos clases. Si no hay, lo recibió como parámetro o retorno |
-| `create` | La clase no es abstracta, y se relaciona con la que la crea o es lo que devuelve uno de sus métodos |
+| `create`, y su retorno con el nombre de la clase | La clase no es abstracta, se llama en PascalCase y se relaciona con la que la crea o es lo que devuelve uno de sus métodos |
 
 El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista. El estado que nombra tiene que salir de las postcondiciones de ese caso, y ser un atributo o valor de alguna clase.
 
