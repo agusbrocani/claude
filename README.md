@@ -102,7 +102,7 @@ Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un docu
 
 #### control-de-autoria
 
-Deja commits, código y documentos a nombre del usuario, sin Claude como autor ni coautor y sin marcas de agua de IA.
+Deja commits y artefactos a nombre del usuario, sin Claude como autor ni coautor y sin marcas de agua de IA. Se ejecuta antes de un commit, de un push y de generar cualquier artefacto.
 
 - **Ejemplo de pedido:** "Commiteá los cambios" o "Sacá a Claude de los coautores"
 - **Colabora con:** ninguna, funciona sola
