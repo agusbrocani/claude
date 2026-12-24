@@ -118,13 +118,36 @@ Crea una skill con las buenas prácticas de Anthropic, la valida y la prueba.
 - **Colabora con:** ninguna, funciona sola
 - **Detalle:** [SKILL.md](.claude/skills/creacion-de-skills/SKILL.md)
 
+## Hooks
+
+Una skill la activa Claude cuando le parece que corresponde. Un hook se ejecuta siempre.
+
+### frenar_marcas_de_ia
+
+Frena un commit o un push de Claude Code si queda una IA como autora, coautora o en el pie del mensaje. Le dice a Claude qué corregir, y no modifica nada.
+
+- **Antes de un commit:** mira el mensaje y con qué identidad va a firmar git.
+- **Antes de un push:** mira los commits que todavía no se subieron.
+- **No controla** lo que se hace fuera de Claude Code, los pull requests ni los documentos.
+- **Colabora con:** `control-de-autoria`, que explica cómo dejar la entrega sin marcas
+- **Detalle:** [frenar_marcas_de_ia.py](.claude/hooks/frenar_marcas_de_ia.py)
+
+En este repositorio ya está activo. **Para usarlo en todos los proyectos:**
+
+1. **Copiar** `frenar_marcas_de_ia.py` a `~/.claude/hooks/`. En Windows, `~` es `C:\Users\usuario`.
+2. **Sumar** a `~/.claude/settings.json` lo que tiene [settings.json](.claude/settings.json), sin borrar lo que ya haya, y cambiar la ruta por la completa: `C:/Users/usuario/.claude/hooks/frenar_marcas_de_ia.py`.
+
+Necesita Python 3 y git. Si el comando `python` no existe, como en algunas Mac y Linux, poner `python3`.
+
+`attribution`, en el mismo archivo, evita que Claude Code agregue sus marcas. El hook controla que no quede ninguna.
+
 ## Pruebas
 
 ```
 python3 -m unittest discover pruebas
 ```
 
-Controlan los scripts, los ejemplos y que este README nombre todas las skills. `pruebas/activacion.json` tiene pedidos de ejemplo y la skill que corresponde a cada uno, para medir si se activa la correcta.
+Controlan los scripts, los hooks, los ejemplos y que este README nombre todas las skills. `pruebas/activacion.json` tiene pedidos de ejemplo y la skill que corresponde a cada uno, para medir si se activa la correcta.
 
 ## Commits
 
