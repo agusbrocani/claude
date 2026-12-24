@@ -215,5 +215,137 @@
   ]
  },
  "pasos": {},
+ "relaciones": [
+  [
+   "ControladorVencimientos",
+   "Instituto"
+  ],
+  [
+   "ControladorPrestamos",
+   "Instituto"
+  ],
+  [
+   "ControladorAdministracion",
+   "Instituto"
+  ],
+  [
+   "ControladorAdministracion",
+   "Catalogo"
+  ],
+  [
+   "ControladorVencimientos",
+   "ServicioNotificaciones"
+  ],
+  [
+   "ControladorPrestamos",
+   "ServicioNotificaciones"
+  ],
+  [
+   "ControladorAdministracion",
+   "ServicioNotificaciones"
+  ],
+  [
+   "ServicioNotificaciones",
+   "CanalDeMensajes"
+  ],
+  [
+   "Instituto",
+   "Catalogo"
+  ],
+  [
+   "Instituto",
+   "Socio"
+  ],
+  [
+   "Catalogo",
+   "Recurso"
+  ],
+  [
+   "Recurso",
+   "Reserva"
+  ],
+  [
+   "Reserva",
+   "Socio"
+  ],
+  [
+   "Socio",
+   "Prestamo"
+  ],
+  [
+   "Prestamo",
+   "Recurso"
+  ],
+  [
+   "Prestamo",
+   "Devolucion"
+  ],
+  [
+   "Devolucion",
+   "Cargo"
+  ],
+  [
+   "Herramienta",
+   "TipoHerramienta"
+  ]
+ ],
+ "hereda": [
+  [
+   "AdaptadorWhatsApp",
+   "CanalDeMensajes"
+  ],
+  [
+   "Alumno",
+   "Socio"
+  ],
+  [
+   "Profesor",
+   "Socio"
+  ],
+  [
+   "Libro",
+   "Recurso"
+  ],
+  [
+   "Herramienta",
+   "Recurso"
+  ],
+  [
+   "RevistaDigital",
+   "Recurso"
+  ]
+ ],
+ "roles": {
+  "ControladorVencimientos": "controlador",
+  "ControladorPrestamos": "controlador",
+  "ControladorAdministracion": "controlador",
+  "ServicioNotificaciones": "fabricacion",
+  "CanalDeMensajes": "fabricacion",
+  "AdaptadorWhatsApp": "fabricacion",
+  "Instituto": "dominio",
+  "Catalogo": "dominio",
+  "Socio": "dominio",
+  "Reserva": "dominio",
+  "Recurso": "dominio",
+  "Prestamo": "dominio",
+  "Alumno": "dominio",
+  "Profesor": "dominio",
+  "Libro": "dominio",
+  "Herramienta": "dominio",
+  "RevistaDigital": "dominio",
+  "Devolucion": "dominio",
+  "Cargo": "dominio",
+  "TipoHerramienta": "dominio",
+  "EstadoRecurso": "enumeracion",
+  "EstadoReserva": "enumeracion",
+  "EstadoSocio": "enumeracion",
+  "CondicionDevolucion": "enumeracion",
+  "MotivoCargo": "enumeracion"
+ },
+ "abstractas": [
+  "CanalDeMensajes",
+  "Socio",
+  "Recurso"
+ ],
  "avisos": []
 }

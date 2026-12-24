@@ -90,6 +90,7 @@ class Diagrama:
         self.conectadas, self.con_hijas, self.composiciones = set(), set(), {}
         self.roles, self.tipos, self.lugar_referencias = set(), set(), None
         self.controladores, self.miembros, self.casos, self.gestionar, self.pasos = {}, {}, None, {}, {}
+        self.rol_de, self.relaciones, self.hereda = {}, [], []
 
     # ---------- posiciones utiles para ubicar lo que sigue ----------
     def izq(self, k): return self.cajas[k][0]
@@ -151,6 +152,7 @@ class Diagrama:
         h = hh + ha + hm
         self.cajas[k], self.nombres[k] = (x, y, w, h), nombre
         self.miembros[nombre] = atr + met
+        self.rol_de[nombre] = rol
         self.roles.add(rol)
         borde = 'stroke="#333" stroke-width="1.4"'
         s = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" {borde}/>'
@@ -194,6 +196,7 @@ class Diagrama:
         if re.search('[▶◀▲▼►◄]', nombre or ''):
             self.avisos.append(f'{quien}: el nombre no lleva triangulos')
         self.tipos.add(tipo)
+        self.relaciones.append([self.nombres[a], self.nombres[b]])
         self.conectadas |= {a, b}
         if tipo == 'composicion':
             todo = card_a.strip()
@@ -262,6 +265,7 @@ class Diagrama:
         xs = [self.centro(h) for h in hijas] + [self.centro(padre)]
         self.conectadas |= {padre, *hijas}
         self.con_hijas.add(padre)
+        self.hereda += [[self.nombres[h], self.nombres[padre]] for h in hijas]
         self._linea([(self.centro(padre), yb), (self.centro(padre), self.abajo(padre))], ' marker-end="url(#gen)"', (), quien, guion)
         self._linea([(min(xs), yb), (max(xs), yb)], '', (), quien, guion)
         for h in hijas:
@@ -273,6 +277,7 @@ class Diagrama:
             return self._con_barra(interfaz, clase, y_barra, f'implementaciones de {self.nombres[interfaz]}', True)
         self.conectadas |= {clase, interfaz}
         self.con_hijas.add(interfaz)
+        self.hereda.append([self.nombres[clase], self.nombres[interfaz]])
         x = self.centro(interfaz)
         if not self.izq(clase) <= x <= self.der(clase):
             self.avisos.append(f'{self.nombres[clase]} no esta debajo de {self.nombres[interfaz]}: la linea no la toca')
@@ -424,7 +429,9 @@ class Diagrama:
     def resumen(self):
         """Que contiene el diagrama, sin nada del dibujo, para poder compararlo con otros."""
         return {'diagrama': 'clases', 'clases': self.miembros, 'controladores': self.controladores,
-                'casos': self.casos, 'gestionar': self.gestionar, 'pasos': self.pasos, 'avisos': list(dict.fromkeys(self.avisos))}
+                'casos': self.casos, 'gestionar': self.gestionar, 'pasos': self.pasos,
+                'relaciones': self.relaciones, 'hereda': self.hereda, 'roles': self.rol_de,
+                'abstractas': [self.nombres[k] for k in self.cajas if k in self.abstractas | self.interfaces], 'avisos': list(dict.fromkeys(self.avisos))}
 
     def guardar(self, ruta):
         if self.lugar_referencias:
