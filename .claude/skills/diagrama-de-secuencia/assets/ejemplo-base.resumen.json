@@ -28,27 +28,27 @@
   [
    ":ControladorPrestamos",
    ":Instituto",
-   "socio := buscarSocio(dni)"
+   "buscarSocio(dni)"
   ],
   [
    ":ControladorPrestamos",
    ":Instituto",
-   "recurso := buscarRecurso(codigo)"
+   "buscarRecurso(codigo)"
   ],
   [
    ":Instituto",
    ":Catalogo",
-   "recurso := buscar(codigo)"
+   "buscar(codigo)"
   ],
   [
    ":ControladorPrestamos",
    "socio : Socio",
-   "prestamo := prestamoActivoDe(recurso)"
+   "prestamoActivoDe(recurso)"
   ],
   [
    ":ControladorPrestamos",
    "prestamo : Prestamo",
-   "devolucion := registrarDevolucion(hoy, condicion, obs, multaPorDia)"
+   "registrarDevolucion(hoy, condicion, obs, multaPorDia)"
   ],
   [
    "prestamo : Prestamo",
@@ -58,12 +58,12 @@
   [
    "prestamo : Prestamo",
    "prestamo : Prestamo",
-   "dias := diasDeAtraso(fecha)"
+   "diasDeAtraso(fecha)"
   ],
   [
    "prestamo : Prestamo",
    "devolucion : Devolucion",
-   "[dias > 0] agregarCargo(MultaPorAtraso, dias * tarifa)"
+   "[hay atraso] agregarCargo(MultaPorAtraso, dias * tarifa)"
   ],
   [
    "devolucion : Devolucion",
@@ -83,17 +83,17 @@
   [
    ":ControladorPrestamos",
    "recurso : Recurso",
-   "reserva := recibir(devolucion)"
+   "recibir(devolucion)"
   ],
   [
    "recurso : Recurso",
    "devolucion : Devolucion",
-   "conDaño := tieneDaño()"
+   "tieneDaño()"
   ],
   [
    "recurso : Recurso",
    "recurso : Recurso",
-   "[sin daño ni faltantes] reserva := liberar(fecha)"
+   "[sin daño ni faltantes] liberar(fecha)"
   ],
   [
    "recurso : Recurso",

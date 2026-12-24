@@ -20,22 +20,22 @@ d.objeto('sn', 'ServicioNotificaciones')
 d.objeto('aw', 'AdaptadorWhatsApp')
 
 with d.mensaje('cp', 'registrarDevolucion(dni, codigo, condicion, obs, cargo)'):
-    d.mensaje('in', 'socio := buscarSocio(dni)')
-    with d.mensaje('in', 'recurso := buscarRecurso(codigo)'):
-        d.mensaje('ca', 'recurso := buscar(codigo)')
-    d.mensaje('so', 'prestamo := prestamoActivoDe(recurso)')
-    with d.mensaje('pr', 'devolucion := registrarDevolucion(hoy, condicion, obs, multaPorDia)'):
+    d.mensaje('in', 'buscarSocio(dni)', devuelve='socio')
+    with d.mensaje('in', 'buscarRecurso(codigo)', devuelve='recurso'):
+        d.mensaje('ca', 'buscar(codigo)', devuelve='recurso')
+    d.mensaje('so', 'prestamoActivoDe(recurso)', devuelve='prestamo')
+    with d.mensaje('pr', 'registrarDevolucion(hoy, condicion, obs, multaPorDia)', devuelve='devolucion'):
         d.crea('de', 'create(fecha, cond, obs)')
-        d.mensaje('pr', 'dias := diasDeAtraso(fecha)')
-        with d.mensaje('de', 'agregarCargo(MultaPorAtraso, dias * tarifa)', si='dias > 0'):
+        d.mensaje('pr', 'diasDeAtraso(fecha)', devuelve='dias')
+        with d.mensaje('de', 'agregarCargo(MultaPorAtraso, dias * tarifa)', si='hay atraso'):
             d.crea('mu', 'create(motivo, monto)')
     with d.extiende('Registrar Cargo por Daño'):
         with d.mensaje('de', 'agregarCargo(Daño, cargo)', si='condicion = Dañado'):
             d.crea('cg', 'create(motivo, monto)')
-    with d.mensaje('re', 'reserva := recibir(devolucion)'):
-        d.mensaje('de', 'conDaño := tieneDaño()')
+    with d.mensaje('re', 'recibir(devolucion)', devuelve='reserva'):
+        d.mensaje('de', 'tieneDaño()', devuelve='conDaño')
         with d.incluye('Asignar Recurso al Siguiente Socio'):
-            with d.mensaje('re', 'reserva := liberar(fecha)', si='sin daño ni faltantes'):
+            with d.mensaje('re', 'liberar(fecha)', si='sin daño ni faltantes', devuelve='reserva'):
                 d.mensaje('rv', 'habilitarRetiro(limite)', si='hay reservas pendientes')
     with d.incluye('Asignar Recurso al Siguiente Socio'):
         with d.incluye('Notificar al Socio'):

@@ -13,8 +13,8 @@ d.objeto('cp', 'ControladorPrestamos')
 d.objeto('in', 'Instituto')
 d.objeto('ca', 'Catalogo')
 with d.mensaje('cp', 'registrarDevolucion(dni, codigo, condicion, obs, cargo)'):
-    with d.mensaje('in', 'recurso := buscarRecurso(codigo)'):
-        d.mensaje('ca', 'recurso := buscar(codigo)')
+    with d.mensaje('in', 'buscarRecurso(codigo)', devuelve='recurso'):
+        d.mensaje('ca', 'buscar(codigo)', devuelve='recurso')
 d.guardar('diagrama-secuencia-registrar-devolucion.png')
 ```
 
@@ -22,18 +22,22 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 
 **Quién envía no se escribe.** Lo que va dentro de un `with` lo envía el objeto que recibió ese mensaje. Afuera de todos, lo envía el actor.
 
+**Los números y las vueltas tampoco:** el script numera, y dibuja cada retorno según lo que devuelve el método en el diagrama de clases.
+
 - `Secuencia(caso, clases, idioma='es')`: `clases` es el `.resumen.json` del diagrama de clases.
 - `actor(nombre, tipo='persona'|'sistema')`: `sistema` para el Reloj y lo que no es una persona.
 - `objeto(id, clase, nombre='')`: también los que se crean después. El color sale del diagrama de clases.
-- `mensaje(id, texto, si=None, por_cada=None)`: `si='dias > 0'` es la condición, y `por_cada='socio en socios'`, la iteración. El script agrega los corchetes.
-- `crea(id, 'create(fecha, monto)', si=None, por_cada=None)`.
+- `mensaje(id, texto, si=None, por_cada=None, devuelve=None, asincrono=False)`: `si='hay atraso'` es la condición, y `por_cada='socio en socios'`, la iteración. El script agrega los corchetes.
+- `devuelve='socio'`: el nombre con que quien envía sigue usando lo que recibió. Si es un objeto, el retorno muestra su clase; si es un dato, ese nombre. En un mensaje a sí mismo no se dibuja, pero el dato queda disponible. Si el método no devuelve nada, es el texto que reemplaza a `ok`.
+- `asincrono=True`: quien envía no espera. No lleva `devuelve`.
+- `crea(id, 'create(fecha, monto)', si=None, por_cada=None)`: el retorno es la clase del objeto.
 - `with d.por_cada('socio en socios'):` recuadra varios mensajes que se repiten.
 - `with d.incluye('Notificar al Socio'):` y `with d.extiende('Registrar Cargo por Daño'):` marcan los mensajes de ese caso. Si está repartido entre dos objetos y los mensajes son seguidos, repetirlo: queda una sola llave.
 - `guardar(ruta)` va al final, con un diagrama por script. Si hay avisos, deja la imagen igual y termina con código 1.
 
 ## Nombres
 
-El nombre del objeto es el del retorno que lo trae: con `socio := buscarSocio(dni)`, el objeto es `objeto('so', 'Socio', 'socio')`. Así el script sabe que quien envió ese mensaje ya lo conoce. En una iteración vale lo mismo: `socio en socios` trae a `socio`.
+El nombre del objeto es el mismo de `devuelve`: con `d.mensaje('in', 'buscarSocio(dni)', devuelve='socio')`, el objeto es `objeto('so', 'Socio', 'socio')`. Así el script sabe que quien envió ese mensaje ya lo conoce. En una iteración vale lo mismo: `socio en socios` trae a `socio`.
 
 El mensaje a un objeto de una subclase se controla con lo que hereda. Si el comportamiento depende de la subclase, usar la clase base: el mensaje es el mismo, y eso es el Polimorfismo.
 

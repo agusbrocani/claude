@@ -94,7 +94,7 @@ Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y re
 
 #### diagrama-de-secuencia
 
-Dibuja cómo los objetos resuelven un caso de uso, con la notación de Larman. Va uno por caso de uso, y sólo si el sistema tiene diagrama de clases. Controla que cada mensaje exista en ese diagrama.
+Dibuja cómo los objetos resuelven un caso de uso, con la notación de Larman, y cada mensaje y su retorno numerados. Va uno por caso de uso, y sólo si el sistema tiene diagrama de clases. Controla que cada mensaje exista en ese diagrama.
 
 - **Ejemplo de pedido:** "Hacé el diagrama de secuencia de Registrar Devolución"
 - **Colabora con:** `diagrama-de-clases`, toma las clases, los métodos y las relaciones, `diagrama-de-casos-de-uso`, lleva el nombre exacto del caso, y `especificacion-de-casos-de-uso`, sigue sus pasos

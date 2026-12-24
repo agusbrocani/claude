@@ -314,16 +314,17 @@ class Secuencia(unittest.TestCase):
         d.actor('Cajero')
         d.objeto('c', 'Controlador')
         dibujar(d)
+        self.d = d
         return guardar(d)
 
-    def cobrar(self, d, dentro=lambda d: None, buscar='orden := buscarOrden(numero)', cobrar='recibo := cobrar(medio, extra)', de_la_orden=lambda d: None,
+    def cobrar(self, d, dentro=lambda d: None, buscar='buscarOrden(numero)', cobrar='cobrar(medio, extra)', trae='orden', de_la_orden=lambda d: None,
                evento='cobrarOrden(numero, medio)', clase='Orden'):
         d.objeto('t', 'Taller')
         d.objeto('o', clase, 'orden')
         d.objeto('r', 'Recibo', 'recibo')
         with d.mensaje('c', evento):
-            d.mensaje('t', buscar)
-            with d.mensaje('o', cobrar):
+            d.mensaje('t', buscar, devuelve=trae)
+            with d.mensaje('o', cobrar, devuelve='recibo'):
                 d.crea('r')
                 de_la_orden(d)
             dentro(d)
@@ -332,22 +333,23 @@ class Secuencia(unittest.TestCase):
         self.assertEqual(self.avisos(self.cobrar), [])
 
     def test_firma(self):
-        for cambio, dice in (({'buscar': 'orden := traerOrden(numero)'}, 'no tiene'), ({'buscar': 'orden := buscarOrden()'}, 'parametros'),
+        for cambio, dice in (({'buscar': 'traerOrden(numero)'}, 'no tiene'), ({'buscar': 'buscarOrden()'}, 'parametros'),
                              ({'cobrar': 'cobrar(medio)'}, 'parametros'), ({'cobrar': 'x = cobrar(medio, extra)'}, 'escribirlo como'),
-                             ({'buscar': 'recibo := buscarOrden(numero)'}, 'devuelve'), ({'evento': 'pagarOrden(numero)'}, 'no es un metodo del caso'),
-                             ({'dentro': lambda d: d.mensaje('o', 'x := anular()')}, 'no devuelve nada'),
-                             ({'dentro': lambda d: d.mensaje('o', 'monto := calcular()')}, 'privado'),
+                             ({'cobrar': 'recibo := cobrar(medio, extra)'}, 'escribirlo como'),
+                             ({'trae': 'recibo'}, 'devuelve'), ({'evento': 'pagarOrden(numero)'}, 'no es un metodo del caso'),
+                             ({'dentro': lambda d: d.mensaje('o', 'anular()', devuelve='recibo')}, 'no devuelve nada'),
+                             ({'dentro': lambda d: d.mensaje('o', 'calcular()', devuelve='monto')}, 'privado'),
                              ({'dentro': lambda d: d.mensaje('o', 'revisar()')}, 'protegido'),
                              ({'dentro': lambda d: d.mensaje('o', 'getTotal()')}, 'no tiene')):
             av = self.avisos(lambda d: self.cobrar(d, **cambio))
             self.assertTrue(any(dice in a for a in av), (cambio, av))
 
     def test_argumentos_con_comas_propias(self):
-        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='recibo := cobrar(medio, "a, b")')), [])
-        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='recibo := cobrar(medio, sumar(1, 2))')), [])
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='cobrar(medio, "a, b")')), [])
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='cobrar(medio, sumar(1, 2))')), [])
 
     def test_privado_a_si_mismo_y_heredado(self):
-        self.assertEqual(self.avisos(lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'monto := calcular()'))), [])
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'calcular()', devuelve='monto'))), [])
 
         def urgente(d):
             self.cobrar(d, dentro=lambda d: d.mensaje('u', 'anular()', por_cada='urgente en ordenes'))
@@ -372,7 +374,7 @@ class Secuencia(unittest.TestCase):
             d.objeto('o', 'Orden', 'orden')
             with d.mensaje('c', 'cobrarOrden(numero, medio)'):
                 d.mensaje('o', 'anular()')
-                with d.mensaje('t', 'orden := nueva(datos)'):
+                with d.mensaje('t', 'nueva(datos)', devuelve='orden'):
                     d.crea('o', 'create(datos)')
         self.assertTrue(any('todavia no fue creado' in a for a in self.avisos(antes)))
 
@@ -395,11 +397,11 @@ class Secuencia(unittest.TestCase):
             d.objeto('t', 'Taller')
             d.objeto('o', 'Orden', 'orden')
             with d.mensaje('c', 'registrarOrden(datos)'):
-                with d.mensaje('t', 'orden := nueva(datos)'):
+                with d.mensaje('t', 'nueva(datos)', devuelve='orden'):
                     d.crea('o', 'create(datos)')
             if baja:
                 with d.mensaje('c', 'anularOrden(numero)'):
-                    d.mensaje('t', 'orden := buscarOrden(numero)')
+                    d.mensaje('t', 'buscarOrden(numero)', devuelve='orden')
                     d.mensaje('o', 'anular()')
         self.assertEqual(self.avisos(alta, 'Gestionar Ordenes'), [])
         self.assertTrue(any('anularOrden' in a for a in self.avisos(lambda d: alta(d, False), 'Gestionar Ordenes')))
@@ -409,12 +411,50 @@ class Secuencia(unittest.TestCase):
             d.objeto('t', 'Taller')
             d.objeto('o', 'Orden', 'orden')
             with d.mensaje('c', 'cobrarOrden(numero, medio)'):
-                d.mensaje('t', 'ordenes := ordenes()')
+                d.mensaje('t', 'ordenes()', devuelve='ordenes')
                 with d.por_cada(f'orden {en} ordenes'):
                     d.mensaje('o', 'cobrar(medio, extra)')
                     d.mensaje('o', 'anular()', si='cobrada')
         self.assertEqual(self.avisos(todas), [])
         self.assertEqual(self.avisos(lambda d: todas(d, 'in'), idioma='en'), [])
+
+    def textos(self, *tipos):
+        return [' '.join(f['lineas']) for f in self.d.flechas if f['tipo'] in tipos]
+
+    def test_todo_numerado_y_con_vuelta(self):
+        self.avisos(lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'calcular()', devuelve='monto'),
+                                          dentro=lambda d: d.mensaje('o', 'anular()', si='pagada')))
+        self.assertEqual([int(re.match(r'\d+', ' '.join(f['lineas']))[0]) for f in self.d.flechas], list(range(1, len(self.d.flechas) + 1)))
+        self.assertEqual(self.textos('retorno'), ['3: Orden', '6: Recibo', '8: Recibo', '10: ok', '11: Recibo'])
+        self.assertEqual(self.textos('crea', 'propio'), ['5: create()', '7: calcular()'])           # el de a si mismo no vuelve
+        self.assertIn('9 [pagada]: anular()', self.textos('mensaje'))
+        self.assertFalse([x for x in self.textos('mensaje', 'crea', 'propio', 'retorno') if ':=' in x])
+
+    def test_retorno_de_varios_y_de_un_dato(self):
+        def f(d):
+            self.cobrar(d, dentro=lambda d: (d.mensaje('t', 'ordenes()', devuelve='ordenes'), d.mensaje('t', 'pocas()'), d.mensaje('t', 'cuantas()', devuelve='total'),
+                                             d.mensaje('t', 'cuantas()'), d.mensaje('o', 'anular()', devuelve='anulada')))
+        taller = self.CLASES['clases']['Taller'] + ['+ pocas(): Orden [0..10]', '+ cuantas(): Entero']
+        self.assertEqual(self.avisos(f, clases={**self.CLASES['clases'], 'Taller': taller}), [])
+        self.assertEqual([x.split(': ')[1] for x in self.textos('retorno')][3:-1], ['Orden [0..*]', 'Orden [0..10]', 'total', 'Entero', 'anulada'])
+
+    def test_asincrono(self):
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', asincrono=True))), [])
+        self.assertEqual(self.textos('asincrono'), ['8: anular()'])
+        self.assertEqual(self.textos('retorno')[-1], '9: Recibo')                                    # no hay vuelta del asincrono
+        av = self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('t', 'ordenes()', devuelve='ordenes', asincrono=True)))
+        self.assertTrue(any('asincrono' in a for a in av))
+
+    def test_creado_en_pascal_case(self):
+        c = json.loads(json.dumps(self.CLASES).replace('Recibo', 'recibo_de_pago'))
+        def f(d):
+            self.cobrar(d, trae='orden')
+        d_objeto = secuencia.Secuencia.objeto
+        try:
+            secuencia.Secuencia.objeto = lambda s, k, clase, nombre='': d_objeto(s, k, clase.replace('Recibo', 'recibo_de_pago'), nombre)
+            self.assertTrue(any('PascalCase' in a for a in self.avisos(f, **c)))
+        finally:
+            secuencia.Secuencia.objeto = d_objeto
 
     def test_objetos(self):
         self.assertTrue(any('no recibe' in a for a in self.avisos(lambda d: (self.cobrar(d), d.objeto('m', 'Efectivo')))))

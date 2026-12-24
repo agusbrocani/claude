@@ -49,13 +49,20 @@ Al seguir los mensajes aparecen métodos o relaciones que faltan: es una de las 
 La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
 
 - **Objeto:** `socio : Socio`, o `:Instituto` si no hace falta distinguirlo. Subrayado, porque es una instancia y no la clase.
-- **Mensaje:** `retorno := metodo(argumentos)`. Los argumentos son los datos que tiene quien lo envía, así que pueden llamarse distinto que los parámetros. Los tipos están en el diagrama de clases.
+- **Numeración:** cada mensaje y cada retorno lleva su número de orden, corrido, de arriba a abajo: `2: buscarSocio(dni)` y `3: Socio`. El script los pone.
+- **Mensaje síncrono:** `metodo(argumentos)`, con línea llena y punta llena. Nunca `algo := metodo()`: lo que devuelve va sólo en el retorno, para no decirlo dos veces. Los argumentos son los datos que tiene quien lo envía, así que pueden llamarse distinto que los parámetros. Los tipos están en el diagrama de clases.
+- **Retorno:** línea punteada y punta abierta, siempre, también después de un `create`. No llevan sólo el mensaje de un objeto a sí mismo y el asíncrono.
+  - Un objeto vuelve con el nombre de su clase, en PascalCase: `Devolucion`. Varios, con su cantidad: `Socio [0..*]`.
+  - Un dato, con el nombre que usan los mensajes siguientes: `pagado`.
+  - Si el método no devuelve nada, `ok`, u otro texto corto que diga más.
+- **Mensaje asíncrono:** línea llena y punta abierta. Quien envía sigue sin esperar, así que no hay retorno. Usarlo sólo si el diseño lo pide. Si después importa el resultado, como avisar que falló un envío, es síncrono.
 - **Creación:** el mensaje `create`, y el objeto aparece a esa altura.
-- **Condición:** `[dias > 0] agregarCargo(...)`. Si dos se excluyen, cada mensaje lleva la suya.
-- **Iteración:** `*[por cada recurso en recursos]`. Si se repiten varios mensajes seguidos, un recuadro.
+- **Condición:** entre el número y el mensaje, `14 [hay atraso]: agregarCargo(...)`. Si dos se excluyen, cada mensaje lleva la suya.
+- **Iteración:** en el mismo lugar, `16 *[por cada recurso en recursos]: vencerReserva(hoy)`. Si se repiten varios mensajes seguidos, un recuadro.
 - **Activación:** el rectángulo sobre la línea de vida, mientras el objeto tiene el control.
-- **Retorno al actor:** línea punteada, sólo si el método devuelve algo. Los demás retornos van en el mensaje.
 - **Sin los marcos de UML 2** (`alt`, `loop`, `opt`, `ref`): esa edición no los usa.
+
+Larman deja los retornos como opcionales y numera sobre todo en los diagramas de colaboración. Acá van siempre los dos: se ve qué vuelve de cada mensaje, y se lo puede nombrar por su número.
 
 **«include» y «extend»** van siempre así, sin castellanizar. No son de Larman para este diagrama: se agregan para poder seguir un caso desde el diagrama de casos de uso.
 
@@ -76,6 +83,7 @@ Lo que el script no ve:
 - [ ] Se cumple todo lo que dicen las postcondiciones de la especificación
 - [ ] El orden es posible: nadie usa un dato antes de tenerlo
 - [ ] Cada condición coincide con las reglas del caso, también combinada con las otras
+- [ ] Cada mensaje asíncrono lo es en el diseño, y nadie usa después su resultado
 - [ ] El controlador delega. Si casi todos los mensajes salen de él, el diseño está mal repartido
 - [ ] Los datos de la `NOTA` los puede calcular quien los usa
 
@@ -85,7 +93,7 @@ Nombre de archivo: `diagrama-secuencia-<caso-de-uso>.png`, con `-v2`, `-v3` en l
 
 Con el diagrama, una respuesta corta y directa, con el resumen primero:
 1. Qué caso es y cómo se resuelve, en dos o tres frases.
-2. Los mensajes que definen el diseño: quién lo recibe, y qué patrón GRASP lo justifica.
+2. Los mensajes que definen el diseño, por su número: quién lo recibe, y qué patrón GRASP lo justifica.
 3. Supuestos, y lo que falte en el diagrama de clases.
 
 En una corrección alcanza con decir qué cambió.
