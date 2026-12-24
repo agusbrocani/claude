@@ -40,7 +40,7 @@ Al seguir los mensajes aparecen métodos o relaciones que faltan: es una de las 
 
 ## Qué mostrar
 
-- **El flujo normal**, y las alternativas que cambian qué objetos colaboran, como condiciones. Una que sólo muestra un mensaje de error no va: llenaría el dibujo sin decir nada del diseño.
+- **El flujo normal**, y las alternativas que cambian qué objetos colaboran, como condiciones o en un `alt`. Una que sólo muestra un mensaje de error no va: llenaría el dibujo sin decir nada del diseño.
 - **Todos los eventos del caso**, uno debajo del otro. En un Gestionar X, un mensaje del actor por operación.
 - **Los casos incluidos y los que extienden**, dentro del caso que los usa, marcados con su nombre a la derecha. No llevan diagrama propio, porque los resuelven los mismos objetos. Si además uno lo inicia un actor por su cuenta, sí lleva el suyo.
 - **Hasta el límite del sistema.** Con uno externo, el último mensaje es el que recibe su adaptador.
@@ -53,16 +53,17 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
 - **Objeto:** `socio : Socio`, o `:Instituto` si no hace falta distinguirlo. Subrayado, porque es una instancia y no la clase.
 - **Numeración:** cada mensaje y cada retorno lleva su número de orden, corrido, de arriba a abajo: `2: buscarSocio(dni)` y `3: Socio`. El script los pone.
 - **Mensaje síncrono:** `metodo(parametros)`, con línea llena y punta llena. Si el método lleva parámetros, van todos, con el nombre y el orden del diagrama de clases. Los tipos quedan allá. Nunca `algo := metodo()`: lo que devuelve va sólo en el retorno, para no decirlo dos veces.
-- **Retorno:** línea punteada y punta abierta, siempre, también después de un `create`. No llevan sólo el mensaje de un objeto a sí mismo y el asíncrono.
+- **Retorno:** línea punteada y punta abierta, siempre: todo mensaje tiene respuesta, también un `create` y un asíncrono. La única excepción es el mensaje de un objeto a sí mismo.
   - Un objeto vuelve con el nombre de su clase, en PascalCase: `Devolucion`. Varios, con su cantidad: `Socio [0..*]`.
   - Un dato, con el tipo que tiene en el diagrama de clases: `Booleano`.
-  - Si el método no devuelve nada, `ok`, u otro texto corto que diga más.
-- **Mensaje asíncrono:** línea llena y punta abierta. Quien envía sigue sin esperar, así que no hay retorno. Usarlo sólo si el diseño lo pide. Si después importa el resultado, como avisar que falló un envío, es síncrono.
+  - Si el método no devuelve nada (void), `ok`.
+- **Mensaje asíncrono:** línea llena y punta abierta. Quien envía sigue sin esperar la respuesta. Usarlo sólo si el diseño lo pide. Si lo que sigue depende del resultado, como avisar que falló un envío, es síncrono.
 - **Creación:** el mensaje `create`, y el objeto aparece a esa altura. Como el diagrama de clases no muestra constructores, sus parámetros son atributos de esa clase u objetos con los que se relaciona: `create(motivo, monto)`.
-- **Condición:** entre el número y el mensaje, `14 [hay atraso]: agregarCargo(...)`. Si dos se excluyen, cada mensaje lleva la suya.
+- **Condición:** entre el número y el mensaje, `14 [hay atraso]: agregarCargo(...)`. Es para un solo camino, que puede ocurrir o no.
+- **Alternativas:** si hay dos caminos o más que se excluyen, un marco `alt` con una rama por condición. Puede ir en el medio, entre un mensaje y su respuesta.
 - **Iteración:** en el mismo lugar, `16 *[por cada recurso en recursos]: vencerReserva(hoy)`. Si se repiten varios mensajes seguidos, un recuadro.
 - **Activación:** el rectángulo sobre la línea de vida, mientras el objeto tiene el control.
-- **Sin los marcos de UML 2** (`alt`, `loop`, `opt`, `ref`): esa edición no los usa.
+- **`alt` es el único marco de UML 2 que se usa**, porque separa los caminos mejor que una condición en cada mensaje. No está en esa edición de Larman. Para lo demás alcanza su notación, sin `loop`, `opt` ni `ref`.
 
 Larman deja los retornos como opcionales y numera sobre todo en los diagramas de colaboración. Acá van siempre los dos: se ve qué vuelve de cada mensaje, y se lo puede nombrar por su número.
 
@@ -85,7 +86,7 @@ Lo que el script no ve:
 - [ ] Se cumple todo lo que dicen las postcondiciones de la especificación
 - [ ] El orden es posible: nadie usa un dato antes de tenerlo
 - [ ] Cada condición coincide con las reglas del caso, también combinada con las otras
-- [ ] Cada mensaje asíncrono lo es en el diseño, y nadie usa después su resultado
+- [ ] Cada mensaje asíncrono lo es en el diseño, y quien envía no necesita su respuesta para seguir
 - [ ] El controlador delega. Si casi todos los mensajes salen de él, el diseño está mal repartido
 - [ ] Quien envía cada mensaje tiene, o puede calcular, el dato de cada parámetro
 

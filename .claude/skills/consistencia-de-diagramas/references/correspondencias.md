@@ -18,7 +18,7 @@
 | Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador | Parámetros del mensaje del actor, los mismos del método |
 | Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso | Retorno al actor: lo que devuelve el método, u `ok` si no devuelve nada |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración | Mensaje que crea el objeto o lo cambia |
-| Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición o iteración del mensaje |
+| Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición o iteración del mensaje, o un `alt` si son caminos que se excluyen |
 | Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos | Iguales en todos |
 
 Entre clases y secuencia hay además un mapeo propio:

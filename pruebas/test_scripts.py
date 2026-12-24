@@ -464,17 +464,38 @@ class Secuencia(unittest.TestCase):
     def test_retorno_de_varios_y_de_un_dato(self):
         def f(d):
             self.cobrar(d, dentro=lambda d: (d.mensaje('t', 'ordenes()', devuelve='ordenes'), d.mensaje('t', 'pocas()'), d.mensaje('t', 'cuantas()'),
-                                             d.mensaje('t', 'cuantas()'), d.mensaje('o', 'anular()', devuelve='anulada')))
+                                             d.mensaje('t', 'cuantas()'), d.mensaje('o', 'anular()')))
         taller = self.CLASES['clases']['Taller'] + ['+ pocas(): Orden [0..10]', '+ cuantas(): Entero']
         self.assertEqual(self.avisos(f, clases={**self.CLASES['clases'], 'Taller': taller}), [])
-        self.assertEqual([x.split(': ')[1] for x in self.textos('retorno')][3:-1], ['Orden [0..*]', 'Orden [0..10]', 'Entero', 'Entero', 'anulada'])
+        self.assertEqual([x.split(': ')[1] for x in self.textos('retorno')][3:-1], ['Orden [0..*]', 'Orden [0..10]', 'Entero', 'Entero', 'ok'])
 
     def test_asincrono(self):
         self.assertEqual(self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', asincrono=True))), [])
         self.assertEqual(self.textos('asincrono'), ['8: anular()'])
-        self.assertEqual(self.textos('retorno')[-1], '9: Recibo')                                    # no hay vuelta del asincrono
-        av = self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('t', 'ordenes()', devuelve='ordenes', asincrono=True)))
-        self.assertTrue(any('asincrono' in a for a in av))
+        self.assertEqual(self.textos('retorno')[-2:], ['9: ok', '10: Recibo'])                       # tambien tiene respuesta
+
+    def test_alt(self):
+        def f(d, *ramas, despues=lambda: None):
+            def dentro(d):
+                with d.alt():
+                    for condicion, mensajes in ramas:
+                        with d.rama(condicion):
+                            mensajes()
+                despues()
+            self.cobrar(d, dentro=dentro)
+        anular, listar_todas = (lambda d: lambda: d.mensaje('o', 'anular()')), (lambda d: lambda: d.mensaje('t', 'ordenes()', devuelve='ordenes'))
+        self.assertEqual(self.avisos(lambda d: f(d, ('vencida', anular(d)), ('al dia', listar_todas(d)))), [])
+        self.assertEqual([t for _, t in self.d.marcos[0]['partes']], ['[vencida]', '[al dia]'])
+        self.assertIn('alt [vencida] anular()', [m[2] for m in self.d.mensajes])
+        self.assertTrue(any('dos ramas' in a for a in self.avisos(lambda d: f(d, ('vencida', anular(d))))))
+        self.assertTrue(any('al menos un mensaje' in a for a in self.avisos(lambda d: f(d, ('vencida', anular(d)), ('al dia', lambda: None)))))
+        self.assertTrue(any('adentro de un alt' in a for a in self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.rama('sola')))))
+        # lo que se obtiene en una sola rama no se conoce despues; en todas, si
+        recorrer = lambda d: lambda: d.mensaje('o', 'anular()', por_cada='orden en listado')
+        listar = lambda d: lambda: d.mensaje('t', 'ordenes()', devuelve='listado')
+        sin_relacion = [x for x in self.CLASES['relaciones'] if x != ['Controlador', 'Orden']]
+        self.assertTrue(any('no conoce "listado"' in a for a in self.avisos(lambda d: f(d, ('a', listar(d)), ('b', anular(d)), despues=recorrer(d)), relaciones=sin_relacion)))
+        self.assertEqual(self.avisos(lambda d: f(d, ('a', listar(d)), ('b', listar(d)), despues=recorrer(d)), relaciones=sin_relacion), [])
 
     def test_creado_en_pascal_case(self):
         c = json.loads(json.dumps(self.CLASES).replace('Recibo', 'recibo_de_pago'))

@@ -29,10 +29,21 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - `objeto(id, clase, nombre='')`: también los que se crean después. El color sale del diagrama de clases.
 - `mensaje(id, texto, si=None, por_cada=None, devuelve=None, asincrono=False)`: `si='hay atraso'` es la condición, y `por_cada='socio en socios'`, la iteración. El script agrega los corchetes.
 - El texto va igual que en el diagrama de clases, sin los tipos: `'registrarDevolucion(fecha, cond, obs, tarifa)'`. Si el nombre, un parámetro o el orden cambian, avisa.
-- `devuelve='socio'`: el nombre del objeto o de la colección que recibe quien envía, para que pueda hablarle después. No se dibuja: el retorno muestra la clase. Con un dato no hace falta. Si el método no devuelve nada, es el texto que reemplaza a `ok`.
-- `asincrono=True`: quien envía no espera. No lleva `devuelve`.
+- `devuelve='socio'`: el nombre del objeto o de la colección que recibe quien envía, para que pueda hablarle después. No se dibuja: el retorno muestra la clase. Con un dato no hace falta, y si el método no devuelve nada, no va: la respuesta es `ok`.
+- `asincrono=True`: quien envía sigue sin esperar la respuesta.
 - `crea(id, 'create(motivo, monto)', si=None, por_cada=None)`: el retorno es la clase del objeto.
 - `with d.por_cada('socio en socios'):` recuadra varios mensajes que se repiten.
+- `with d.alt():` con un `with d.rama('condición'):` por cada camino:
+
+  ```python
+  with d.alt():
+      with d.rama('con daño o faltantes'):
+          d.mensaje('re', 'enviarAMantenimiento()')
+      with d.rama('en buen estado'):
+          d.mensaje('re', 'liberar(hoy)', devuelve='reserva')
+  ```
+
+  Un objeto que se crea u obtiene en una sola rama no se puede usar después del `alt`: en la otra no existe.
 - `with d.incluye('Notificar al Socio'):` y `with d.extiende('Registrar Cargo por Daño'):` marcan los mensajes de ese caso. Si está repartido entre dos objetos y los mensajes son seguidos, repetirlo: queda una sola llave.
 - `guardar(ruta)` va al final, con un diagrama por script. Si hay avisos, deja la imagen igual y termina con código 1.
 

@@ -28,15 +28,15 @@ PASCAL = re.compile(r'[^\W\d_a-z][^\W_]*')
 TEXTOS = {
     'es': {'cada': 'por cada', 'en': 'en',
            'colores': {'controlador': 'Controlador', 'dominio': 'Dominio', 'fabricacion': 'Fabricación Pura, Indirección, Variaciones Protegidas'},
-           'mensaje': 'Mensaje síncrono: espera la respuesta', 'asincrono': 'Mensaje asíncrono: no espera, y no tiene retorno', 'devuelve': 'Retorno: el objeto o dato, u ok si no devuelve nada',
-           'numero': 'Cada mensaje y cada retorno lleva su número de orden', 'si': '[condición]: se envía sólo si se cumple',
+           'mensaje': 'Mensaje síncrono: espera la respuesta', 'asincrono': 'Mensaje asíncrono: sigue sin esperar la respuesta', 'devuelve': 'Retorno: el objeto o dato, u ok si no devuelve nada',
+           'numero': 'Cada mensaje y cada retorno lleva su número de orden', 'si': '[condición]: se envía sólo si se cumple', 'alt': 'alt: ocurre sólo la rama cuya condición se cumple',
            'cada_ref': '*[iteración]: se repite', 'create': 'create: crea el objeto, que aparece a esa altura',
            'include': '«include»: mensajes del caso incluido', 'extend': '«extend»: mensajes del caso que extiende',
            'omitidos': 'No se muestran la interfaz de usuario, getters ni setters'},
     'en': {'cada': 'for each', 'en': 'in',
            'colores': {'controlador': 'Controller', 'dominio': 'Domain', 'fabricacion': 'Pure Fabrication, Indirection, Protected Variations'},
-           'mensaje': 'Synchronous message: waits for the answer', 'asincrono': 'Asynchronous message: does not wait, and has no return', 'devuelve': 'Return: the object or data, or ok if it returns nothing',
-           'numero': 'Every message and every return has its order number', 'si': '[condition]: sent only if it holds',
+           'mensaje': 'Synchronous message: waits for the answer', 'asincrono': 'Asynchronous message: goes on without waiting for the answer', 'devuelve': 'Return: the object or data, or ok if it returns nothing',
+           'numero': 'Every message and every return has its order number', 'si': '[condition]: sent only if it holds', 'alt': 'alt: only the branch whose condition holds takes place',
            'cada_ref': '*[iteration]: repeated', 'create': 'create: creates the object, which appears at that height',
            'include': '«include»: messages of the included use case', 'extend': '«extend»: messages of the extending use case',
            'omitidos': 'The user interface, getters and setters are not shown'},
@@ -179,8 +179,7 @@ class Secuencia:
 
         texto: 'metodo(parametros)', igual que en el diagrama de clases. La vuelta se dibuja sola.
         si: condicion. por_cada: 'socio en socios', o la expresion de la iteracion.
-        devuelve: nombre del objeto que recibe quien envia, 'socio'. Si el metodo no devuelve nada, otro texto en lugar de ok.
-        asincrono: quien envia no espera, asi que no hay vuelta.
+        devuelve: nombre del objeto que recibe quien envia, 'socio'. asincrono: quien envia sigue sin esperar la respuesta.
         """
         return Nodo(self, 'mensaje', k, texto, si, por_cada, devuelve, asincrono)
 
@@ -190,6 +189,13 @@ class Secuencia:
     def por_cada(self, expresion):
         """Varios mensajes seguidos que se repiten."""
         return Nodo(self, 'serie', cada=expresion)
+
+    def alt(self):
+        """Caminos que se excluyen. Adentro van solo ramas: with d.alt(): with d.rama('hay stock'): ..."""
+        return Nodo(self, 'alt')
+
+    def rama(self, condicion):
+        return Nodo(self, 'rama', texto=condicion)
 
     def incluye(self, caso):
         """Los mensajes que resuelven un caso incluido, con el nombre que tiene en el diagrama de casos de uso."""
@@ -266,7 +272,7 @@ class Secuencia:
             vistos.add(n or c)
         self.por_nombre = {n: k for k, (n, _) in self.obj.items() if n}
         self.usados, self.creados, self.se_crean = set(), set(), set()
-        self.eventos, self.mensajes, self.casos_dentro = [], [], {'include': [], 'extend': []}
+        self.eventos, self.mensajes, self.ramas, self.casos_dentro = [], [], [], {'include': [], 'extend': []}
 
         def buscar(ns):
             for n in ns:
@@ -291,6 +297,12 @@ class Secuencia:
                     a.append(f'«{n.tipo}» {n.texto}: no tiene mensajes')
                 self._recorrer(n.hijos, emisor, conoce)
                 continue
+            if n.tipo == 'alt':
+                self._alternativas(n, emisor, conoce)
+                continue
+            if n.tipo == 'rama':
+                a.append(f'[{n.texto}]: una rama va adentro de un alt')
+                continue
             if n.cada:
                 self._iterar(n, emisor, conoce)
             if n.tipo == 'serie':
@@ -309,7 +321,7 @@ class Secuencia:
             sigue = set(args)
             self.usados.add(n.k)
             self.mensajes.append([self.quien if emisor is None else self._etiqueta(emisor), self._etiqueta(n.k),
-                                  ' '.join(filter(None, (n.cada and f'*[{n.cada}]', n.si and f'[{n.si}]', n.texto)))])
+                                  ' '.join(filter(None, (*self.ramas, n.cada and f'*[{n.cada}]', n.si and f'[{n.si}]', n.texto)))])
             if n.tipo == 'crea':
                 self._creacion(n, m, args, emisor)
             else:
@@ -319,6 +331,26 @@ class Secuencia:
                 conoce.add(n.devuelve)
             if n.tipo == 'crea':
                 conoce.add(self.obj[n.k][0])
+
+    def _alternativas(self, n, emisor, conoce):
+        """Cada rama parte de lo mismo. Despues del alt solo se cuenta con lo que paso en todas."""
+        a, creados, saben, crean = self.avisos, set(self.creados), [], []
+        if any(r.tipo != 'rama' for r in n.hijos):
+            a.append('alt: adentro van solo ramas, cada una con su condicion')
+        ramas = [r for r in n.hijos if r.tipo == 'rama']
+        if len(ramas) < 2:
+            a.append('alt: necesita dos ramas o mas; para un solo camino, usar si en el mensaje')
+        for r in ramas:
+            if not r.texto or not r.hijos:
+                a.append(f'alt [{r.texto}]: cada rama necesita su condicion y al menos un mensaje')
+            saben.append(set(conoce))
+            self.creados = set(creados)
+            self.ramas.append(f'alt [{r.texto}]')
+            self._recorrer(r.hijos, emisor, saben[-1])
+            self.ramas.pop()
+            crean.append(self.creados)
+        conoce |= set.intersection(*saben) if saben else set()
+        self.creados = set.intersection(*crean) if crean else creados
 
     def _iterar(self, n, emisor, conoce):
         m = re.fullmatch(rf'(\w+) {self.t["en"]} (\w+)(?:\(\))?', n.cada)
@@ -386,9 +418,7 @@ class Secuencia:
             a.append(f'"{n.texto}": para crear un objeto, usar crea')
             return set()
         metodo = self._metodo(clase, m[1])
-        n.vuelta = self._vuelta(n, metodo) if emisor != n.k and not n.asincrono else ''
-        if n.asincrono and n.devuelve:
-            a.append(f'"{n.texto}": es asincrono, no puede devolver "{n.devuelve}"; quien envia no lo espera')
+        n.vuelta = self._vuelta(n, metodo) if emisor != n.k else ''
         if clase in self.c['clases'] and not metodo:
             a.append(f'{clase} no tiene "{m[1]}" en el diagrama de clases')
         if emisor is None:
@@ -408,10 +438,10 @@ class Secuencia:
             a.append(f'"{n.texto}": en el diagrama de clases {clase}.{m[1]} lleva {len(metodo[2])} parametros, no {len(args)}')
         elif args != nombres(metodo[2]):
             a.append(f'"{n.texto}": en el diagrama de clases los parametros de {clase}.{m[1]} son ({", ".join(nombres(metodo[2]))})')
-        if n.devuelve and not n.asincrono:
+        if n.devuelve:
             k = self.por_nombre.get(n.devuelve)
-            if k and metodo[3] in SIN_RETORNO:
-                a.append(f'"{n.texto}": en el diagrama de clases {clase}.{m[1]} no devuelve nada, y {n.devuelve} es un objeto')
+            if metodo[3] in SIN_RETORNO:
+                a.append(f'"{n.texto}": en el diagrama de clases {clase}.{m[1]} no devuelve nada, y aca devuelve "{n.devuelve}"')
             elif k:
                 camino = self._camino(self.obj[k][1])
                 tipo = next((x for x in self._clases_en(metodo[3]) if x in camino), None)
@@ -425,7 +455,7 @@ class Secuencia:
         """Lo que devuelve en el diagrama de clases: un objeto, con el nombre de su clase; un dato, con su tipo. Si no hay nada, ok."""
         tipo = metodo[3] if metodo else ''
         if tipo in SIN_RETORNO:
-            return n.devuelve or 'ok'
+            return 'ok'
         clases = [c for c in self._clases_en(tipo) if self.c['roles'].get(c) != 'enumeracion']
         return clases[0] if clases and not VARIOS.search(tipo) else tipo
 
@@ -470,14 +500,17 @@ class Secuencia:
                         sigue[3], sigue[5] = self.fila, self.y + 14
                     else:
                         self.marcas.append([n.tipo, n.texto, ini, self.fila, arriba, self.y + 14])
-                elif n.tipo == 'serie':
+                elif n.tipo in ('serie', 'alt'):
                     self.y += 30
-                    marco = [self.y, 0, self._cada(n.cada), emisor, len(self.flechas), 0]
+                    marco = {'tipo': n.tipo, 'emisor': emisor, 'desde': len(self.flechas), 'partes': []}
                     self.marcos.append(marco)
-                    self.y += 14
-                    poner(n.hijos, emisor)
-                    self.y += 22
-                    marco[1], marco[5] = self.y, len(self.flechas)
+                    partes = [(self._cada(n.cada), n.hijos)] if n.tipo == 'serie' else [(f'[{r.texto}]', r.hijos) for r in n.hijos if r.tipo == 'rama']
+                    for titulo, hijos in partes:
+                        marco['partes'].append((self.y, titulo))
+                        self.y += 14
+                        poner(hijos, emisor)
+                        self.y += 22
+                    marco['fin'], marco['hasta'] = self.y, len(self.flechas)
                 elif getattr(n, 'p', None):
                     mensaje(n, emisor)
 
@@ -562,14 +595,20 @@ class Secuencia:
         for f in self.flechas:
             if f['tipo'] == 'propio':
                 derecha = max(derecha, x[f['a']] + 46 + max(map(_ancho, f['lineas'])))
-        for y0, y1, t, emisor, i, j in self.marcos:
+        for n, m in enumerate(self.marcos):
+            i, j, emisor = m['desde'], m['hasta'], m['emisor']
+            y0, y1 = m['partes'][0][0] if m['partes'] else m['fin'], m['fin']
             cs = [self.col[emisor]] + [c for f in self.flechas[i:j] for c in (f['a'], f['b'])]
-            dentro = sum(1 for m in self.marcos if m[4] <= i and m[5] >= j)
-            iz, de = x[min(cs)] - 44 + 8 * dentro, x[max(cs)] + max(44, self.anchos[max(cs)] / 2 + 14) - 8 * dentro
+            dentro = sum(1 for o in self.marcos[:n + 1] if o['desde'] <= i and o['fin'] >= y1)      # los de afuera se guardan antes
+            iz, de = x[min(cs)] - 60 + 8 * dentro, x[max(cs)] + max(44, self.anchos[max(cs)] / 2 + 14) - 8 * dentro
             xt = x[self.col[emisor]] + 24                # a la derecha de la activacion, para que no la tape
-            de = max([de, xt + _ancho(t) + 14] + [x[f['a']] + 56 + max(map(_ancho, f['lineas'])) for f in self.flechas[i:j] if f['tipo'] == 'propio'])
+            de = max([de] + [xt + _ancho(t) + 14 for _, t in m['partes']] + [x[f['a']] + 56 + max(map(_ancho, f['lineas'])) for f in self.flechas[i:j] if f['tipo'] == 'propio'])
             derecha = max(derecha, de)
-            s.append(f'<rect x="{iz:.1f}" y="{y0}" width="{de-iz:.1f}" height="{y1-y0}" fill="none" {borde}/>' + self._texto(xt, y0 + 19, t, tapar=True))
+            s.append(f'<rect x="{iz:.1f}" y="{y0}" width="{de-iz:.1f}" height="{y1-y0}" fill="none" {borde}/>')
+            s += [self._texto(xt, y + 19, t, tapar=True) for y, t in m['partes']]
+            s += [f'<path d="M{iz:.1f} {y}H{de:.1f}" stroke="#333" stroke-width="1.4" stroke-dasharray="7 5"/>' for y, _ in m['partes'][1:]]
+            if m['tipo'] == 'alt':
+                s.append(f'<path d="M{iz:.1f} {y0}h32v14l-8 8h-24z" fill="#fff" {borde}/>' + self._texto(iz + 6, y0 + 15, 'alt', extra='font-size="14" font-weight="600"'))
         for i, nivel, y0, y1 in sorted(self.barras, key=lambda b: b[1]):
             s.append(f'<rect x="{x[i]-BARRA+nivel*5:.1f}" y="{y0}" width="{2*BARRA}" height="{y1-y0}" fill="#fff" {borde}/>')
         # encabezados
@@ -646,7 +685,8 @@ class Secuencia:
         antes = [f['lineas'][0].split(':')[0] for f in self.flechas]      # numero, iteracion y condicion
         textos = [t['numero']] + ([t['create']] if 'crea' in tipos else [])
         textos += [t['si']] if any(re.search(r'(?<!\*)\[', x) for x in antes) else []
-        textos += [t['cada_ref']] if self.marcos or any('*[' in x for x in antes) else []
+        textos += [t['alt']] if any(m['tipo'] == 'alt' for m in self.marcos) else []
+        textos += [t['cada_ref']] if any(m['tipo'] == 'serie' for m in self.marcos) or any('*[' in x for x in antes) else []
         textos += [t[k] for k in ('include', 'extend') if any(m[0] == k for m in self.marcas)]
         for i, (c, n) in enumerate(colores):
             s.append(f'<rect x="30" y="{y+i*28-14}" width="26" height="18" fill="{COLOR[c]}" stroke="#333"/>' + self._texto(66, y + i * 28, n))

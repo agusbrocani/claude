@@ -93,12 +93,17 @@
   [
    "recurso : Recurso",
    "recurso : Recurso",
-   "[sin daño ni faltantes] liberar(hoy)"
+   "alt [con daño o faltantes] enviarAMantenimiento()"
+  ],
+  [
+   "recurso : Recurso",
+   "recurso : Recurso",
+   "alt [en buen estado] liberar(hoy)"
   ],
   [
    "recurso : Recurso",
    "reserva : Reserva",
-   "[hay reservas pendientes] habilitarRetiro(limite)"
+   "alt [en buen estado] [hay reservas pendientes] habilitarRetiro(limite)"
   ],
   [
    ":ControladorPrestamos",
@@ -196,6 +201,10 @@
    [
     "Devolucion",
     "+ tieneDaño(): Booleano"
+   ],
+   [
+    "Recurso",
+    "+ enviarAMantenimiento()"
    ],
    [
     "Recurso",

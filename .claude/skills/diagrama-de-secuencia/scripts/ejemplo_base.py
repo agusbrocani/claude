@@ -34,9 +34,13 @@ with d.mensaje('cp', 'registrarDevolucion(dni, codigo, condicion, obs, cargo)'):
             d.crea('cg', 'create(motivo, monto)')
     with d.mensaje('re', 'recibir(devolucion)', devuelve='reserva'):
         d.mensaje('de', 'tieneDaño()')
-        with d.incluye('Asignar Recurso al Siguiente Socio'):
-            with d.mensaje('re', 'liberar(hoy)', si='sin daño ni faltantes', devuelve='reserva'):
-                d.mensaje('rv', 'habilitarRetiro(limite)', si='hay reservas pendientes')
+        with d.alt():
+            with d.rama('con daño o faltantes'):
+                d.mensaje('re', 'enviarAMantenimiento()')
+            with d.rama('en buen estado'):
+                with d.incluye('Asignar Recurso al Siguiente Socio'):
+                    with d.mensaje('re', 'liberar(hoy)', devuelve='reserva'):
+                        d.mensaje('rv', 'habilitarRetiro(limite)', si='hay reservas pendientes')
     with d.incluye('Asignar Recurso al Siguiente Socio'):
         with d.incluye('Notificar al Socio'):
             with d.mensaje('sn', 'avisarRecursoDisponible(reserva, recurso)', si='hay reserva'):
