@@ -20,6 +20,8 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
   - [especificacion-de-casos-de-uso](#especificacion-de-casos-de-uso)
   - [diagrama-de-clases](#diagrama-de-clases)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
+- [Autoría](#autoría)
+  - [control-de-autoria](#control-de-autoria)
 - [Creación de skills](#creación-de-skills)
   - [creacion-de-skills](#creacion-de-skills)
 
@@ -95,6 +97,16 @@ Revisa que toda la documentación de un sistema diga lo mismo. Si cambia un docu
 - **Ejemplo de pedido:** "Verificá la consistencia" o "Modificá, agregá o eliminá..." en cualquiera de esos documentos o skills
 - **Colabora con:** todas las de documentación, compara lo que hacen. De las de análisis y diseño, compara las reglas
 - **Detalle:** [SKILL.md](.claude/skills/consistencia-de-diagramas/SKILL.md)
+
+### Autoría
+
+#### control-de-autoria
+
+Deja commits, código y documentos a nombre del usuario, sin Claude como autor ni coautor y sin marcas de agua de IA.
+
+- **Ejemplo de pedido:** "Commiteá los cambios" o "Sacá a Claude de los coautores"
+- **Colabora con:** ninguna, funciona sola
+- **Detalle:** [SKILL.md](.claude/skills/control-de-autoria/SKILL.md)
 
 ### Creación de skills
 
