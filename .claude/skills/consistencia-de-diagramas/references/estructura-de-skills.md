@@ -2,7 +2,7 @@
 
 Se aplica al crear o modificar cualquiera, para que sigan siendo parecidas y fáciles de mantener.
 
-- **Cada skill responde sólo por su diagrama.** No nombra a otra skill, no lee sus archivos ni explica las reglas de otro diagrama. Puede usar como dato lo que dice otro documento, por ejemplo los nombres de los casos de uso. La única que conoce al conjunto es `consistencia-de-diagramas`. Así un cambio en una no tiene efectos en las demás, y cada una funciona sola.
+- **Cada skill responde sólo por su diagrama.** No nombra a otra skill, no lee sus archivos ni explica las reglas de otro diagrama. Puede usar como dato lo que dice otro documento del sistema, por ejemplo los nombres de los casos de uso, o leer su resumen. La única que conoce al conjunto es `consistencia-de-diagramas`. Así un cambio en una no tiene efectos en las demás, y cada una funciona sola.
 - **Hacia afuera, sólo el resumen** (`references/resumenes.md`). Cambiar el código o el estilo no afecta a nadie mientras traiga los mismos campos.
 - **Decidir y mostrar van separados.** Las que deciden (`analisis-`, `patrones-`) dicen qué tiene sentido y por qué. Las que hacen un documento parten de eso, y si no está, lo definen antes con lo mínimo.
 - **Nombre:** `diagrama-de-`, `especificacion-de-`, `analisis-de-` o `patrones-` más el tema, en minúsculas y sin tildes. Igual en la carpeta y en `name`.

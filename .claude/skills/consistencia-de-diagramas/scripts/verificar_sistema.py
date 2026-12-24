@@ -19,6 +19,7 @@ CAMPOS = {
     'casos-de-uso': {'casos', 'actores', 'comunica', 'incluye', 'extiende', 'avisos'},
     'especificacion': {'nombre', 'tipo', 'principales', 'secundarios', 'incluidos', 'puntos', 'precondiciones', 'externos', 'texto', 'avisos'},
     'clases': {'clases', 'controladores', 'casos', 'gestionar', 'avisos'},
+    'secuencia': {'caso', 'actor', 'participantes', 'eventos', 'mensajes', 'incluye', 'extiende', 'usa', 'avisos'},
 }
 
 
@@ -49,7 +50,7 @@ def leer(rutas):
             av.append(f'hay mas de un resumen de {t}; pasar solo el vigente')
     d, c = por.get('casos-de-uso'), por.get('clases')
     return (preparar_dcu(d[0]) if d else None, preparar_clases(c[0]) if c else None,
-            [preparar_especificacion(e) for e in por.get('especificacion', ())]), av
+            [preparar_especificacion(e) for e in por.get('especificacion', ())], por.get('secuencia', [])), av
 
 
 def preparar_dcu(j):
@@ -64,14 +65,15 @@ def preparar_dcu(j):
 def preparar_clases(j):
     return {'metodos': {plano(m): f'{c}.{m}' for c, ms in j['controladores'].items() for m in ms},
             'nombres': set(j['clases']), 'casos': j['casos'], 'gestionar': j['gestionar'],
-            'pasos': j.get('pasos', {}), 'avisos': j['avisos']}
+            'pasos': j.get('pasos', {}), 'avisos': j['avisos'], 'miembros': j['clases'], 'controladores': set(j['controladores']),
+            'relaciones': j.get('relaciones', []), 'hereda': j.get('hereda', []), 'abstractas': set(j.get('abstractas', ()))}
 
 
 def preparar_especificacion(j):
     return {**j, **{k: set(j[k]) for k in ('incluidos', 'puntos', 'precondiciones', 'externos')}}
 
 
-def comparar(dcu=None, clases=None, esp=()):
+def comparar(dcu=None, clases=None, esp=(), sec=()):
     av = [f'diagrama de casos de uso: {x}' for x in (dcu or {}).get('avisos', ())]
     av += [f'diagrama de clases: {x}' for x in (clases or {}).get('avisos', ())]
     por = {}
@@ -86,6 +88,18 @@ def comparar(dcu=None, clases=None, esp=()):
             especificacion_con_dcu(n, e, dcu, av)
     if clases and (dcu or por):
         clases_con_casos(clases, dcu, por, av)
+    vistos = set()
+    for s in sec:
+        q = f'secuencia "{s["caso"]}"'
+        av += [f'{q}: {x}' for x in s['avisos']]
+        if s['caso'] in vistos:
+            av.append(f'hay dos diagramas de secuencia de "{s["caso"]}"; va uno por caso de uso')
+        vistos.add(s['caso'])
+        secuencia_con_clases(q, s, clases, av)
+        if dcu:
+            secuencia_con_dcu(q, s, dcu, clases, av)
+        if s['caso'] in por:
+            secuencia_con_especificacion(q, s, por[s['caso']], dcu, av)
     return list(dict.fromkeys(av))
 
 
@@ -196,7 +210,59 @@ def clases_con_casos(c, d, por, av):
                 av.append(f'clases: {x} no corresponde a ningun sistema externo del DCU')
 
 
-def notas(dcu=None, clases=None, esp=()):
+def secuencia_con_clases(q, s, c, av):
+    """El script de la secuencia ya controlo cada mensaje. Aca, que lo que uso siga igual en el diagrama de clases."""
+    if not c:
+        av.append(f'{q}: no hay diagrama de clases con que compararla, y sin el no corresponde hacerla')
+        return
+    u, otra = s['usa'], 'actualizarla y volver a correr su script'
+    av += [f'{q}: la clase {x} no esta en el diagrama de clases' for x in u['clases'] if x not in c['nombres']]
+    av += [f'{q}: usa {x} "{m}", que ya no esta asi en el diagrama de clases; {otra}'
+           for x, m in u['metodos'] if x in c['nombres'] and m not in c['miembros'][x]]
+    av += [f'{q}: usa la relacion {x} - {y}, que ya no esta en el diagrama de clases; {otra}' for x, y in u['relaciones'] if [x, y] not in c['relaciones']]
+    av += [f'{q}: cuenta con que {x} es {y}, y en el diagrama de clases ya no; {otra}' for x, y in u['hereda'] if [x, y] not in c['hereda']]
+    av += [f'{q}: crea {x}, que ahora es abstracta' for x in u['creadas'] if x in c['abstractas']]
+    propios = c['gestionar'].get(s['caso']) or [s['caso']]
+    hay = {plano(e) for e in s['eventos']}
+    av += [f'{q}: falta el mensaje del actor para "{x}"' for x in [*propios, *c['pasos'].get(s['caso'], ())] if plano(x) not in hay]
+
+
+def secuencia_con_dcu(q, s, d, c, av):
+    n = s['caso']
+    if n not in d['casos']:
+        av.append(f'{q}: ese nombre no esta en el DCU; tiene que ser igual, letra por letra')
+        return
+    if d['casos'][n]:
+        av.append(f'{q}: es un caso de subfuncion; va dentro de la secuencia del caso que lo usa')
+        return
+    if (s['actor'], n) not in d['une']:
+        av.append(f'{q}: el actor "{s["actor"]}" no esta unido al caso en el DCU')
+    incluye, extiende, cola = set(), set(), [n]
+    while cola:      # tambien los de los incluidos: se resuelven en los mismos mensajes
+        b = cola.pop()
+        for x, r in [(i, incluye) for a, i in d['incluye'] if a == b] + [(e, extiende) for e, a, _ in d['extiende'] if a == b]:
+            if x not in r:
+                r.add(x)
+                cola.append(x)
+    for tipo, hay, va in (('include', set(s['incluye']), incluye), ('extend', set(s['extiende']), extiende)):
+        av += [f'{q}: no muestra el {tipo} de "{x}", que esta en el DCU' for x in sorted(va - hay)]
+        av += [f'{q}: el {tipo} de "{x}" no esta en el DCU' for x in sorted(hay - va)]
+    if c:
+        for x in sorted(x for x in d['externos'] if any((x, k) in d['une'] for k in {n} | incluye | extiende)):
+            suyas = {k for k in c['nombres'] if plano(re.sub(r'^Adaptador|Adapter$', '', k)) == plano(x)}
+            suyas |= {p for h, p in c['hereda'] if h in suyas}
+            if suyas and not suyas & set(s['participantes']):
+                av.append(f'{q}: el caso se comunica con "{x}" y no participa {" ni ".join(sorted(suyas))}')
+
+
+def secuencia_con_especificacion(q, s, e, dcu, av):
+    if s['actor'] not in e['principales']:
+        av.append(f'{q}: el actor "{s["actor"]}" no es el principal de su especificacion')
+    if not dcu:
+        av += [f'{q}: no muestra el include de "{x}", que esta en su especificacion' for x in sorted(e['incluidos'] - set(s['incluye']))]
+
+
+def notas(dcu=None, clases=None, esp=(), sec=()):
     """Lo que falta y puede ser a proposito: no todos los casos se especifican."""
     r, con = [], {e['nombre'] for e in esp}
     if dcu and esp:
@@ -204,6 +270,19 @@ def notas(dcu=None, clases=None, esp=()):
     if clases and esp and not dcu:
         ops = operaciones(clases) | {plano(n) for n in con}
         r += [f'{m} no corresponde a ninguna especificacion' for p, m in clases['metodos'].items() if p not in ops]
+    if clases and sec:
+        casos = {n for n, sub in dcu['casos'].items() if not sub} if dcu else {*(clases['casos'] or ()), *clases['gestionar']}
+        faltan = sorted(casos - {s['caso'] for s in sec})
+        r += [f'"{n}" no tiene diagrama de secuencia' for n in faltan]
+        if not faltan:      # con todos los casos a la vista, un metodo que nadie llama sobra o falta en alguna secuencia
+            usados = {(x, m) for s in sec for x, m in s['usa']['metodos']}
+            hijas = lambda x: {h for h, p in clases['hereda'] if p == x}
+            nombre = lambda m: re.match(r'^\+ (\w+)\(', m)
+            for x, ms in sorted(clases['miembros'].items()):
+                suben = {x} | {p for h, p in clases['hereda'] if h == x} | hijas(x)
+                for m in filter(nombre, ms):
+                    if not any(y in suben and nombre(u) and nombre(u)[1] == nombre(m)[1] for y, u in usados):
+                        r.append(f'{x} "{m}" no lo usa ninguna secuencia')
     return r
 
 
@@ -231,9 +310,9 @@ def main():
     o = a.parse_args()
     archivos = [f for r in o.rutas for f in (sorted(r.rglob('*' + SUFIJO)) if r.is_dir() else [r])]
     partes, av = leer([f for f in archivos if f.name.endswith(SUFIJO)])
-    d, c, e = partes
+    d, c, e, s = partes
     print('Se comparan:', ', '.join(x for x in ('diagrama de casos de uso' if d else '', f'{len(e)} especificaciones' if e else '',
-                                                'diagrama de clases' if c else '') if x) or 'nada')
+                                                'diagrama de clases' if c else '', f'{len(s)} de secuencia' if s else '') if x) or 'nada')
     av += comparar(*partes)
     for v in o.viejo:
         av += buscar_viejo(v, archivos)
