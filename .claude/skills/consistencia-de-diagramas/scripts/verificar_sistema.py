@@ -218,7 +218,7 @@ def secuencia_con_clases(q, s, c, av):
     u, otra = s['usa'], 'actualizarla y volver a correr su script'
     av += [f'{q}: la clase {x} no esta en el diagrama de clases' for x in u['clases'] if x not in c['nombres']]
     av += [f'{q}: usa {x} "{m}", que ya no esta asi en el diagrama de clases; {otra}'
-           for x, m in u['metodos'] if x in c['nombres'] and m not in c['miembros'][x]]
+           for x, m in u['miembros'] if x in c['nombres'] and m not in c['miembros'][x]]
     av += [f'{q}: usa la relacion {x} - {y}, que ya no esta en el diagrama de clases; {otra}' for x, y in u['relaciones'] if [x, y] not in c['relaciones']]
     av += [f'{q}: cuenta con que {x} es {y}, y en el diagrama de clases ya no; {otra}' for x, y in u['hereda'] if [x, y] not in c['hereda']]
     av += [f'{q}: crea {x}, que ahora es abstracta' for x in u['creadas'] if x in c['abstractas']]
@@ -275,7 +275,7 @@ def notas(dcu=None, clases=None, esp=(), sec=()):
         faltan = sorted(casos - {s['caso'] for s in sec})
         r += [f'"{n}" no tiene diagrama de secuencia' for n in faltan]
         if not faltan:      # con todos los casos a la vista, un metodo que nadie llama sobra o falta en alguna secuencia
-            usados = {(x, m) for s in sec for x, m in s['usa']['metodos']}
+            usados = {(x, m) for s in sec for x, m in s['usa']['miembros']}
             hijas = lambda x: {h for h, p in clases['hereda'] if p == x}
             nombre = lambda m: re.match(r'^\+ (\w+)\(', m)
             for x, ms in sorted(clases['miembros'].items()):

@@ -28,9 +28,10 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - `actor(nombre, tipo='persona'|'sistema')`: `sistema` para el Reloj y lo que no es una persona.
 - `objeto(id, clase, nombre='')`: también los que se crean después. El color sale del diagrama de clases.
 - `mensaje(id, texto, si=None, por_cada=None, devuelve=None, asincrono=False)`: `si='hay atraso'` es la condición, y `por_cada='socio en socios'`, la iteración. El script agrega los corchetes.
-- `devuelve='socio'`: el nombre con que quien envía sigue usando lo que recibió. Si es un objeto, el retorno muestra su clase; si es un dato, ese nombre. En un mensaje a sí mismo no se dibuja, pero el dato queda disponible. Si el método no devuelve nada, es el texto que reemplaza a `ok`.
+- El texto va igual que en el diagrama de clases, sin los tipos: `'registrarDevolucion(fecha, cond, obs, tarifa)'`. Si el nombre, un parámetro o el orden cambian, avisa.
+- `devuelve='socio'`: el nombre del objeto o de la colección que recibe quien envía, para que pueda hablarle después. No se dibuja: el retorno muestra la clase. Con un dato no hace falta. Si el método no devuelve nada, es el texto que reemplaza a `ok`.
 - `asincrono=True`: quien envía no espera. No lleva `devuelve`.
-- `crea(id, 'create(fecha, monto)', si=None, por_cada=None)`: el retorno es la clase del objeto.
+- `crea(id, 'create(motivo, monto)', si=None, por_cada=None)`: el retorno es la clase del objeto.
 - `with d.por_cada('socio en socios'):` recuadra varios mensajes que se repiten.
 - `with d.incluye('Notificar al Socio'):` y `with d.extiende('Registrar Cargo por Daño'):` marcan los mensajes de ese caso. Si está repartido entre dos objetos y los mensajes son seguidos, repetirlo: queda una sola llave.
 - `guardar(ruta)` va al final, con un diagrama por script. Si hay avisos, deja la imagen igual y termina con código 1.

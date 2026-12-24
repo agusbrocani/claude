@@ -48,12 +48,12 @@
   [
    ":ControladorPrestamos",
    "prestamo : Prestamo",
-   "registrarDevolucion(hoy, condicion, obs, multaPorDia)"
+   "registrarDevolucion(fecha, cond, obs, tarifa)"
   ],
   [
    "prestamo : Prestamo",
    "devolucion : Devolucion",
-   "create(fecha, cond, obs)"
+   "create(fecha, condicion, observacion)"
   ],
   [
    "prestamo : Prestamo",
@@ -63,7 +63,7 @@
   [
    "prestamo : Prestamo",
    "devolucion : Devolucion",
-   "[hay atraso] agregarCargo(MultaPorAtraso, dias * tarifa)"
+   "[hay atraso] agregarCargo(motivo, monto)"
   ],
   [
    "devolucion : Devolucion",
@@ -73,7 +73,7 @@
   [
    ":ControladorPrestamos",
    "devolucion : Devolucion",
-   "[condicion = Dañado] agregarCargo(Daño, cargo)"
+   "[condicion = Dañado] agregarCargo(motivo, monto)"
   ],
   [
    "devolucion : Devolucion",
@@ -93,7 +93,7 @@
   [
    "recurso : Recurso",
    "recurso : Recurso",
-   "[sin daño ni faltantes] liberar(fecha)"
+   "[sin daño ni faltantes] liberar(hoy)"
   ],
   [
    "recurso : Recurso",
@@ -136,7 +136,7 @@
    "Devolucion",
    "Cargo"
   ],
-  "metodos": [
+  "miembros": [
    [
     "ControladorPrestamos",
     "+ registrarDevolucion(dni, codigo, condicion, obs, cargo)"
@@ -162,12 +162,32 @@
     "+ registrarDevolucion(fecha, cond, obs, tarifa): Devolucion"
    ],
    [
+    "Devolucion",
+    "- fecha: Fecha"
+   ],
+   [
+    "Devolucion",
+    "- condicion: CondicionDevolucion [0..1]"
+   ],
+   [
+    "Devolucion",
+    "- observacion: Texto [0..1]"
+   ],
+   [
     "Prestamo",
     "+ diasDeAtraso(fecha): Entero"
    ],
    [
     "Devolucion",
     "+ agregarCargo(motivo, monto)"
+   ],
+   [
+    "Cargo",
+    "- motivo: MotivoCargo"
+   ],
+   [
+    "Cargo",
+    "- monto: Dinero"
    ],
    [
     "Recurso",

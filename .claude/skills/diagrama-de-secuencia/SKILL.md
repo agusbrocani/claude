@@ -7,6 +7,8 @@ description: Dibuja el diagrama de secuencia UML de un caso de uso, con la notac
 
 Muestra cómo los objetos del diagrama de clases resuelven un caso de uso. El resultado es una imagen PNG con el mismo estilo de `assets/ejemplo-base.png`, la referencia de estilo.
 
+**Todo sale del diagrama de clases:** cada rectángulo es una clase que existe ahí, y cada mensaje, un método suyo con los mismos parámetros y el mismo retorno. No se agrega ni se renombra nada.
+
 **Uno por caso de uso**, con todos los mensajes que envía el actor, y sólo si el sistema se diseña con objetos.
 
 ## Recursos
@@ -50,13 +52,13 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
 
 - **Objeto:** `socio : Socio`, o `:Instituto` si no hace falta distinguirlo. Subrayado, porque es una instancia y no la clase.
 - **Numeración:** cada mensaje y cada retorno lleva su número de orden, corrido, de arriba a abajo: `2: buscarSocio(dni)` y `3: Socio`. El script los pone.
-- **Mensaje síncrono:** `metodo(argumentos)`, con línea llena y punta llena. Nunca `algo := metodo()`: lo que devuelve va sólo en el retorno, para no decirlo dos veces. Los argumentos son los datos que tiene quien lo envía, así que pueden llamarse distinto que los parámetros. Los tipos están en el diagrama de clases.
+- **Mensaje síncrono:** `metodo(parametros)`, con línea llena y punta llena. Si el método lleva parámetros, van todos, con el nombre y el orden del diagrama de clases. Los tipos quedan allá. Nunca `algo := metodo()`: lo que devuelve va sólo en el retorno, para no decirlo dos veces.
 - **Retorno:** línea punteada y punta abierta, siempre, también después de un `create`. No llevan sólo el mensaje de un objeto a sí mismo y el asíncrono.
   - Un objeto vuelve con el nombre de su clase, en PascalCase: `Devolucion`. Varios, con su cantidad: `Socio [0..*]`.
-  - Un dato, con el nombre que usan los mensajes siguientes: `pagado`.
+  - Un dato, con el tipo que tiene en el diagrama de clases: `Booleano`.
   - Si el método no devuelve nada, `ok`, u otro texto corto que diga más.
 - **Mensaje asíncrono:** línea llena y punta abierta. Quien envía sigue sin esperar, así que no hay retorno. Usarlo sólo si el diseño lo pide. Si después importa el resultado, como avisar que falló un envío, es síncrono.
-- **Creación:** el mensaje `create`, y el objeto aparece a esa altura.
+- **Creación:** el mensaje `create`, y el objeto aparece a esa altura. Como el diagrama de clases no muestra constructores, sus parámetros son atributos de esa clase u objetos con los que se relaciona: `create(motivo, monto)`.
 - **Condición:** entre el número y el mensaje, `14 [hay atraso]: agregarCargo(...)`. Si dos se excluyen, cada mensaje lleva la suya.
 - **Iteración:** en el mismo lugar, `16 *[por cada recurso en recursos]: vencerReserva(hoy)`. Si se repiten varios mensajes seguidos, un recuadro.
 - **Activación:** el rectángulo sobre la línea de vida, mientras el objeto tiene el control.
@@ -85,7 +87,7 @@ Lo que el script no ve:
 - [ ] Cada condición coincide con las reglas del caso, también combinada con las otras
 - [ ] Cada mensaje asíncrono lo es en el diseño, y nadie usa después su resultado
 - [ ] El controlador delega. Si casi todos los mensajes salen de él, el diseño está mal repartido
-- [ ] Los datos de la `NOTA` los puede calcular quien los usa
+- [ ] Quien envía cada mensaje tiene, o puede calcular, el dato de cada parámetro
 
 ## Entregar
 

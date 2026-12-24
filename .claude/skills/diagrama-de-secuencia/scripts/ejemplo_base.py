@@ -24,18 +24,18 @@ with d.mensaje('cp', 'registrarDevolucion(dni, codigo, condicion, obs, cargo)'):
     with d.mensaje('in', 'buscarRecurso(codigo)', devuelve='recurso'):
         d.mensaje('ca', 'buscar(codigo)', devuelve='recurso')
     d.mensaje('so', 'prestamoActivoDe(recurso)', devuelve='prestamo')
-    with d.mensaje('pr', 'registrarDevolucion(hoy, condicion, obs, multaPorDia)', devuelve='devolucion'):
-        d.crea('de', 'create(fecha, cond, obs)')
-        d.mensaje('pr', 'diasDeAtraso(fecha)', devuelve='dias')
-        with d.mensaje('de', 'agregarCargo(MultaPorAtraso, dias * tarifa)', si='hay atraso'):
+    with d.mensaje('pr', 'registrarDevolucion(fecha, cond, obs, tarifa)', devuelve='devolucion'):
+        d.crea('de', 'create(fecha, condicion, observacion)')
+        d.mensaje('pr', 'diasDeAtraso(fecha)')
+        with d.mensaje('de', 'agregarCargo(motivo, monto)', si='hay atraso'):
             d.crea('mu', 'create(motivo, monto)')
     with d.extiende('Registrar Cargo por Daño'):
-        with d.mensaje('de', 'agregarCargo(Daño, cargo)', si='condicion = Dañado'):
+        with d.mensaje('de', 'agregarCargo(motivo, monto)', si='condicion = Dañado'):
             d.crea('cg', 'create(motivo, monto)')
     with d.mensaje('re', 'recibir(devolucion)', devuelve='reserva'):
-        d.mensaje('de', 'tieneDaño()', devuelve='conDaño')
+        d.mensaje('de', 'tieneDaño()')
         with d.incluye('Asignar Recurso al Siguiente Socio'):
-            with d.mensaje('re', 'liberar(fecha)', si='sin daño ni faltantes', devuelve='reserva'):
+            with d.mensaje('re', 'liberar(hoy)', si='sin daño ni faltantes', devuelve='reserva'):
                 d.mensaje('rv', 'habilitarRetiro(limite)', si='hay reservas pendientes')
     with d.incluye('Asignar Recurso al Siguiente Socio'):
         with d.incluye('Notificar al Socio'):

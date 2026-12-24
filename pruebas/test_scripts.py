@@ -266,6 +266,8 @@ class Sistema(unittest.TestCase):
             'secuencia sin diagrama de clases': lambda: self.sin.add('c'),
             'firma que cambio en clases': lambda: self.c['clases']['Socio'].__setitem__(
                 self.c['clases']['Socio'].index('+ prestamoActivoDe(recurso): Prestamo [0..1]'), '+ prestamoActivoDe(codigo): Prestamo [0..1]'),
+            'atributo renombrado que usa un create': lambda: self.c['clases']['Cargo'].__setitem__(
+                self.c['clases']['Cargo'].index('- monto: Dinero'), '- importe: Dinero'),
             'relacion que se quito en clases': lambda: self.c['relaciones'].remove(['Instituto', 'Catalogo']),
             'herencia que se quito en clases': lambda: self.c['hereda'].remove(['AdaptadorWhatsApp', 'CanalDeMensajes']),
             'clase que se quito': lambda: self.c['clases'].pop('Catalogo'),
@@ -344,9 +346,38 @@ class Secuencia(unittest.TestCase):
             av = self.avisos(lambda d: self.cobrar(d, **cambio))
             self.assertTrue(any(dice in a for a in av), (cambio, av))
 
-    def test_argumentos_con_comas_propias(self):
-        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='cobrar(medio, "a, b")')), [])
-        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='cobrar(medio, sumar(1, 2))')), [])
+    def test_parametros_iguales_a_los_de_clases(self):
+        for x in ({'cobrar': 'cobrar(extra, medio)'}, {'cobrar': 'cobrar(efectivo, extra)'}, {'buscar': 'buscarOrden(nro)'}, {'evento': 'cobrarOrden(numero, tarjeta)'}):
+            self.assertTrue(any('los parametros de' in a for a in self.avisos(lambda d: self.cobrar(d, **x))), x)
+
+    def test_parametros_de_create(self):
+        def f(texto, **cambios):
+            def g(d):
+                d.objeto('t', 'Taller')
+                d.objeto('o', 'Orden', 'orden')
+                d.objeto('r', 'Recibo', 'recibo')
+                with d.mensaje('c', 'cobrarOrden(numero, medio)'):
+                    d.mensaje('t', 'buscarOrden(numero)', devuelve='orden')
+                    with d.mensaje('o', 'cobrar(medio, extra)'):
+                        d.crea('r', texto)
+            return self.avisos(g, **cambios)
+        for t in ('create(fecha)', 'create(orden, fecha)', 'create()'):      # atributo, objeto relacionado
+            self.assertEqual(f(t), [], t)
+        for t in ('create(dia)', 'create(taller)', 'create(fecha, monto)'):
+            self.assertTrue(any('no es un atributo' in a for a in f(t)), t)
+        con = {**self.CLASES['clases'], 'Recibo': ['- fecha: Fecha', '+ Recibo(fecha: Fecha, copia: Booleano)']}
+        self.assertEqual(f('create(fecha, copia)', clases=con), [])
+        self.assertTrue(any('constructor' in a for a in f('create(fecha)', clases=con)))
+
+    def test_conoce_lo_que_recibe_en_un_parametro_con_tipo(self):
+        c = {**self.CLASES['clases'], 'Suelta': ['+ algo(o: Orden)']}
+        def g(d):
+            self.cobrar(d, dentro=dentro)
+            d.objeto('s', 'Suelta')
+        def dentro(d):
+            with d.mensaje('s', 'algo(o)'):
+                d.mensaje('o', 'anular()')
+        self.assertEqual(self.avisos(g, clases=c, relaciones=self.CLASES['relaciones'] + [['Controlador', 'Suelta']]), [])
 
     def test_privado_a_si_mismo_y_heredado(self):
         self.assertEqual(self.avisos(lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'calcular()', devuelve='monto'))), [])
@@ -364,9 +395,9 @@ class Secuencia(unittest.TestCase):
             return self.avisos(f)
         self.assertTrue(any('no conoce' in a for a in con('Suelta', '', 'algo()')))
         self.assertTrue(any('no conoce' in a for a in con('Suelta', 'suelta', 'algo()')))
-        self.assertTrue(any('no conoce' in a for a in con('Efectivo', '', 'pagar(total)')))        # el controlador no se relaciona con Medio
-        self.assertEqual(con('Efectivo', 'medio', 'pagar(total)'), [])                                # pero lo recibio como parametro
-        self.assertEqual(con('Efectivo', '', 'pagar(total)', 'de_la_orden'), [])                     # y Orden si se relaciona con su interfaz
+        self.assertTrue(any('no conoce' in a for a in con('Efectivo', '', 'pagar(monto)')))        # el controlador no se relaciona con Medio
+        self.assertEqual(con('Efectivo', 'medio', 'pagar(monto)'), [])                                # pero lo recibio como parametro
+        self.assertEqual(con('Efectivo', '', 'pagar(monto)', 'de_la_orden'), [])                     # y Orden si se relaciona con su interfaz
 
     def test_creacion(self):
         def antes(d):
@@ -375,7 +406,7 @@ class Secuencia(unittest.TestCase):
             with d.mensaje('c', 'cobrarOrden(numero, medio)'):
                 d.mensaje('o', 'anular()')
                 with d.mensaje('t', 'nueva(datos)', devuelve='orden'):
-                    d.crea('o', 'create(datos)')
+                    d.crea('o', 'create(total)')
         self.assertTrue(any('todavia no fue creado' in a for a in self.avisos(antes)))
 
         def abstracta(d):
@@ -398,7 +429,7 @@ class Secuencia(unittest.TestCase):
             d.objeto('o', 'Orden', 'orden')
             with d.mensaje('c', 'registrarOrden(datos)'):
                 with d.mensaje('t', 'nueva(datos)', devuelve='orden'):
-                    d.crea('o', 'create(datos)')
+                    d.crea('o', 'create(total)')
             if baja:
                 with d.mensaje('c', 'anularOrden(numero)'):
                     d.mensaje('t', 'buscarOrden(numero)', devuelve='orden')
@@ -432,11 +463,11 @@ class Secuencia(unittest.TestCase):
 
     def test_retorno_de_varios_y_de_un_dato(self):
         def f(d):
-            self.cobrar(d, dentro=lambda d: (d.mensaje('t', 'ordenes()', devuelve='ordenes'), d.mensaje('t', 'pocas()'), d.mensaje('t', 'cuantas()', devuelve='total'),
+            self.cobrar(d, dentro=lambda d: (d.mensaje('t', 'ordenes()', devuelve='ordenes'), d.mensaje('t', 'pocas()'), d.mensaje('t', 'cuantas()'),
                                              d.mensaje('t', 'cuantas()'), d.mensaje('o', 'anular()', devuelve='anulada')))
         taller = self.CLASES['clases']['Taller'] + ['+ pocas(): Orden [0..10]', '+ cuantas(): Entero']
         self.assertEqual(self.avisos(f, clases={**self.CLASES['clases'], 'Taller': taller}), [])
-        self.assertEqual([x.split(': ')[1] for x in self.textos('retorno')][3:-1], ['Orden [0..*]', 'Orden [0..10]', 'total', 'Entero', 'anulada'])
+        self.assertEqual([x.split(': ')[1] for x in self.textos('retorno')][3:-1], ['Orden [0..*]', 'Orden [0..10]', 'Entero', 'Entero', 'anulada'])
 
     def test_asincrono(self):
         self.assertEqual(self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', asincrono=True))), [])

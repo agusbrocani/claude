@@ -25,7 +25,6 @@ MENSAJE = re.compile(r'^(\w+)\((.*)\)$')
 SIN_RETORNO = {'void', 'None', 'Unit', ''}
 VARIOS = re.compile(r'\.\.(?!1\])|\[[2-9*]|\[\]|\b(?:List|Set|Collection|Iterable|IEnumerable|Lista|Conjunto)\b', re.I)     # el retorno es una coleccion
 PASCAL = re.compile(r'[^\W\d_a-z][^\W_]*')
-LITERALES = {'verdadero', 'falso', 'nulo', 'true', 'false', 'null', 'none', 'this', 'self'}
 TEXTOS = {
     'es': {'cada': 'por cada', 'en': 'en',
            'colores': {'controlador': 'Controlador', 'dominio': 'Dominio', 'fabricacion': 'Fabricación Pura, Indirección, Variaciones Protegidas'},
@@ -120,6 +119,11 @@ def separar(t):
     return r + [actual.strip()] if actual.strip() else r
 
 
+def nombres(parametros):
+    """Los nombres, sin tipo ni valor por defecto."""
+    return [re.split(r'[:=\s]', p)[0] for p in parametros]
+
+
 class Nodo:
     """Un mensaje, o un grupo de mensajes. Con `with`, lo que se agrega queda adentro."""
     def __init__(self, d, tipo, k=None, texto='', si=None, cada=None, devuelve=None, asincrono=False):
@@ -140,7 +144,7 @@ class Secuencia:
     def __init__(self, caso, clases, idioma='es'):
         """caso: el nombre del caso de uso, letra por letra. clases: el .resumen.json del diagrama de clases."""
         self.caso, self.t = caso, TEXTOS[idioma]
-        self.avisos, self.notas, self.sueltos = [], [], []
+        self.avisos, self.notas = [], []
         ruta = Path(clases)
         if not ruta.exists():
             raise SystemExit(f'No existe {ruta}. Hace falta el resumen del diagrama de clases, que queda junto a su imagen.')
@@ -156,7 +160,7 @@ class Secuencia:
         self.padres = {}
         for h, p in self.c['hereda']:
             self.padres.setdefault(h, []).append(p)
-        self.usa = {k: [] for k in ('clases', 'creadas', 'metodos', 'relaciones', 'hereda')}
+        self.usa = {k: [] for k in ('clases', 'creadas', 'miembros', 'relaciones', 'hereda')}
 
     # ---------- que contiene ----------
     def actor(self, nombre, tipo='persona'):
@@ -173,9 +177,9 @@ class Secuencia:
     def mensaje(self, k, texto, si=None, por_cada=None, devuelve=None, asincrono=False):
         """Lo envia quien tiene el control: el actor, o el objeto que recibio el mensaje que lo contiene.
 
-        texto: 'metodo(argumentos)', con los nombres del diagrama de clases. La vuelta se dibuja sola.
+        texto: 'metodo(parametros)', igual que en el diagrama de clases. La vuelta se dibuja sola.
         si: condicion. por_cada: 'socio en socios', o la expresion de la iteracion.
-        devuelve: nombre con que lo sigue usando quien envia, 'socio'. Si el metodo no devuelve nada, otro texto en lugar de ok.
+        devuelve: nombre del objeto que recibe quien envia, 'socio'. Si el metodo no devuelve nada, otro texto en lugar de ok.
         asincrono: quien envia no espera, asi que no hay vuelta.
         """
         return Nodo(self, 'mensaje', k, texto, si, por_cada, devuelve, asincrono)
@@ -233,7 +237,7 @@ class Secuencia:
                     elif hallado[3] or not m[4]:
                         continue
                     hallado[3] = (m[4] or '').strip()      # una redefinicion puede no repetir el retorno
-                    self._anotar('metodos', [c, t])
+                    self._anotar('miembros', [c, t])
                     self._anotar('hereda', *camino)
         return hallado
 
@@ -274,8 +278,6 @@ class Secuencia:
         buscar(self.raiz.hijos)
         self._recorrer(self.raiz.hijos, None, set())
         a += [f'{self._etiqueta(k)}: no recibe ningun mensaje' for k in self.orden if k not in self.usados]
-        if self.sueltos:
-            self.notas.append('datos que nadie le paso a quien los usa; ver si los calcula o si faltan: ' + ', '.join(dict.fromkeys(self.sueltos)))
         self._controlar_caso()
 
     def _recorrer(self, nodos, emisor, conoce):
@@ -301,17 +303,15 @@ class Secuencia:
                 continue
             n.p = m = MENSAJE.match(n.texto)
             if not m:
-                a.append(f'"{n.texto}": escribirlo como metodo(argumentos); lo que devuelve va en devuelve')
+                a.append(f'"{n.texto}": escribirlo como metodo(parametros); lo que devuelve va en devuelve')
                 continue
-            args = separar(m[2])
-            sigue = {x for t in args for x in re.findall(r'\w+', t)}
+            args = nombres(separar(m[2]))
+            sigue = set(args)
             self.usados.add(n.k)
             self.mensajes.append([self.quien if emisor is None else self._etiqueta(emisor), self._etiqueta(n.k),
                                   ' '.join(filter(None, (n.cada and f'*[{n.cada}]', n.si and f'[{n.si}]', n.texto)))])
-            if emisor is not None:
-                self._argumentos(n, args, emisor, conoce | {self.obj[emisor][0]})
             if n.tipo == 'crea':
-                self._creacion(n, m, emisor, conoce)
+                self._creacion(n, m, args, emisor)
             else:
                 sigue |= self._envio(n, m, args, emisor, conoce)
             self._recorrer(n.hijos, n.k, sigue)
@@ -329,8 +329,8 @@ class Secuencia:
             self.avisos.append(f'*[{n.cada}]: {self._etiqueta(emisor)} no conoce "{m[2]}"')
         conoce.add(m[1])
 
-    def _creacion(self, n, m, emisor, conoce):
-        a, (nombre, clase) = self.avisos, self.obj[n.k]
+    def _creacion(self, n, m, args, emisor):
+        a, (_, clase) = self.avisos, self.obj[n.k]
         self.creados.add(n.k)
         n.vuelta = clase
         if not PASCAL.fullmatch(clase):
@@ -340,6 +340,7 @@ class Secuencia:
         if clase in self.c['abstractas']:
             a.append(f'{clase}: es abstracta o interfaz, no se puede crear; crear una de sus subclases')
         self._anotar('creadas', clase)
+        self._parametros_de_create(n, clase, args)
         if emisor is None:
             a.append(f'{self._etiqueta(n.k)}: un actor no crea objetos')
             return
@@ -347,6 +348,25 @@ class Secuencia:
         devuelve = {c for t in self._retornos(emisor) for c in self._clases_en(t)} & set(self._camino(clase))
         if not self._relacion(e, clase) and not devuelve:
             a.append(f'{e} crea {clase}, y en el diagrama de clases no se relacionan')
+
+    def _parametros_de_create(self, n, clase, args):
+        """Los del constructor, si el diagrama de clases lo muestra. Si no, atributos de la clase u objetos con los que se relaciona."""
+        a, camino = self.avisos, self._camino(clase)
+        constructor = self._metodo(clase, clase) or self._metodo(clase, 'create')
+        if constructor:
+            if args != nombres(constructor[2]):
+                a.append(f'"{n.texto}": en el diagrama de clases el constructor de {clase} lleva ({", ".join(nombres(constructor[2]))})')
+            return
+        atributos = {m[1]: [c, t] for c in camino for t in self.c['clases'].get(c, ()) if (m := re.match(r'^[+\-#~] /?(\w+)\s*:', t))}
+        for x in args:
+            k = self.por_nombre.get(x)
+            otras = [self.obj[k][1]] if k else [c for c in self.c['clases'] if plano(c) == plano(x)]
+            if x in atributos:
+                self._anotar('miembros', atributos[x])
+            elif not any(self._relacion(clase, c) or self._relacion(c, clase) for c in otras):
+                a.append(f'"{n.texto}": "{x}" no es un atributo de {clase} ni un objeto con el que se relacione en el diagrama de clases')
+        if atributos and not args:
+            self.notas.append(f'"{n.texto}": {clase} tiene atributos y se crea sin parametros')
 
     def _retornos(self, emisor):
         """Tipos que devuelven los metodos de la clase: una fabrica crea lo que devuelve sin guardarlo."""
@@ -376,7 +396,8 @@ class Secuencia:
         else:
             e = self.obj[emisor][1]
             if emisor != n.k and nombre not in conoce | {''} or emisor != n.k and not nombre:
-                if not self._relacion(e, clase):
+                por_tipo = any(f'<{c}>' in conoce for c in self._camino(clase))      # lo recibio en un parametro de ese tipo
+                if not por_tipo and not self._relacion(e, clase):
                     a.append(f'"{n.texto}": {quien} no conoce a {self._etiqueta(n.k)}; no hay una relacion entre {e} y {clase}, '
                              'ni lo recibio como parametro o retorno')
             if metodo and (metodo[1] == '-' and e != metodo[0] or metodo[1] == '#' and metodo[0] not in self._camino(e)):
@@ -385,6 +406,8 @@ class Secuencia:
             return set()
         if len(args) != len(metodo[2]):
             a.append(f'"{n.texto}": en el diagrama de clases {clase}.{m[1]} lleva {len(metodo[2])} parametros, no {len(args)}')
+        elif args != nombres(metodo[2]):
+            a.append(f'"{n.texto}": en el diagrama de clases los parametros de {clase}.{m[1]} son ({", ".join(nombres(metodo[2]))})')
         if n.devuelve and not n.asincrono:
             k = self.por_nombre.get(n.devuelve)
             if k and metodo[3] in SIN_RETORNO:
@@ -396,31 +419,15 @@ class Secuencia:
                     self._anotar('hereda', *camino[tipo])
                 else:
                     a.append(f'"{n.texto}": devuelve {metodo[3]}, y {n.devuelve} es {self.obj[k][1]}')
-        return {re.split(r'[:=\s]', p)[0] for p in metodo[2]}
+        return set(nombres(metodo[2])) | {f'<{c}>' for p in metodo[2] if ':' in p for c in self._clases_en(p.split(':', 1)[1])}
 
     def _vuelta(self, n, metodo):
-        """Un objeto vuelve con el nombre de su clase. Un dato, con el que le da quien lo recibe. Si no hay nada, ok."""
+        """Lo que devuelve en el diagrama de clases: un objeto, con el nombre de su clase; un dato, con su tipo. Si no hay nada, ok."""
         tipo = metodo[3] if metodo else ''
         if tipo in SIN_RETORNO:
             return n.devuelve or 'ok'
         clases = [c for c in self._clases_en(tipo) if self.c['roles'].get(c) != 'enumeracion']
-        if clases:
-            return tipo if VARIOS.search(tipo) else clases[0]
-        return n.devuelve or tipo
-
-    def _argumentos(self, n, args, emisor, conoce):
-        """Junta los datos que el emisor pasa y no se ve de donde los saca, contando los que pediria con un getter."""
-        e = self.obj[emisor][1]
-        cerca = set(self._camino(e))
-        cerca |= {y for x, y in self.c['relaciones'] if x in cerca} | {self.obj[self.por_nombre[x]][1] for x in conoce if x in self.por_nombre}
-        cerca |= {y for x, y in self.c['relaciones'] if x in cerca}
-        datos = {m[1] for c in cerca for x in self._camino(c) for t in self.c['clases'].get(x, ()) if (m := re.match(r'^[+\-#~] /?(\w+)\s*:', t))}
-        valores = {v for c, r in self.c['roles'].items() if r == 'enumeracion' for v in self.c['clases'][c]}
-        for t in args:
-            for x in re.findall(r'(?<![\w.])[^\W\d]\w*', re.sub(r'"[^"]*"|\'[^\']*\'', '', t)):
-                if x not in conoce | datos | valores | set(self.c['clases']) and x.lower() not in LITERALES and \
-                        not (x in self.por_nombre and self._relacion(e, self.obj[self.por_nombre[x]][1])):
-                    self.sueltos.append(f'{x} ({e})')
+        return clases[0] if clases and not VARIOS.search(tipo) else tipo
 
     def _controlar_caso(self):
         """El nombre, el controlador y los eventos del caso, segun lo que dice el diagrama de clases."""

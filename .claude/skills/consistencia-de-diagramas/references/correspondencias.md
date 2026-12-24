@@ -15,7 +15,7 @@
 | «include» | Flecha del base al incluido | Casos incluidos y *[Se incluye...]* en su paso; el incluido es Tipo Include | Sin método en el controlador: lo resuelven los objetos en los que delega | Mensajes marcados con su nombre, dentro del caso que lo usa. También los que incluye el incluido |
 | «extend» | Etiqueta en el óvalo base; flecha con la etiqueta y la condición | Puntos de extensión con la misma etiqueta y su paso; el que extiende es Tipo Extend | Igual que «include». Los datos que ingresa un actor son parámetros del método del caso base | Igual que «include», con la condición en el mensaje |
 | Caso incluido que además inicia un actor | De objetivo de usuario, unido a ese actor | Tipo Base | Con método en el controlador | Con diagrama propio, y marcado en el del caso que lo incluye |
-| Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador | Argumentos del mensaje del actor |
+| Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador | Parámetros del mensaje del actor, los mismos del método |
 | Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso | Retorno al actor: lo que devuelve el método, u `ok` si no devuelve nada |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración | Mensaje que crea el objeto o lo cambia |
 | Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición o iteración del mensaje |
@@ -26,10 +26,10 @@ Entre clases y secuencia hay además un mapeo propio:
 | Secuencia | Clases |
 | --- | --- |
 | Objeto | Clase, nunca una enumeración |
-| Mensaje | Método de la clase que lo recibe, propio o heredado, con la misma cantidad de parámetros y accesible para quien lo envía |
-| Retorno, la flecha punteada | Lo que devuelve el método: la clase, el dato, u `ok` si no devuelve nada. Si después participa como objeto, es de esa clase |
+| Mensaje | Método de la clase que lo recibe, propio o heredado, con los mismos parámetros en el mismo orden, y accesible para quien lo envía |
+| Retorno, la flecha punteada | Lo que devuelve el método: la clase, el tipo del dato, u `ok` si no devuelve nada. Si después participa como objeto, es de esa clase |
 | Quien envía conoce a quien recibe | Relación entre las dos clases. Si no hay, lo recibió como parámetro o retorno |
-| `create`, y su retorno con el nombre de la clase | La clase no es abstracta, se llama en PascalCase y se relaciona con la que la crea o es lo que devuelve uno de sus métodos |
+| `create`, y su retorno con el nombre de la clase | La clase no es abstracta, se llama en PascalCase y se relaciona con la que la crea o es lo que devuelve uno de sus métodos. Los parámetros son atributos suyos u objetos con los que se relaciona |
 
 El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista. El estado que nombra tiene que salir de las postcondiciones de ese caso, y ser un atributo o valor de alguna clase.
 
@@ -52,7 +52,7 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Un tercero pasa a ser interno | Quitar todo lo anterior, también el alternativo de la falla | El alternativo, no |
 | Cambia el proveedor externo | DCU: nombre del actor. Especificación: tabla y aclaración. Clases: sólo el adaptador; la interfaz queda igual. Secuencia: el adaptador, si es el que aparece | Sí |
 | Operación de un ABM agregada o quitada | Especificación: su alternativo, y la postcondición. Clases: el método. DCU: nada. Secuencia: su mensaje del actor | No |
-| Dato nuevo en un paso | Clases: si se ingresa, parámetro y dónde se guarda. Si se muestra, quién lo devuelve. Secuencia: el argumento, en cada mensaje por el que pasa | No |
+| Dato nuevo en un paso | Clases: si se ingresa, parámetro y dónde se guarda. Si se muestra, quién lo devuelve. Secuencia: el parámetro, en cada mensaje por el que pasa | No |
 | Postcondición nueva o cambiada | Clases: qué clase, atributo o estado la refleja. Especificación: el estado de las precondiciones que nombran a ese caso. Secuencia: qué mensaje la cumple | No |
 | Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar. Secuencia: el mensaje del actor en ese caso | Sí |
 | Método de otra clase, firma, relación o herencia que cambia | Secuencia: todas las que lo usan. Volver a correr su script contra el nuevo resumen de clases, que controla cada mensaje | Sí |
