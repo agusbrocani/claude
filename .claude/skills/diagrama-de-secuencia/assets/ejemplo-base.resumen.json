@@ -1,0 +1,235 @@
+{
+ "diagrama": "secuencia",
+ "caso": "Registrar Devolución",
+ "actor": "Encargado",
+ "participantes": [
+  "ControladorPrestamos",
+  "Instituto",
+  "Catalogo",
+  "Socio",
+  "Prestamo",
+  "Devolucion",
+  "Cargo",
+  "Cargo",
+  "Recurso",
+  "Reserva",
+  "ServicioNotificaciones",
+  "AdaptadorWhatsApp"
+ ],
+ "eventos": [
+  "registrarDevolucion"
+ ],
+ "mensajes": [
+  [
+   "Encargado",
+   ":ControladorPrestamos",
+   "registrarDevolucion(dni, codigo, condicion, obs, cargo)"
+  ],
+  [
+   ":ControladorPrestamos",
+   ":Instituto",
+   "socio := buscarSocio(dni)"
+  ],
+  [
+   ":ControladorPrestamos",
+   ":Instituto",
+   "recurso := buscarRecurso(codigo)"
+  ],
+  [
+   ":Instituto",
+   ":Catalogo",
+   "recurso := buscar(codigo)"
+  ],
+  [
+   ":ControladorPrestamos",
+   "socio : Socio",
+   "prestamo := prestamoActivoDe(recurso)"
+  ],
+  [
+   ":ControladorPrestamos",
+   "prestamo : Prestamo",
+   "devolucion := registrarDevolucion(hoy, condicion, obs, multaPorDia)"
+  ],
+  [
+   "prestamo : Prestamo",
+   "devolucion : Devolucion",
+   "create(fecha, cond, obs)"
+  ],
+  [
+   "prestamo : Prestamo",
+   "prestamo : Prestamo",
+   "dias := diasDeAtraso(fecha)"
+  ],
+  [
+   "prestamo : Prestamo",
+   "devolucion : Devolucion",
+   "[dias > 0] agregarCargo(MultaPorAtraso, dias * tarifa)"
+  ],
+  [
+   "devolucion : Devolucion",
+   "multa : Cargo",
+   "create(motivo, monto)"
+  ],
+  [
+   ":ControladorPrestamos",
+   "devolucion : Devolucion",
+   "[condicion = Dañado] agregarCargo(Daño, cargo)"
+  ],
+  [
+   "devolucion : Devolucion",
+   "cargoPorDaño : Cargo",
+   "create(motivo, monto)"
+  ],
+  [
+   ":ControladorPrestamos",
+   "recurso : Recurso",
+   "reserva := recibir(devolucion)"
+  ],
+  [
+   "recurso : Recurso",
+   "devolucion : Devolucion",
+   "conDaño := tieneDaño()"
+  ],
+  [
+   "recurso : Recurso",
+   "recurso : Recurso",
+   "[sin daño ni faltantes] reserva := liberar(fecha)"
+  ],
+  [
+   "recurso : Recurso",
+   "reserva : Reserva",
+   "[hay reservas pendientes] habilitarRetiro(limite)"
+  ],
+  [
+   ":ControladorPrestamos",
+   ":ServicioNotificaciones",
+   "[hay reserva] avisarRecursoDisponible(reserva, recurso)"
+  ],
+  [
+   ":ServicioNotificaciones",
+   ":AdaptadorWhatsApp",
+   "enviar(celular, texto)"
+  ]
+ ],
+ "incluye": [
+  "Asignar Recurso al Siguiente Socio",
+  "Notificar al Socio"
+ ],
+ "extiende": [
+  "Registrar Cargo por Daño"
+ ],
+ "usa": {
+  "clases": [
+   "ControladorPrestamos",
+   "Instituto",
+   "Catalogo",
+   "Socio",
+   "Prestamo",
+   "Devolucion",
+   "Cargo",
+   "Recurso",
+   "Reserva",
+   "ServicioNotificaciones",
+   "AdaptadorWhatsApp"
+  ],
+  "creadas": [
+   "Devolucion",
+   "Cargo"
+  ],
+  "metodos": [
+   [
+    "ControladorPrestamos",
+    "+ registrarDevolucion(dni, codigo, condicion, obs, cargo)"
+   ],
+   [
+    "Instituto",
+    "+ buscarSocio(dni): Socio [0..1]"
+   ],
+   [
+    "Instituto",
+    "+ buscarRecurso(codigo): Recurso [0..1]"
+   ],
+   [
+    "Catalogo",
+    "+ buscar(codigo): Recurso [0..1]"
+   ],
+   [
+    "Socio",
+    "+ prestamoActivoDe(recurso): Prestamo [0..1]"
+   ],
+   [
+    "Prestamo",
+    "+ registrarDevolucion(fecha, cond, obs, tarifa): Devolucion"
+   ],
+   [
+    "Prestamo",
+    "+ diasDeAtraso(fecha): Entero"
+   ],
+   [
+    "Devolucion",
+    "+ agregarCargo(motivo, monto)"
+   ],
+   [
+    "Recurso",
+    "+ recibir(devolucion): Reserva [0..1]"
+   ],
+   [
+    "Devolucion",
+    "+ tieneDaño(): Booleano"
+   ],
+   [
+    "Recurso",
+    "+ liberar(hoy): Reserva [0..1]"
+   ],
+   [
+    "Reserva",
+    "+ habilitarRetiro(limite: Fecha)"
+   ],
+   [
+    "ServicioNotificaciones",
+    "+ avisarRecursoDisponible(reserva, recurso)"
+   ],
+   [
+    "AdaptadorWhatsApp",
+    "+ enviar(celular, texto)"
+   ]
+  ],
+  "relaciones": [
+   [
+    "ControladorPrestamos",
+    "Instituto"
+   ],
+   [
+    "Instituto",
+    "Catalogo"
+   ],
+   [
+    "Prestamo",
+    "Devolucion"
+   ],
+   [
+    "Devolucion",
+    "Cargo"
+   ],
+   [
+    "Recurso",
+    "Reserva"
+   ],
+   [
+    "ControladorPrestamos",
+    "ServicioNotificaciones"
+   ],
+   [
+    "ServicioNotificaciones",
+    "CanalDeMensajes"
+   ]
+  ],
+  "hereda": [
+   [
+    "AdaptadorWhatsApp",
+    "CanalDeMensajes"
+   ]
+  ]
+ },
+ "avisos": []
+}

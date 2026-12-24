@@ -18,10 +18,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 SKILLS = RAIZ / '.claude' / 'skills'
 CLASES, CASOS = SKILLS / 'diagrama-de-clases', SKILLS / 'diagrama-de-casos-de-uso'
 ESPEC, CONSISTENCIA = SKILLS / 'especificacion-de-casos-de-uso', SKILLS / 'consistencia-de-diagramas'
-for d in (CLASES, CASOS, ESPEC, CONSISTENCIA):
+SECUENCIA = SKILLS / 'diagrama-de-secuencia'
+for d in (CLASES, CASOS, ESPEC, CONSISTENCIA, SECUENCIA):
     sys.path.insert(0, str(d / 'scripts'))
 
 import casos_de_uso
+import secuencia
 import uml
 import verificar_especificacion as espec
 import verificar_sistema as sistema
@@ -221,11 +223,15 @@ class Sistema(unittest.TestCase):
         self.d = leer(CASOS / 'assets' / 'ejemplo-base.resumen.json')
         self.c = leer(CLASES / 'assets' / 'ejemplo-base.resumen.json')
         self.e = leer(ESPEC / 'references' / 'ejemplo.resumen.json')
+        self.s = leer(SECUENCIA / 'assets' / 'ejemplo-base.resumen.json')
+        self.sin = set()
 
     def avisos(self):
         with tempfile.TemporaryDirectory() as t:
             rutas = []
-            for n, j in (('d', self.d), ('c', self.c), ('e', self.e)):
+            for n, j in (('d', self.d), ('c', self.c), ('e', self.e), ('s', self.s)):
+                if n in self.sin:
+                    continue
                 rutas.append(Path(t) / f'{n}.resumen.json')
                 rutas[-1].write_text(json.dumps(j), encoding='utf-8')
             partes, mal = sistema.leer(rutas)
@@ -249,16 +255,177 @@ class Sistema(unittest.TestCase):
             'precondicion que no es un caso': lambda: self.e.update(precondiciones=['Prestar']),
             'externo sin unir': lambda: self.e.update(externos=['Banco']),
             'tipo que no coincide': lambda: self.e.update(tipo='Include'),
+            'secuencia con otro nombre': lambda: self.s.update(caso='Registrar devolucion'),
+            'secuencia con otro actor': lambda: self.s.update(actor='Socio'),
+            'secuencia sin el include': lambda: self.s.update(incluye=['Notificar al Socio']),
+            'secuencia sin el include del incluido': lambda: self.s.update(incluye=['Asignar Recurso al Siguiente Socio']),
+            'secuencia sin el extend': lambda: self.s.update(extiende=[]),
+            'secuencia con un include de mas': lambda: self.s['incluye'].append('Pagar'),
+            'secuencia de un caso de subfuncion': lambda: self.s.update(caso='Notificar al Socio'),
+            'secuencia sin el adaptador': lambda: self.s['participantes'].remove('AdaptadorWhatsApp'),
+            'secuencia sin diagrama de clases': lambda: self.sin.add('c'),
+            'firma que cambio en clases': lambda: self.c['clases']['Socio'].__setitem__(
+                self.c['clases']['Socio'].index('+ prestamoActivoDe(recurso): Prestamo [0..1]'), '+ prestamoActivoDe(codigo): Prestamo [0..1]'),
+            'relacion que se quito en clases': lambda: self.c['relaciones'].remove(['Instituto', 'Catalogo']),
+            'herencia que se quito en clases': lambda: self.c['hereda'].remove(['AdaptadorWhatsApp', 'CanalDeMensajes']),
+            'clase que se quito': lambda: self.c['clases'].pop('Catalogo'),
+            'clase creada que paso a abstracta': lambda: self.c['abstractas'].append('Cargo'),
+            'consulta nueva sin mensaje del actor': lambda: (self.c['controladores']['ControladorPrestamos'].append('consultarPrestamos'),
+                                                             self.c.update(pasos={'Registrar Devolución': ['consultarPrestamos']})),
             'externo unido y no nombrado': lambda: (self.d['comunica'].append(['WhatsApp', 'Registrar Devolución']),
                                                    self.e.update(texto=self.e['texto'] + ' WhatsApp')),
         }
         for n, f in casos.items():
             self.assertTrue(cambio(f), n)
 
+    def test_puede_faltar_cualquiera(self):
+        for sin in ({'s'}, {'d'}, {'e'}, {'d', 'e'}, {'c', 's'}):
+            self.setUp()
+            self.sin = sin
+            self.assertEqual(self.avisos(), [], sin)
+
     def test_consulta_declarada(self):
         self.c['controladores']['ControladorPrestamos'].append('consultarPrestamos')
         self.c['pasos'] = {'Registrar Devolución': ['consultarPrestamos']}
+        self.s['eventos'].append('consultarPrestamos')
         self.assertEqual(self.avisos(), [])
+
+
+class Secuencia(unittest.TestCase):
+    """Cada mensaje se controla contra el diagrama de clases."""
+    CLASES = {
+        'diagrama': 'clases', 'avisos': [], 'casos': ['Cobrar Orden'], 'pasos': {},
+        'gestionar': {'Gestionar Ordenes': ['registrarOrden', 'anularOrden']},
+        'clases': {'Controlador': ['+ cobrarOrden(numero, medio): Recibo', '+ registrarOrden(datos)', '+ anularOrden(numero)'],
+                   'Taller': ['- iva: Dinero', '+ buscarOrden(numero): Orden [0..1]', '+ ordenes(): Orden [0..*]', '+ nueva(datos): Orden'],
+                   'Orden': ['- total: Dinero', '- calcular(): Dinero', '# revisar()', '+ cobrar(medio, extra: Mapa<Texto, Entero>): Recibo', '+ anular()'],
+                   'OrdenUrgente': ['+ apurar()'], 'Recibo': ['- fecha: Fecha'], 'Medio': ['+ pagar(monto)'], 'Efectivo': ['+ pagar(monto)'],
+                   'Suelta': ['+ algo()'], 'Estado': ['Abierta', 'Cerrada']},
+        'controladores': {'Controlador': ['cobrarOrden', 'registrarOrden', 'anularOrden']},
+        'relaciones': [['Controlador', 'Taller'], ['Taller', 'Orden'], ['Orden', 'Recibo'], ['Orden', 'Medio']],
+        'hereda': [['OrdenUrgente', 'Orden'], ['Efectivo', 'Medio']],
+        'roles': {'Controlador': 'controlador', 'Estado': 'enumeracion'}, 'abstractas': ['Medio']}
+
+    def avisos(self, dibujar, caso='Cobrar Orden', idioma='es', **cambios):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'c.resumen.json'
+            f.write_text(json.dumps({**self.CLASES, **cambios}), encoding='utf-8')
+            d = secuencia.Secuencia(caso, f, idioma)
+        d.actor('Cajero')
+        d.objeto('c', 'Controlador')
+        dibujar(d)
+        return guardar(d)
+
+    def cobrar(self, d, dentro=lambda d: None, buscar='orden := buscarOrden(numero)', cobrar='recibo := cobrar(medio, extra)', de_la_orden=lambda d: None,
+               evento='cobrarOrden(numero, medio)', clase='Orden'):
+        d.objeto('t', 'Taller')
+        d.objeto('o', clase, 'orden')
+        d.objeto('r', 'Recibo', 'recibo')
+        with d.mensaje('c', evento):
+            d.mensaje('t', buscar)
+            with d.mensaje('o', cobrar):
+                d.crea('r')
+                de_la_orden(d)
+            dentro(d)
+
+    def test_bien(self):
+        self.assertEqual(self.avisos(self.cobrar), [])
+
+    def test_firma(self):
+        for cambio, dice in (({'buscar': 'orden := traerOrden(numero)'}, 'no tiene'), ({'buscar': 'orden := buscarOrden()'}, 'parametros'),
+                             ({'cobrar': 'cobrar(medio)'}, 'parametros'), ({'cobrar': 'x = cobrar(medio, extra)'}, 'escribirlo como'),
+                             ({'buscar': 'recibo := buscarOrden(numero)'}, 'devuelve'), ({'evento': 'pagarOrden(numero)'}, 'no es un metodo del caso'),
+                             ({'dentro': lambda d: d.mensaje('o', 'x := anular()')}, 'no devuelve nada'),
+                             ({'dentro': lambda d: d.mensaje('o', 'monto := calcular()')}, 'privado'),
+                             ({'dentro': lambda d: d.mensaje('o', 'revisar()')}, 'protegido'),
+                             ({'dentro': lambda d: d.mensaje('o', 'getTotal()')}, 'no tiene')):
+            av = self.avisos(lambda d: self.cobrar(d, **cambio))
+            self.assertTrue(any(dice in a for a in av), (cambio, av))
+
+    def test_argumentos_con_comas_propias(self):
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='recibo := cobrar(medio, "a, b")')), [])
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, cobrar='recibo := cobrar(medio, sumar(1, 2))')), [])
+
+    def test_privado_a_si_mismo_y_heredado(self):
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'monto := calcular()'))), [])
+
+        def urgente(d):
+            self.cobrar(d, dentro=lambda d: d.mensaje('u', 'anular()', por_cada='urgente en ordenes'))
+            d.objeto('u', 'OrdenUrgente', 'urgente')
+        self.assertTrue(any('no conoce "ordenes"' in a for a in self.avisos(urgente)))
+
+    def test_visibilidad(self):
+        def con(clase, nombre, texto, quien='dentro'):
+            def f(d):
+                self.cobrar(d, **{quien: lambda d: d.mensaje('x', texto)})
+                d.objeto('x', clase, nombre)
+            return self.avisos(f)
+        self.assertTrue(any('no conoce' in a for a in con('Suelta', '', 'algo()')))
+        self.assertTrue(any('no conoce' in a for a in con('Suelta', 'suelta', 'algo()')))
+        self.assertTrue(any('no conoce' in a for a in con('Efectivo', '', 'pagar(total)')))        # el controlador no se relaciona con Medio
+        self.assertEqual(con('Efectivo', 'medio', 'pagar(total)'), [])                                # pero lo recibio como parametro
+        self.assertEqual(con('Efectivo', '', 'pagar(total)', 'de_la_orden'), [])                     # y Orden si se relaciona con su interfaz
+
+    def test_creacion(self):
+        def antes(d):
+            d.objeto('t', 'Taller')
+            d.objeto('o', 'Orden', 'orden')
+            with d.mensaje('c', 'cobrarOrden(numero, medio)'):
+                d.mensaje('o', 'anular()')
+                with d.mensaje('t', 'orden := nueva(datos)'):
+                    d.crea('o', 'create(datos)')
+        self.assertTrue(any('todavia no fue creado' in a for a in self.avisos(antes)))
+
+        def abstracta(d):
+            self.cobrar(d, de_la_orden=lambda d: d.crea('m'))
+            d.objeto('m', 'Medio', 'medio')
+        self.assertTrue(any('abstracta' in a for a in self.avisos(abstracta)))
+
+        def ajena(d):
+            self.cobrar(d, dentro=lambda d: d.crea('s'))
+            d.objeto('s', 'Suelta', 'suelta')
+        self.assertTrue(any('no se relacionan' in a for a in self.avisos(ajena)))
+
+    def test_nombre_del_caso(self):
+        for n, dice in (('cobrar orden', '"Cobrar Orden"'), ('Cobrar Órden', '"Cobrar Orden"'), ('Emitir Recibo', 'no es un caso')):
+            self.assertTrue(any(dice in a for a in self.avisos(self.cobrar, n)), n)
+
+    def test_gestionar_lleva_todas_las_operaciones(self):
+        def alta(d, baja=True):
+            d.objeto('t', 'Taller')
+            d.objeto('o', 'Orden', 'orden')
+            with d.mensaje('c', 'registrarOrden(datos)'):
+                with d.mensaje('t', 'orden := nueva(datos)'):
+                    d.crea('o', 'create(datos)')
+            if baja:
+                with d.mensaje('c', 'anularOrden(numero)'):
+                    d.mensaje('t', 'orden := buscarOrden(numero)')
+                    d.mensaje('o', 'anular()')
+        self.assertEqual(self.avisos(alta, 'Gestionar Ordenes'), [])
+        self.assertTrue(any('anularOrden' in a for a in self.avisos(lambda d: alta(d, False), 'Gestionar Ordenes')))
+
+    def test_iteracion(self):
+        def todas(d, en='en'):
+            d.objeto('t', 'Taller')
+            d.objeto('o', 'Orden', 'orden')
+            with d.mensaje('c', 'cobrarOrden(numero, medio)'):
+                d.mensaje('t', 'ordenes := ordenes()')
+                with d.por_cada(f'orden {en} ordenes'):
+                    d.mensaje('o', 'cobrar(medio, extra)')
+                    d.mensaje('o', 'anular()', si='cobrada')
+        self.assertEqual(self.avisos(todas), [])
+        self.assertEqual(self.avisos(lambda d: todas(d, 'in'), idioma='en'), [])
+
+    def test_objetos(self):
+        self.assertTrue(any('no recibe' in a for a in self.avisos(lambda d: (self.cobrar(d), d.objeto('m', 'Efectivo')))))
+        self.assertTrue(any('enumeracion' in a for a in self.avisos(lambda d: (self.cobrar(d), d.objeto('e', 'Estado')))))
+        self.assertTrue(any('no esta en el diagrama' in a for a in self.avisos(lambda d: (self.cobrar(d), d.objeto('e', 'Otra')))))
+
+    def test_resumen_de_clases_viejo(self):
+        with self.assertRaises(SystemExit), tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'c.resumen.json'
+            f.write_text(json.dumps({k: v for k, v in self.CLASES.items() if k != 'relaciones'}), encoding='utf-8')
+            secuencia.Secuencia('Cobrar Orden', f)
 
 
 class Controles(unittest.TestCase):
@@ -271,7 +438,9 @@ class Controles(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_ejemplos_al_dia(self):
-        for d in (CLASES, CASOS):
+        self.assertEqual((SECUENCIA / 'assets/ejemplo-clases.json').read_text(encoding='utf-8'),
+                         (CLASES / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), 'la secuencia usa un diagrama de clases viejo')
+        for d in (CLASES, CASOS, SECUENCIA):
             with tempfile.TemporaryDirectory() as t:
                 r = correr('ejemplo_base.py', Path(t) / 'e.png', cwd=d / 'scripts')
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

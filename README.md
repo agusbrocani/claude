@@ -19,6 +19,7 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
   - [diagrama-de-casos-de-uso](#diagrama-de-casos-de-uso)
   - [especificacion-de-casos-de-uso](#especificacion-de-casos-de-uso)
   - [diagrama-de-clases](#diagrama-de-clases)
+  - [diagrama-de-secuencia](#diagrama-de-secuencia)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
 - [Autoría](#autoría)
   - [control-de-autoria](#control-de-autoria)
@@ -61,10 +62,11 @@ Para documentar el análisis y el diseño de un sistema. Muestran lo que ya se d
 consistencia-de-diagramas
 ├── diagrama-de-casos-de-uso
 ├── especificacion-de-casos-de-uso
-└── diagrama-de-clases
+├── diagrama-de-clases
+└── diagrama-de-secuencia
 ```
 
-La de arriba depende de las de abajo, que funcionan solas.
+La de arriba depende de las de abajo, que funcionan solas. `diagrama-de-secuencia` necesita un diagrama de clases ya hecho.
 
 #### diagrama-de-casos-de-uso
 
@@ -89,6 +91,14 @@ Dibuja el diagrama de clases de diseño, con sus relaciones, cardinalidades y re
 - **Ejemplo de pedido:** "Hacé el diagrama de clases en Java"
 - **Colabora con:** `patrones-grasp` y `patrones-gof`, dibuja lo que deciden, y `diagrama-de-casos-de-uso`, nombra igual los métodos de los controladores
 - **Detalle:** [SKILL.md](.claude/skills/diagrama-de-clases/SKILL.md)
+
+#### diagrama-de-secuencia
+
+Dibuja cómo los objetos resuelven un caso de uso, con la notación de Larman. Va uno por caso de uso, y sólo si el sistema tiene diagrama de clases. Controla que cada mensaje exista en ese diagrama.
+
+- **Ejemplo de pedido:** "Hacé el diagrama de secuencia de Registrar Devolución"
+- **Colabora con:** `diagrama-de-clases`, toma las clases, los métodos y las relaciones, `diagrama-de-casos-de-uso`, lleva el nombre exacto del caso, y `especificacion-de-casos-de-uso`, sigue sus pasos
+- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-secuencia/SKILL.md)
 
 #### consistencia-de-diagramas
 
