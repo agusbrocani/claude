@@ -20,6 +20,7 @@ CAMPOS = {
     'especificacion': {'nombre', 'tipo', 'principales', 'secundarios', 'incluidos', 'puntos', 'precondiciones', 'externos', 'texto', 'avisos'},
     'clases': {'clases', 'controladores', 'casos', 'gestionar', 'avisos'},
     'secuencia': {'caso', 'actor', 'participantes', 'eventos', 'mensajes', 'incluye', 'extiende', 'usa', 'avisos'},
+    'estados': {'sujeto', 'de', 'estados', 'compuestos', 'eventos', 'transiciones', 'usa', 'avisos'},
 }
 
 
@@ -50,7 +51,7 @@ def leer(rutas):
             av.append(f'hay mas de un resumen de {t}; pasar solo el vigente')
     d, c = por.get('casos-de-uso'), por.get('clases')
     return (preparar_dcu(d[0]) if d else None, preparar_clases(c[0]) if c else None,
-            [preparar_especificacion(e) for e in por.get('especificacion', ())], por.get('secuencia', [])), av
+            [preparar_especificacion(e) for e in por.get('especificacion', ())], por.get('secuencia', []), por.get('estados', [])), av
 
 
 def preparar_dcu(j):
@@ -73,7 +74,7 @@ def preparar_especificacion(j):
     return {**j, **{k: set(j[k]) for k in ('incluidos', 'puntos', 'precondiciones', 'externos')}}
 
 
-def comparar(dcu=None, clases=None, esp=(), sec=()):
+def comparar(dcu=None, clases=None, esp=(), sec=(), est=()):
     av = [f'diagrama de casos de uso: {x}' for x in (dcu or {}).get('avisos', ())]
     av += [f'diagrama de clases: {x}' for x in (clases or {}).get('avisos', ())]
     por = {}
@@ -100,6 +101,17 @@ def comparar(dcu=None, clases=None, esp=(), sec=()):
             secuencia_con_dcu(q, s, dcu, clases, av)
         if s['caso'] in por:
             secuencia_con_especificacion(q, s, por[s['caso']], dcu, av)
+    vistos = set()
+    for s in est:
+        q = f'estados "{s["sujeto"]}"'
+        av += [f'{q}: {x}' for x in s['avisos']]
+        if s['sujeto'] in vistos:
+            av.append(f'hay dos diagramas de estados de "{s["sujeto"]}"')
+        vistos.add(s['sujeto'])
+        if clases:
+            estados_con_clases(q, s, clases, av)
+        if s['de'] == 'caso' and (dcu or por) and s['sujeto'] not in (dcu['casos'] if dcu else por):
+            av.append(f'{q}: ese nombre no esta en {"el DCU" if dcu else "ninguna especificacion"}; tiene que ser igual, letra por letra')
     return list(dict.fromkeys(av))
 
 
@@ -262,7 +274,25 @@ def secuencia_con_especificacion(q, s, e, dcu, av):
         av += [f'{q}: no muestra el include de "{x}", que esta en su especificacion' for x in sorted(e['incluidos'] - set(s['incluye']))]
 
 
-def notas(dcu=None, clases=None, esp=(), sec=()):
+def estados_con_clases(q, s, c, av):
+    """El script de estados ya controlo cada evento. Aca, que lo que uso siga igual en el diagrama de clases."""
+    u, otra = s['usa'], 'actualizarlo y volver a correr su script'
+    if s['de'] == 'objeto' and s['sujeto'] not in c['nombres']:
+        av.append(f'{q}: esa clase no esta en el diagrama de clases')
+        return
+    if not u['clases']:
+        av.append(f'{q}: se hizo sin el diagrama de clases; pasarselo en clases y {otra}')
+    av += [f'{q}: usa {x} "{m}", que ya no esta asi en el diagrama de clases; {otra}' for x, m in u['miembros'] if m not in c['miembros'].get(x, ())]
+    av += [f'{q}: cuenta con que {x} es {y}, y en el diagrama de clases ya no; {otra}' for x, y in u['hereda'] if [x, y] not in c['hereda']]
+    if u['enumeracion']:
+        valores = c['miembros'].get(u['enumeracion'])
+        if valores is None:
+            av.append(f'{q}: la enumeracion {u["enumeracion"]} no esta en el diagrama de clases')
+        else:
+            av += [f'{q}: "{x}" esta en uno solo, el diagrama de estados o la enumeracion {u["enumeracion"]}' for x in sorted(set(s['estados']) ^ set(valores))]
+
+
+def notas(dcu=None, clases=None, esp=(), sec=(), est=()):
     """Lo que falta y puede ser a proposito: no todos los casos se especifican."""
     r, con = [], {e['nombre'] for e in esp}
     if dcu and esp:
@@ -310,9 +340,9 @@ def main():
     o = a.parse_args()
     archivos = [f for r in o.rutas for f in (sorted(r.rglob('*' + SUFIJO)) if r.is_dir() else [r])]
     partes, av = leer([f for f in archivos if f.name.endswith(SUFIJO)])
-    d, c, e, s = partes
+    d, c, e, s, t = partes
     print('Se comparan:', ', '.join(x for x in ('diagrama de casos de uso' if d else '', f'{len(e)} especificaciones' if e else '',
-                                                'diagrama de clases' if c else '', f'{len(s)} de secuencia' if s else '') if x) or 'nada')
+                                                'diagrama de clases' if c else '', f'{len(s)} de secuencia' if s else '', f'{len(t)} de estados' if t else '') if x) or 'nada')
     av += comparar(*partes)
     for v in o.viejo:
         av += buscar_viejo(v, archivos)

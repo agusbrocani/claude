@@ -20,6 +20,7 @@ Para usar en cualquier proyecto. Tiene la misma estructura que la carpeta `.clau
   - [especificacion-de-casos-de-uso](#especificacion-de-casos-de-uso)
   - [diagrama-de-clases](#diagrama-de-clases)
   - [diagrama-de-secuencia](#diagrama-de-secuencia)
+  - [diagrama-de-estados](#diagrama-de-estados)
   - [consistencia-de-diagramas](#consistencia-de-diagramas)
 - [Autoría](#autoría)
   - [control-de-autoria](#control-de-autoria)
@@ -63,7 +64,8 @@ consistencia-de-diagramas
 ├── diagrama-de-casos-de-uso
 ├── especificacion-de-casos-de-uso
 ├── diagrama-de-clases
-└── diagrama-de-secuencia
+├── diagrama-de-secuencia
+└── diagrama-de-estados
 ```
 
 La de arriba depende de las de abajo, que funcionan solas. `diagrama-de-secuencia` necesita un diagrama de clases ya hecho.
@@ -99,6 +101,14 @@ Dibuja cómo los objetos resuelven un caso de uso, con la notación de Larman, y
 - **Ejemplo de pedido:** "Hacé el diagrama de secuencia de Registrar Devolución"
 - **Colabora con:** `diagrama-de-clases`, toma las clases, los métodos y las relaciones, `diagrama-de-casos-de-uso`, lleva el nombre exacto del caso, y `especificacion-de-casos-de-uso`, sigue sus pasos
 - **Detalle:** [SKILL.md](.claude/skills/diagrama-de-secuencia/SKILL.md)
+
+#### diagrama-de-estados
+
+Dibuja por qué estados pasa un objeto y qué evento lo lleva de uno a otro, con la notación de Larman. Dice si vale la pena hacerlo. Funciona sin diagrama de clases; si hay, controla que los estados y los eventos coincidan.
+
+- **Ejemplo de pedido:** "Hacé el diagrama de estados de la orden de compra" o "¿Por qué estados pasa un trabajo?"
+- **Colabora con:** `diagrama-de-clases`, toma los valores del estado y los métodos, y `especificacion-de-casos-de-uso`, sigue sus postcondiciones
+- **Detalle:** [SKILL.md](.claude/skills/diagrama-de-estados/SKILL.md)
 
 #### consistencia-de-diagramas
 

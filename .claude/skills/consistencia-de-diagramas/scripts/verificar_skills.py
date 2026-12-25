@@ -15,7 +15,7 @@ CENTRAL = 'consistencia-de-diagramas'
 ALCANCE = re.compile(r'^(diagrama|especificacion|analisis|patrones)-')
 DOCUMENTO = re.compile(r'^(diagrama|especificacion)-')     # las demas deciden: no tienen ejemplo ni resumen
 RECURSOS = '| Archivo | Cuándo usarlo |'
-PARECIDA = re.compile(r'diagrama|casos-de-uso|clases|secuencia|patrones')
+PARECIDA = re.compile(r'diagrama|casos-de-uso|clases|secuencia|estados|patrones')
 
 
 def cargar(carpetas):

@@ -1,6 +1,6 @@
 # Correspondencias entre diagramas
 
-Única fuente del mapeo entre el diagrama de casos de uso (DCU), la especificación, el diagrama de clases y el de secuencia.
+Única fuente del mapeo entre el diagrama de casos de uso (DCU), la especificación, el diagrama de clases, el de secuencia y el de estados.
 
 ## Qué corresponde a qué
 
@@ -31,6 +31,18 @@ Entre clases y secuencia hay además un mapeo propio:
 | Quien envía conoce a quien recibe | Relación entre las dos clases. Si no hay, lo recibió como parámetro o retorno |
 | `create`, y su retorno con el nombre de la clase | La clase no es abstracta, se llama en PascalCase y se relaciona con la que la crea o es lo que devuelve uno de sus métodos. Los parámetros son atributos suyos u objetos con los que se relaciona |
 
+El de estados se corresponde así con los demás:
+
+| Estados | Los demás |
+| --- | --- |
+| Título | Clases: la clase, igual. Si es de un caso de uso, su nombre en el DCU |
+| Estado | Clases: un valor de la enumeración de su atributo de estado, y todos los valores están en el diagrama. Especificación: el estado que nombran las postcondiciones y las precondiciones |
+| Estado compuesto | Nada: agrupa a otros, y no es un valor de la enumeración |
+| Evento | Clases: método de la clase, propio o heredado, con los mismos parámetros. En el de un caso de uso, método de un controlador. Secuencia: el mensaje que recibe ese objeto |
+| Evento de tiempo | DCU: el Reloj, si algún caso lo inicia |
+| Condición | Especificación: el flujo normal o el alternativo en el que ocurre. Secuencia: la condición del mensaje |
+| Acción | Especificación: una postcondición. Secuencia: los mensajes que envía el objeto al recibir el evento |
+
 El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista. El estado que nombra tiene que salir de las postcondiciones de ese caso, y ser un atributo o valor de alguna clase.
 
 ## Qué revisar ante cada cambio
@@ -55,6 +67,8 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Dato nuevo en un paso | Clases: si se ingresa, parámetro y dónde se guarda. Si se muestra, quién lo devuelve. Secuencia: el parámetro, en cada mensaje por el que pasa | No |
 | Postcondición nueva o cambiada | Clases: qué clase, atributo o estado la refleja. Especificación: el estado de las precondiciones que nombran a ese caso. Secuencia: qué mensaje la cumple | No |
 | Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar. Secuencia: el mensaje del actor en ese caso | Sí |
-| Método de otra clase, firma, relación o herencia que cambia | Secuencia: todas las que lo usan. Volver a correr su script contra el nuevo resumen de clases, que controla cada mensaje | Sí |
+| Método de otra clase, firma, relación o herencia que cambia | Secuencia y estados: todos los que lo usan. Volver a correr su script contra el nuevo resumen de clases, que controla cada mensaje y cada evento | Sí |
 | Mensaje nuevo o cambiado en una secuencia | Clases: el método, sus parámetros, su retorno y la relación. Si falta alguno, decidir si se agrega en clases o si el mensaje va a otro objeto. Especificación: que siga cumpliendo el flujo y las postcondiciones | Lo de clases, sí |
-| Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos | Con `--viejo` |
+| Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos. Estados: el título o el estado | Estados, sí. Los textos, con `--viejo` |
+| Estado agregado o quitado | Clases: el valor de la enumeración. Estados: qué evento lleva a él y cuál lo saca. Especificación: la postcondición que lo deja y las precondiciones que lo nombran. Secuencia: el mensaje que lo cambia | Entre clases y estados, sí |
+| Transición, condición o acción que cambia | Especificación: el flujo, el alternativo o la postcondición de ese caso. Secuencia: la condición o los mensajes. Clases: el método, si es un evento nuevo | Lo de clases, sí |

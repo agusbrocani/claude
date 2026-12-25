@@ -18,11 +18,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 SKILLS = RAIZ / '.claude' / 'skills'
 CLASES, CASOS = SKILLS / 'diagrama-de-clases', SKILLS / 'diagrama-de-casos-de-uso'
 ESPEC, CONSISTENCIA = SKILLS / 'especificacion-de-casos-de-uso', SKILLS / 'consistencia-de-diagramas'
-SECUENCIA = SKILLS / 'diagrama-de-secuencia'
-for d in (CLASES, CASOS, ESPEC, CONSISTENCIA, SECUENCIA):
+SECUENCIA, ESTADOS = SKILLS / 'diagrama-de-secuencia', SKILLS / 'diagrama-de-estados'
+for d in (CLASES, CASOS, ESPEC, CONSISTENCIA, SECUENCIA, ESTADOS):
     sys.path.insert(0, str(d / 'scripts'))
 
 import casos_de_uso
+import estados
 import secuencia
 import uml
 import verificar_especificacion as espec
@@ -224,12 +225,13 @@ class Sistema(unittest.TestCase):
         self.c = leer(CLASES / 'assets' / 'ejemplo-base.resumen.json')
         self.e = leer(ESPEC / 'references' / 'ejemplo.resumen.json')
         self.s = leer(SECUENCIA / 'assets' / 'ejemplo-base.resumen.json')
+        self.t = leer(ESTADOS / 'assets' / 'ejemplo-base.resumen.json')
         self.sin = set()
 
     def avisos(self):
         with tempfile.TemporaryDirectory() as t:
             rutas = []
-            for n, j in (('d', self.d), ('c', self.c), ('e', self.e), ('s', self.s)):
+            for n, j in (('d', self.d), ('c', self.c), ('e', self.e), ('s', self.s), ('t', self.t)):
                 if n in self.sin:
                     continue
                 rutas.append(Path(t) / f'{n}.resumen.json')
@@ -274,6 +276,14 @@ class Sistema(unittest.TestCase):
             'clase creada que paso a abstracta': lambda: self.c['abstractas'].append('Cargo'),
             'consulta nueva sin mensaje del actor': lambda: (self.c['controladores']['ControladorPrestamos'].append('consultarPrestamos'),
                                                              self.c.update(pasos={'Registrar Devolución': ['consultarPrestamos']})),
+            'estados de una clase que no esta': lambda: self.t.update(sujeto='Turno'),
+            'estado renombrado en clases': lambda: self.c['clases']['EstadoReserva'].__setitem__(0, 'EnEspera'),
+            'estado nuevo en clases': lambda: self.c['clases']['EstadoReserva'].append('Rechazada'),
+            'enumeracion que se quito': lambda: self.c['clases'].pop('EstadoReserva'),
+            'evento que cambio en clases': lambda: self.c['clases']['Reserva'].__setitem__(
+                self.c['clases']['Reserva'].index('+ vencer()'), '+ vencer(hoy)'),
+            'estados hecho sin el diagrama de clases': lambda: self.t['usa'].update(clases=False),
+            'estados de un caso que no esta': lambda: self.t.update(de='caso', sujeto='Reservar recurso'),
             'externo unido y no nombrado': lambda: (self.d['comunica'].append(['WhatsApp', 'Registrar Devolución']),
                                                    self.e.update(texto=self.e['texto'] + ' WhatsApp')),
         }
@@ -281,7 +291,7 @@ class Sistema(unittest.TestCase):
             self.assertTrue(cambio(f), n)
 
     def test_puede_faltar_cualquiera(self):
-        for sin in ({'s'}, {'d'}, {'e'}, {'d', 'e'}, {'c', 's'}):
+        for sin in ({'s'}, {'d'}, {'e'}, {'t'}, {'d', 'e'}, {'c', 's'}):
             self.setUp()
             self.sin = sin
             self.assertEqual(self.avisos(), [], sin)
@@ -520,6 +530,131 @@ class Secuencia(unittest.TestCase):
             secuencia.Secuencia('Cobrar Orden', f)
 
 
+class Estados(unittest.TestCase):
+    """Que el recorrido tenga sentido, y que coincida con el diagrama de clases si hay."""
+    CLASES = {
+        'diagrama': 'clases', 'avisos': [], 'casos': ['Pagar Turno'], 'gestionar': {}, 'pasos': {'Pagar Turno': ['elegirMedio']},
+        'controladores': {'Controlador': ['pagarTurno', 'elegirMedio']}, 'relaciones': [], 'abstractas': [],
+        'roles': {'EstadoTurno': 'enumeracion'}, 'hereda': [['TurnoUrgente', 'Turno']],
+        'clases': {'Controlador': ['+ pagarTurno(nro)', '+ elegirMedio(medio: Medio)'], 'TurnoUrgente': [], 'Sala': ['- nro: Entero', '+ abrir()'],
+                   'Turno': ['- estado: EstadoTurno', '+ confirmar(datos: Map<Texto, Texto>, hoy: Fecha)', '+ anular()', '+ duracion(): Entero'],
+                   'EstadoTurno': ['Reservado', 'Confirmado', 'Anulado']},
+    }
+
+    def avisos(self, cambiar=lambda d: None, sujeto='Turno', de='objeto', con=True, nombres=('Reservado', 'Confirmado', 'Anulado'),
+               eventos=('confirmar(datos, hoy)', 'anular()'), clases=None, si=None, idioma='es'):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'c.resumen.json'
+            f.write_text(json.dumps({**self.CLASES, 'clases': {**self.CLASES['clases'], **(clases or {})}}), encoding='utf-8')
+            self.d = d = estados.Estados(1100, 600, sujeto, de, f if con else None, idioma)
+        d.inicio('I', 60, 225)
+        for k, x, n in zip('RCA', (150, 500, 850), nombres):
+            d.estado(k, x, 200, n)
+        d.fin('F', 1060, 225)
+        d.transicion('I', 'R')
+        d.transicion('R', 'C', eventos[0], si)
+        d.transicion('C', 'A', eventos[1])
+        d.transicion('A', 'F')
+        cambiar(d)
+        return guardar(d)
+
+    def dice(self, texto, *a, **k):
+        av = self.avisos(*a, **k)
+        self.assertTrue(any(texto in x for x in av), (texto, av))
+
+    def test_bien(self):
+        self.assertEqual(self.avisos(), [])
+        self.assertEqual(self.d.notas, [])
+        self.assertEqual(self.avisos(con=False, sujeto='Pedido', nombres=('Nuevo', 'Listo', 'Cerrado'), eventos=('preparar', 'cerrar')), [])
+
+    def test_recorrido(self):
+        self.dice('no se llega nunca', lambda d: d.estado('X', 150, 400, 'Vencido'), con=False)
+        self.dice('repetido', lambda d: d.estado('X', 150, 400, 'reservado'), con=False)
+        self.dice('falta el evento', lambda d: d.transicion('A', 'C', camino=[('abajo', 910), (None, 300), ('abajo', 560)]), con=False)
+        self.dice('del fin no sale', lambda d: d.transicion('F', 'R', 'volver', camino=[('abajo', 0), (None, 400), ('abajo', 210)]), con=False)
+        self.dice('un inicio', lambda d: d.inicio('J', 60, 400), con=False)
+        self.dice('una sola transicion', lambda d: d.transicion('I', 'C', camino=[('abajo', 0), (None, 330), ('abajo', 560)]), con=False)
+        self.assertEqual(self.avisos(lambda d: d.estado('X', 150, 400, 'Vencido') or d.transicion('R', 'X', 'vencer'), con=False), [])
+        self.assertTrue(any('de Vencido no se sale' in n for n in self.d.notas))
+
+    def test_mismo_evento_a_dos_lugares(self):
+        def otra(si):
+            return lambda d: d.transicion('R', 'A', 'confirmar', si, camino=[('abajo', 210), (None, 330), ('abajo', 910)])
+        ev = ('confirmar', 'anular')
+        self.dice('condicion distinta', otra(None), con=False, eventos=ev)
+        self.dice('condicion distinta', otra('hay lugar'), con=False, eventos=ev)                      # la otra no tiene
+        self.dice('condicion distinta', otra('hay lugar'), con=False, eventos=ev, si='hay lugar')
+        self.assertEqual(self.avisos(otra('no hay lugar'), con=False, eventos=ev, si='hay lugar'), [])
+
+    def test_compuesto(self):
+        def dibujar(sale=True, llega=False, adentro=False, nombre='Vigente'):
+            def f(d):
+                d.compuesto('V', 130, 340, 520, 160, nombre)
+                d.estado('X', 220, 420, 'Primero')
+                d.estado('Y', 500, 420, 'Segundo')
+                d.transicion('X', 'Y', 'seguir')
+                if sale:
+                    d.transicion('V', 'A', 'cortar', camino=[('der', 445), ('abajo', 910)])
+                if adentro:
+                    d.inicio('J', 170, 445)
+                    d.transicion('J', 'X')
+                d.transicion('R', 'V' if llega else 'X', 'entrar', camino=[('abajo', 250), ('arriba', 250)], en=(260, 300, 'start'))
+            return f
+        self.assertEqual(self.avisos(dibujar(), con=False), [])
+        self.assertEqual(self.d.resumen()['compuestos'], {'Vigente': ['Primero', 'Segundo']})
+        self.assertFalse([n for n in self.d.notas if 'no se sale' in n])                               # Segundo sale por el borde
+        self.assertEqual(self.avisos(dibujar(llega=True, adentro=True), con=False), [])
+        self.dice('en que estado entra', dibujar(llega=True), con=False)
+        self.dice('no sale ninguna transicion de su borde', dibujar(sale=False), con=False)
+        self.dice('va como estado', dibujar(nombre='Anulado'))
+
+    def test_con_clases(self):
+        self.dice('no es un valor de EstadoTurno', nombres=('Reservada', 'Confirmado', 'Anulado'))
+        self.dice('"Ausente" es un valor', clases={'EstadoTurno': ['Reservado', 'Confirmado', 'Anulado', 'Ausente']})
+        self.dice('los parametros son (datos, hoy)', eventos=('confirmar(hoy)', 'anular()'))
+        self.dice('no tiene "borrar"', eventos=('confirmar(datos, hoy)', 'borrar()'))
+        self.dice('va como metodo', eventos=('confirmar turno', 'anular()'))
+        self.dice('no es una clase', sujeto='Pedido')
+        self.dice('no es una clase', sujeto='EstadoTurno')
+        self.avisos(clases={'Turno': self.CLASES['clases']['Turno'] + ['+ suspender()']})
+        self.assertTrue(any('suspender' in n for n in self.d.notas))
+        self.avisos(sujeto='Sala', eventos=('abrir()', 'cuando hay sol'))
+        self.assertTrue(any('no tiene un atributo con su estado' in n for n in self.d.notas))
+
+    def test_heredado_y_tiempo(self):
+        self.assertEqual(self.avisos(sujeto='TurnoUrgente'), [])
+        self.assertEqual(self.d.usa['hereda'], [['TurnoUrgente', 'Turno']])
+        self.assertEqual(self.avisos(eventos=('confirmar(datos, hoy)', 'después de 48 horas')), [])
+        self.assertEqual(self.avisos(eventos=('confirmar(datos, hoy)', 'after 48 hours'), idioma='en'), [])
+
+    def test_de_un_caso_de_uso(self):
+        k = {'de': 'caso', 'nombres': ('Eligiendo', 'Pagando', 'Pagado')}
+        self.assertEqual(self.avisos(sujeto='Pagar Turno', eventos=('pagarTurno(nro)', 'elegirMedio(medio)'), **k), [])
+        self.dice('letra por letra', sujeto='Pagar turno', eventos=('pagarTurno(nro)', 'elegirMedio(medio)'), **k)
+        self.dice('ningun controlador', sujeto='Pagar Turno', eventos=('pagarTurno(nro)', 'anular()'), **k)
+
+    def test_nombres_que_parecen_acciones(self):
+        self.avisos(con=False, nombres=('Registrar', 'DisponibleParaRetirar', 'En curso'))
+        self.assertEqual(len([n for n in self.d.notas if 'parece una accion' in n]), 1)
+
+    def test_dibujo(self):
+        self.dice('cruza', lambda d: d.transicion('R', 'A', 'saltar', camino=[('der', 215), ('izq', 215)]), con=False)
+        self.dice('pisa', lambda d: d.transicion('R', 'R', 'corregir', en=(210, 225, 'middle')), con=False)
+        self.dice('se pisan', lambda d: d.estado('X', 200, 220, 'Encima'), con=False)
+        self.dice('no toca bien', lambda d: d.transicion('R', 'A', 'saltar', camino=[('abajo', 152), (None, 330), ('abajo', 910)]), con=False)
+        def bucle(lado):
+            def f(d):
+                d.estado('X', 500, 420, 'Suelto')
+                d.transicion('C', 'X', 'ir', camino=[('abajo', 520), ('arriba', 520)])
+                d.transicion('X', 'X', 'corregir', camino=lado)
+                d.transicion('X', 'A', 'salir', camino=[('der', 455), ('abajo', 910)])
+            return f
+        for lado in ('izq', 'abajo'):
+            self.assertEqual(self.avisos(bucle(lado), con=False), [], lado)
+        self.avisos(bucle('der'), con=False)
+        self.assertTrue(any('se cruzan' in n for n in self.d.notas))
+
+
 class Controles(unittest.TestCase):
     """Los validadores y los ejemplos de referencia dan OK."""
     def test_validadores(self):
@@ -530,14 +665,23 @@ class Controles(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_ejemplos_al_dia(self):
-        self.assertEqual((SECUENCIA / 'assets/ejemplo-clases.json').read_text(encoding='utf-8'),
-                         (CLASES / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), 'la secuencia usa un diagrama de clases viejo')
-        for d in (CLASES, CASOS, SECUENCIA):
+        for d in (SECUENCIA, ESTADOS):
+            self.assertEqual((d / 'assets/ejemplo-clases.json').read_text(encoding='utf-8'),
+                             (CLASES / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), f'{d.name} usa un diagrama de clases viejo')
+        for d in (CLASES, CASOS, SECUENCIA, ESTADOS):
             with tempfile.TemporaryDirectory() as t:
                 r = correr('ejemplo_base.py', Path(t) / 'e.png', cwd=d / 'scripts')
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual((Path(t) / 'e.resumen.json').read_text(encoding='utf-8'),
                                  (d / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), d.name)
+
+    def test_ejemplos_de_la_cerrajeria(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = correr('ejemplos_cerrajeria.py', t, cwd=ESTADOS / 'scripts')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn('NOTA', r.stdout)
+            for n in ('ejemplo-trabajo.png', 'ejemplo-orden-de-compra.png'):
+                self.assertTrue((Path(t) / n).exists() and (ESTADOS / 'assets' / n).exists(), n)
 
     def test_readme_nombra_todas_las_skills(self):
         t = (RAIZ / 'README.md').read_text(encoding='utf-8')

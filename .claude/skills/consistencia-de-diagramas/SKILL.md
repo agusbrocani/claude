@@ -12,7 +12,7 @@ Un cambio en cualquier diagrama o especificación, o en la skill que los hace, p
 - **Las que hacen un documento:** `diagrama-` y `especificacion-`. Se comparan sus documentos y sus reglas.
 - **Las que deciden:** `analisis-` y `patrones-`. No hacen un documento, así que se comparan sólo sus reglas.
 
-DCU es el diagrama de casos de uso. El de secuencia sólo corresponde si hay diagrama de clases, y va uno por cada caso que inicia un actor.
+DCU es el diagrama de casos de uso. El de secuencia sólo corresponde si hay diagrama de clases, y va uno por cada caso que inicia un actor. El de estados va sólo para lo que depende de su estado, así que es normal que la mayoría de las clases no lo tenga. No necesita diagrama de clases.
 
 ## Recursos
 
@@ -34,7 +34,7 @@ Primero ver qué cambió. Si se creó o modificó un diagrama o una especificaci
 
 1. **Buscar el cambio** en `references/correspondencias.md` y ver qué revisar en los demás.
 2. **Detectar.** Volver a correr el script del que cambió, para que su resumen esté al día, y comparar: `python3 scripts/verificar_sistema.py carpeta`. Si se renombró o quitó algo, agregar `--viejo "Nombre"` y pasar también los documentos.
-3. **Corregir** lo que se desprende directamente, cada uno con las reglas de su propio diagrama. Si hay que tocar clases y secuencia, primero clases: la secuencia se controla contra ese diagrama.
+3. **Corregir** lo que se desprende directamente, cada uno con las reglas de su propio diagrama. Si hay que tocar clases, eso va primero: la secuencia y los estados se controlan contra ese diagrama.
 4. **Preguntar** lo que depende de una decisión, por ejemplo si un caso nuevo es realmente precondición de otro.
 5. **Volver a comparar** hasta que dé `OK`, y leer lo que la tabla marca como no detectable.
 6. **Contar** en el chat qué se cambió en cada uno. Si alguno existe pero no está disponible, decir qué hay que revisar ahí.
@@ -64,6 +64,7 @@ Cada skill tiene su propia versión, para no depender de otra. Si una cambia, re
 - **Cómo se nombra un caso de uso:** análisis, DCU, los métodos de los controladores en clases, y el título en secuencia.
 - **Que un include o extend no tiene método en el controlador**, y por eso tampoco secuencia propia: clases y secuencia.
 - **Que no se muestran getters ni setters:** clases y secuencia.
+- **Que el evento es un método, con los mismos parámetros, si hay diagrama de clases:** secuencia y estados.
 - **Qué es composición, agregación y asociación, y cuál va ante la duda:** patrones y clases.
 - **Qué pide cada patrón GoF y qué GRASP lo justifica:** entre las de patrones.
 - **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** las que hacen un documento.
@@ -72,10 +73,10 @@ Cada skill tiene su propia versión, para no depender de otra. Si una cambia, re
 
 ## Si se agrega una skill de otro diagrama
 
-Por ejemplo, de estados o de actividades:
+Por ejemplo, de actividades:
 
 1. Nombrarla `diagrama-de-` y el tipo, para que entre en el alcance.
-2. Agregar su columna y sus filas en `references/correspondencias.md`.
+2. Agregar en `references/correspondencias.md` su columna y sus filas, o una tabla propia si se corresponde sólo con algunos.
 3. Definir su resumen en `references/resumenes.md` y sumar la comparación a `scripts/verificar_sistema.py`.
 4. Usar el mismo ejemplo de referencia. La skill nueva no nombra a ninguna otra.
 5. Seguir los pasos de "Si cambia una skill".

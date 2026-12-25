@@ -1,0 +1,94 @@
+{
+ "diagrama": "estados",
+ "sujeto": "Reserva",
+ "de": "objeto",
+ "estados": [
+  "Pendiente",
+  "DisponibleParaRetirar",
+  "Concretada",
+  "Vencida",
+  "Cancelada"
+ ],
+ "compuestos": {
+  "Activa": [
+   "Pendiente",
+   "DisponibleParaRetirar"
+  ]
+ },
+ "eventos": [
+  "habilitarRetiro(limite)",
+  "concretar()",
+  "vencer()",
+  "cancelar()"
+ ],
+ "transiciones": [
+  [
+   "el inicio",
+   "Pendiente",
+   ""
+  ],
+  [
+   "Pendiente",
+   "DisponibleParaRetirar",
+   "habilitarRetiro(limite) / fechaLimite = limite"
+  ],
+  [
+   "DisponibleParaRetirar",
+   "Concretada",
+   "concretar()"
+  ],
+  [
+   "DisponibleParaRetirar",
+   "Vencida",
+   "vencer() [hoy > fechaLimite]"
+  ],
+  [
+   "Activa",
+   "Cancelada",
+   "cancelar()"
+  ],
+  [
+   "Concretada",
+   "el fin",
+   ""
+  ],
+  [
+   "Vencida",
+   "el fin",
+   ""
+  ],
+  [
+   "Cancelada",
+   "el fin",
+   ""
+  ]
+ ],
+ "usa": {
+  "clases": true,
+  "enumeracion": "EstadoReserva",
+  "miembros": [
+   [
+    "Reserva",
+    "- estado: EstadoReserva"
+   ],
+   [
+    "Reserva",
+    "+ habilitarRetiro(limite: Fecha)"
+   ],
+   [
+    "Reserva",
+    "+ concretar()"
+   ],
+   [
+    "Reserva",
+    "+ vencer()"
+   ],
+   [
+    "Reserva",
+    "+ cancelar()"
+   ]
+  ],
+  "hereda": []
+ },
+ "avisos": []
+}
