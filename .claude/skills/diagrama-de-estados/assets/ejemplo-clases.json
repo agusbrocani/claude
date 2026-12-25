@@ -87,6 +87,7 @@
    "+ reservar(socio, hoy): Reserva",
    "+ cancelarReserva(socio, hoy): Reserva [0..1]",
    "+ vencerReserva(hoy): Reserva [0..1]",
+   "+ reservaPorVencer(hoy): Reserva [0..1]",
    "+ enviarAMantenimiento()",
    "+ plazoMaximo(): Entero [0..1]",
    "+ requiereDevolucion(): Booleano"

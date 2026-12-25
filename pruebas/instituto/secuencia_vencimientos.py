@@ -36,6 +36,9 @@ with d.mensaje('cv', 'controlarVencimientos(hoy)'):
             avisar('avisarPrestamoVencido(socio, prestamo)', si='vencido')
     d.mensaje('in', 'recursosReservados()', devuelve='recursos')
     with d.por_cada('recurso en recursos'):
+        with d.mensaje('re', 'reservaPorVencer(hoy)', devuelve='reserva'):        # antes de vencer: la que se habilite recien no recibe los dos avisos
+            d.mensaje('rv', 'porVencer(hoy)')
+        avisar('avisarReservaPorVencer(reserva, recurso)', si='hay reserva por vencer')
         with d.incluye('Asignar Recurso al Siguiente Socio'):
             with d.mensaje('re', 'vencerReserva(hoy)', devuelve='reserva'):
                 d.mensaje('rv', 'estaVencida(hoy)')
