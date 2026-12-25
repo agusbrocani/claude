@@ -84,7 +84,7 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 29:
 - **Transición:** flecha con `evento [condición] / acción`. La condición y la acción, sólo si hacen falta.
   - **Condición:** tiene que cumplirse para que cambie. Si un evento lleva a dos lugares, cada salida tiene la suya y no pueden cumplirse las dos a la vez.
   - **Acción:** lo que ocurre al pasar. Sólo la que importa.
-- **A sí mismo:** el evento se acepta y el estado no cambia.
+- **A sí mismo:** el evento se acepta y el estado no cambia. En un compuesto se escribe adentro, sin flecha, porque sigue en el mismo de los de adentro.
 - **Estado compuesto:** agrupa a otros. Una flecha que sale de su borde vale para todos los de adentro. Usarlo si ahorra repetir flechas, y con un nombre que no sea el de otro estado.
 - **Fin:** círculo con borde. Va si desde un estado ya no se sale. Es de UML.
 - **Sin colores, referencias ni leyendas.** El título es el nombre de la clase o del caso de uso.

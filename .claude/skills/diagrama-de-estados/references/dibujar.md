@@ -34,7 +34,8 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 - **Enfrentados:** sin `camino`, sale una línea recta.
 - **Con codos:** `camino=[('der', 175), (830, None), ('izq', 125)]`. Los extremos usan `('der'|'izq', y)` o `('arriba'|'abajo', x)`, y los puntos del medio, `(x, y)`, con `None` para no cambiar esa coordenada.
 - **Ida y vuelta entre los mismos:** dos líneas paralelas, separadas 20 en la altura de un estado, con un texto arriba y el otro abajo.
-- **A sí mismo:** sólo el lado, `camino='arriba'`. Uno por lado.
+- **A sí mismo:** sólo el lado, `camino='arriba'`. Uno por lado. En un compuesto, `transicion('AC', 'AC', evento)`, sin camino: el texto va adentro, un renglón por evento, arriba a la izquierda. Dejarle ese lugar.
+- **De un compuesto a uno de los de adentro:** vale en todos. Desde el borde hacia él, `[('abajo', 200), ('abajo', 200)]`.
 - **Texto pisado:** `lado='abajo'` o `lado='izq'` lo pasa al otro lado de la línea. `en=(x, y, 'middle')` lo fija a mano.
 
 ## Disposición

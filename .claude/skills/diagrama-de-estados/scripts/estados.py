@@ -157,6 +157,7 @@ class Estados:
         camino: sin indicarlo, una linea recta si quedan enfrentados. Si no, una lista: el primero sale de a y el ultimo
         llega a b, como ('der'|'izq', y) o ('arriba'|'abajo', x); los del medio son (x, y), con None para no cambiar esa coordenada.
         Una transicion de un estado a si mismo lleva solo el lado: camino='arriba'|'abajo'|'der'|'izq'.
+        La de un compuesto a si mismo se escribe adentro, sin flecha: no lleva camino.
         lado: 'arriba'|'abajo' o 'izq'|'der' de la linea, para el texto. en=(x, y, 'start'|'middle'|'end') lo fija a mano.
         """
         for k in (a, b):
@@ -167,6 +168,9 @@ class Estados:
         t = {'a': a, 'b': b, 'evento': evento, 'si': si, 'accion': accion, 'texto': texto}
         t['quien'] = f'{self.nombres[a]} -> {self.nombres[b]}' + (f' ({texto})' if texto else '')
         self.trans.append(t)
+        if a == b and self.tipo[a] == 'compuesto':
+            self._adentro_del_compuesto(t)
+            return
         t['pts'] = self._bucle(a, camino or 'arriba') if a == b else self._puntos(t, camino or self._recto(t))
         self.segmentos += [(p, q, t) for p, q in zip(t['pts'], t['pts'][1:])]
         if not texto:
@@ -175,6 +179,13 @@ class Estados:
         if _ancho(texto) > ANCHO_TEXTO:
             lineas = [' '.join(partes[:-1]), partes[-1]] if len(partes) > 1 and _ancho(' '.join(partes[:-1])) <= ANCHO_TEXTO else partes
         self._rotular(t, lineas, lado, en)
+
+    def _adentro_del_compuesto(self, t):
+        """Una flecha que volviera al borde no diria en cual de los de adentro queda: va escrita, un renglon por evento."""
+        k, t['pts'] = t['a'], []
+        y = self.arriba(k) + TITULO + 20 + FILA * sum(1 for o in self.trans if o is not t and o['a'] == o['b'] == k)
+        t['rotulo'] = (self.izq(k) + 14, y, 'start', [t['texto']])
+        self.rotulos.append((self.izq(k) + 14, y - 12, self.izq(k) + 14 + _ancho(t['texto']), y + 4, t['texto'], t))
 
     def _adentro(self, k, c):
         """Si k esta dentro del compuesto c."""
@@ -294,9 +305,9 @@ class Estados:
             dentro = [k for k in simples if c in self._grupos(k)]
             if len(dentro) < 2:
                 a.append(f'{n[c]}: un compuesto agrupa dos estados o mas')
-            if not any(t['a'] == c for t in self.trans):
+            if not any(t['a'] == c != t['b'] for t in self.trans):
                 a.append(f'{n[c]}: no sale ninguna transicion de su borde; si no ahorra lineas, sobra')
-            if any(t['b'] == c for t in self.trans) and not self._llega(c):
+            if any(t['b'] == c != t['a'] for t in self.trans) and not self._llega(c):
                 a.append(f'{n[c]}: le llega una transicion y no se sabe en que estado entra; ponerle un inicio adentro')
         for t in self.trans:
             if not t['evento'] and self.tipo[t['a']] != 'inicio' and self.tipo[t['b']] != 'fin':
@@ -406,8 +417,9 @@ class Estados:
         else:
             self.notas.append(f'{self.sujeto} no tiene un atributo con su estado en el diagrama de clases; ver de donde se deduce')
         usados = {m[1] for e in self.eventos if (m := LLAMADA.match(e))} | {m for t in self.trans for m in re.findall(r'(\w+)\(', t['accion'] or '')}
+        delega = {f[1] for t in c['clases'].get(base, ()) if (f := FIRMA.match(t))}      # con State, lo que no delega no cambia el estado
         for f, (_, t) in firmas.items():
-            if f not in usados and t.startswith('+') and not FIRMA.match(t)[3] and f != self.sujeto:
+            if (not base or f in delega) and f not in usados and t.startswith('+') and not FIRMA.match(t)[3] and f != self.sujeto:
                 self.notas.append(f'{self.sujeto} "{t}" no devuelve nada y no esta en el diagrama; si cambia el estado, falta')
 
     def _con_patron_state(self, base):
@@ -529,7 +541,8 @@ class Estados:
                     s.append(texto(cx, cy + 6, self.nombres[k], extra=negrita))
         for t in self.trans:
             d = 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in t['pts'])
-            s.append(f'<path d="{d}" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#flecha)"/>')
+            if t['pts']:
+                s.append(f'<path d="{d}" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#flecha)"/>')
             if 'rotulo' in t:
                 x, y, ancla, lineas = t['rotulo']
                 s += [texto(x, y + i * FILA, l, ancla) for i, l in enumerate(lineas)]
