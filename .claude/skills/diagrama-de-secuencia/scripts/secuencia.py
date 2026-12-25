@@ -380,7 +380,8 @@ class Secuencia:
         atributos = {m[1]: [c, t] for c in camino for t in self.c['clases'].get(c, ()) if (m := re.match(r'^[+\-#~] /?(\w+)\s*:', t))}
         for x in args:
             k = self.por_nombre.get(x)
-            otras = [self.obj[k][1]] if k else [c for c in self.c['clases'] if plano(c) == plano(x)]
+            corto = plano(x).rstrip('s')              # usos: UsoDeProducto
+            otras = [self.obj[k][1]] if k else [c for c in self.c['clases'] if plano(c) == plano(x) or len(corto) > 2 and plano(c).startswith(corto)]
             if x in atributos:
                 self._anotar('miembros', atributos[x])
             elif not any(self._relacion(clase, c) or self._relacion(c, clase) for c in otras):
