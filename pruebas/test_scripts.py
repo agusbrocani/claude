@@ -752,11 +752,11 @@ class PatronState(unittest.TestCase):
             'subclase que se quito': lambda j: (j['c']['clases'].pop('Listo'), j['c']['hereda'].remove(['Listo', 'SinEntregar'])),
             'agrupacion que se quito': lambda j: j['c']['abstractas'].remove('SinEntregar'),
             'redefinicion que se quito': lambda j: j['c']['clases']['Entregado'].clear(),
-            'secuencia que crea otro estado': mensaje(['enCurso : EnCurso', 'listo : Listo', 'create()'], ['enCurso : EnCurso', 'cancelado : Cancelado', 'create()']),
-            'secuencia en un estado que no lo acepta': mensaje(['trabajo : Trabajo', 'listo : Listo', 'entregar(trabajo)'],
+            'secuencia que crea otro estado': mensaje(['pendiente : Pendiente', 'entregado : Entregado', 'create()'], ['pendiente : Pendiente', 'cancelado : Cancelado', 'create()']),
+            'secuencia en un estado que no lo acepta': mensaje(['trabajo : Trabajo', 'pendiente : Pendiente', 'entregar(trabajo)'],
                                                               ['trabajo : Trabajo', 'cancelado : Cancelado', 'entregar(trabajo)']),
             'secuencia con otro estado inicial': mensaje(['trabajo : Trabajo', 'pendiente : Pendiente', 'create()'], ['trabajo : Trabajo', 'listo : Listo', 'create()']),
-            'transicion a otro estado': transicion(['EnCurso', 'Listo', 'terminar()'], ['EnCurso', 'Entregado', 'terminar()']),
+            'transicion a otro estado': transicion(['SinEntregar', 'Entregado', 'entregar() / descontarProductos()'], ['SinEntregar', 'Listo', 'entregar() / descontarProductos()']),
         }
         for n, f in casos.items():
             self.assertTrue(self.avisos(f), n)
@@ -773,8 +773,8 @@ class PatronState(unittest.TestCase):
         for k, x, y, n in (('PE', 130, 160, 'Pendiente'), ('EC', 385, 160, 'EnCurso'), ('LI', 640, 160, 'Listo'), ('EN', 1110, 160, 'Entregado'), ('CA', 385, 370, 'Cancelado')):
             d.estado(k, x, y, n)
         d.transicion('I', 'PE')
-        d.transicion('PE', 'EC', evento)
-        d.transicion('EC', 'LI', 'terminar()')
+        for k, x, e in (('PE', 190, 'dejarPendiente()'), ('EC', 425, evento), ('LI', 680, 'terminar()')):
+            d.transicion('SE', k, e, camino=[('abajo', x), ('abajo', x)])
         d.transicion('SE', 'EN', 'entregar()', accion=accion)
         d.transicion('SE', 'CA', 'cancelar()')
         d.transicion('EN', 'CA', 'cancelar()', camino=[('abajo', 1170), ('der', 395)])
@@ -782,8 +782,8 @@ class PatronState(unittest.TestCase):
 
     def test_el_script_de_estados(self):
         self.assertEqual(self.estados(), [])
-        for dice, k in (('no redefine "empezar"', {'cambiar': lambda c: c['clases']['Pendiente'].clear()}),
-                        ('no tiene "empezar"', {'cambiar': lambda c: c['clases']['EstadoTrabajo'].pop(0)}),
+        for dice, k in (('no redefine "empezar"', {'cambiar': lambda c: c['clases']['SinEntregar'].clear()}),
+                        ('no tiene "empezar"', {'cambiar': lambda c: c['clases']['EstadoTrabajo'].remove('+ empezar(trabajo): EstadoTrabajo')}),
                         ('no esta como estado', {'cambiar': lambda c: (c['clases'].update(Suspendido=[]), c['hereda'].append(['Suspendido', 'EstadoTrabajo']))}),
                         ('no es una subclase abstracta', {'compuesto': 'Abierto'}),
                         ('dos veces', {'cambiar': lambda c: (c['clases']['Trabajo'].append('- estado: EstadoOrden'))}),
@@ -794,6 +794,21 @@ class PatronState(unittest.TestCase):
             self.assertTrue(any(dice in a for a in av), (dice, av))
         self.assertEqual(self.estados(lambda c: c['clases']['Listo'].append('+ empezar(trabajo): EstadoTrabajo')), [])
         self.assertTrue(any('Listo redefine "empezar"' in n for n in self.d.notas))
+
+    def test_a_si_mismo_en_un_compuesto(self):
+        """Va escrito adentro, sin flecha: no pide un inicio ni cuenta como una salida."""
+        d = estados.Estados(900, 460, 'Trabajo')
+        d.inicio('I', 45, 215)
+        d.compuesto('SE', 100, 90, 690, 200, 'SinEntregar')
+        d.estado('PE', 130, 190, 'Pendiente')
+        d.estado('LI', 640, 190, 'Listo')
+        d.transicion('I', 'PE')
+        d.transicion('PE', 'LI', 'terminar trabajo')
+        d.transicion('SE', 'SE', 'cobrar trabajo')
+        self.assertEqual([a for a in guardar(d) if 'no sale ninguna transicion' not in a], [])
+        self.assertTrue(any('no sale ninguna transicion' in a for a in d.avisos))
+        self.assertEqual(d.trans[-1]['pts'], [])
+        self.assertIn(['SinEntregar', 'SinEntregar', 'cobrar trabajo'], d.resumen()['transiciones'])
 
 
 class Controles(unittest.TestCase):

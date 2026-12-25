@@ -2,96 +2,126 @@
  "diagrama": "clases",
  "clases": {
   "ControladorTrabajos": [
-   "+ registrarTrabajo(datos): Trabajo",
-   "+ empezarTrabajo(nro)",
-   "+ terminarTrabajo(nro)",
-   "+ entregarTrabajo(nro)",
-   "+ cancelarTrabajo(nro): Dinero"
+   "+ registrarTrabajo(datos, sena, usuarioId): Trabajo",
+   "+ modificarTrabajo(id, datos, usuarioId)",
+   "+ cancelarTrabajo(id, usuarioId): Dinero",
+   "+ registrarPago(id, cobro, usuarioId): Dinero [0..1]"
   ],
-  "Cerrajeria": [
-   "+ registrarTrabajo(datos): Trabajo",
-   "+ buscarTrabajo(nro): Trabajo [0..1]",
-   "+ registrarOrden(datos): OrdenDeCompra",
-   "+ buscarOrden(nro): OrdenDeCompra [0..1]"
+  "RepositorioTrabajos": [
+   "+ buscar(id): Trabajo",
+   "+ usosDe(productos): UsoDeProducto [0..*]",
+   "+ validarResponsable(id)",
+   "+ agregar(trabajo, usuarioId): Entero",
+   "+ guardar(id, trabajo, usuarioId)"
   ],
   "ControladorOrdenes": [
-   "+ registrarOrden(datos): OrdenDeCompra",
-   "+ modificarOrden(nro, lineas)",
-   "+ cancelarOrden(nro)",
-   "+ registrarRecepcionDeOrdenDeCompra(nro, cantidades)",
-   "+ cerrarOrden(nro)"
+   "+ registrarOrden(proveedorId, cantidades, usuarioId): Entero",
+   "+ modificarOrden(id, cantidades, usuarioId)",
+   "+ cancelarOrden(id, usuarioId)",
+   "+ registrarRecepcionDeOrdenDeCompra(id, cantidades, cerrar, confirmarExceso, usuarioId): OrdenDeCompra"
+  ],
+  "RepositorioOrdenes": [
+   "+ buscar(id): OrdenDeCompra",
+   "+ nombreDelProveedor(id): Texto",
+   "+ lineasDe(proveedorId, cantidades): LineaDeOrden [0..*]",
+   "+ agregar(orden, usuarioId): Entero",
+   "+ guardar(id, orden)"
   ],
   "Trabajo": [
-   "- descripcion: Texto",
-   "- cliente: Texto",
-   "- presupuesto: Dinero [0..1]",
+   "+ dejarPendiente()",
    "+ empezar()",
    "+ terminar()",
    "+ entregar()",
+   "+ deshacerEntrega()",
    "+ cancelar(): Dinero",
+   "+ modificar(datos, usos)",
+   "+ cobrar(pagos)",
+   "+ pasarA(destino)",
    "+ totalPagado(): Dinero",
+   "+ saldo(): Dinero [0..1]",
+   "+ cambiarDatos(datos, usos)",
+   "+ agregarPagos(pagos)",
+   "+ devolverPagos()",
    "+ descontarProductos()",
-   "+ reponerProductos()",
-   "+ devolverPagos()"
+   "+ reponerProductos()"
   ],
   "EstadoTrabajo": [
+   "+ dejarPendiente(trabajo): EstadoTrabajo",
+   "+ empezar(trabajo): EstadoTrabajo",
+   "+ terminar(trabajo): EstadoTrabajo",
+   "+ entregar(trabajo): EstadoTrabajo",
+   "+ deshacerEntrega(trabajo): EstadoTrabajo",
+   "+ cancelar(trabajo): EstadoTrabajo",
+   "+ modificar(trabajo, datos, usos)",
+   "+ cobrar(trabajo, pagos)",
+   "{ si no se redefine, lo rechaza }"
+  ],
+  "SinEntregar": [
+   "+ dejarPendiente(trabajo): EstadoTrabajo",
    "+ empezar(trabajo): EstadoTrabajo",
    "+ terminar(trabajo): EstadoTrabajo",
    "+ entregar(trabajo): EstadoTrabajo",
    "+ cancelar(trabajo): EstadoTrabajo",
-   "{ si no se redefine, lo rechaza }"
-  ],
-  "SinEntregar": [
-   "+ entregar(trabajo): EstadoTrabajo",
-   "+ cancelar(trabajo): EstadoTrabajo"
+   "+ modificar(trabajo, datos, usos)",
+   "+ cobrar(trabajo, pagos)"
   ],
   "Entregado": [
-   "+ cancelar(trabajo): EstadoTrabajo"
+   "+ deshacerEntrega(trabajo): EstadoTrabajo",
+   "+ cancelar(trabajo): EstadoTrabajo",
+   "+ modificar(trabajo, datos, usos)",
+   "+ cobrar(trabajo, pagos)"
   ],
   "Cancelado": [],
-  "Pendiente": [
-   "+ empezar(trabajo): EstadoTrabajo"
-  ],
-  "EnCurso": [
-   "+ terminar(trabajo): EstadoTrabajo"
-  ],
+  "Pendiente": [],
+  "EnCurso": [],
   "Listo": [],
   "UsoDeProducto": [
-   "- cantidad: Entero",
+   "+ cantidad: Entero",
    "+ descontar()",
    "+ reponer()"
   ],
   "Pago": [
-   "- fecha: Fecha",
-   "- medio: MedioDePago",
-   "- monto: Dinero"
+   "+ medio: Texto",
+   "+ monto: Dinero"
+  ],
+  "DatosTrabajo": [
+   "+ tipo: Texto",
+   "+ responsable_id: Entero [0..1]",
+   "+ descripcion: Texto",
+   "+ cliente: Texto",
+   "+ telefono: Texto",
+   "+ direccion: Texto",
+   "+ dia: Fecha [0..1]",
+   "+ hora: Hora [0..1]",
+   "+ presupuesto: Dinero [0..1]"
   ],
   "Articulo": [
-   "- nombre: Texto",
-   "- stock: Entero",
+   "+ id: Entero",
+   "+ nombre: Texto",
+   "+ descuentaDe: Entero [0..1]",
    "+ descontarStock(cantidad)",
    "+ reponerStock(cantidad)"
   ],
   "OrdenDeCompra": [
-   "- fecha: Fecha",
+   "+ proveedorId: Entero",
+   "+ proveedor: Texto",
    "- estado: EstadoOrden",
-   "+ modificar(lineas)",
-   "+ registrarRecepcion(cantidades)",
-   "+ faltaRecibir(): Booleano",
+   "+ modificar(cantidades, nuevas)",
+   "+ registrarRecepcion(cantidades, confirmarExceso)",
    "+ cerrar()",
-   "+ cancelar()"
+   "+ cancelar()",
+   "+ faltaRecibir(): Booleano",
+   "+ estaPendiente(): Booleano",
+   "+ unidadesQueLlegan(cantidades): Entero"
   ],
   "LineaDeOrden": [
+   "+ codigo: Texto",
    "- pedida: Entero",
    "- recibida: Entero",
-   "- costo: Dinero",
+   "+ costo: Dinero [0..1]",
+   "+ pedir(cantidad)",
    "+ recibir(cantidad)",
    "+ pendiente(): Entero"
-  ],
-  "MedioDePago": [
-   "Efectivo",
-   "Transferencia",
-   "Tarjeta"
   ],
   "EstadoOrden": [
    "PENDIENTE",
@@ -102,28 +132,25 @@
  "controladores": {
   "ControladorTrabajos": [
    "registrarTrabajo",
-   "empezarTrabajo",
-   "terminarTrabajo",
-   "entregarTrabajo",
-   "cancelarTrabajo"
+   "modificarTrabajo",
+   "cancelarTrabajo",
+   "registrarPago"
   ],
   "ControladorOrdenes": [
    "registrarOrden",
    "modificarOrden",
    "cancelarOrden",
-   "registrarRecepcionDeOrdenDeCompra",
-   "cerrarOrden"
+   "registrarRecepcionDeOrdenDeCompra"
   ]
  },
  "casos": [
-  "Registrar Recepción de Orden de Compra"
+  "Registrar Recepción de Orden de Compra",
+  "Registrar Pago"
  ],
  "gestionar": {
   "Gestionar Trabajo": [
    "registrarTrabajo",
-   "empezarTrabajo",
-   "terminarTrabajo",
-   "entregarTrabajo",
+   "modificarTrabajo",
    "cancelarTrabajo"
   ],
   "Gestionar Órdenes de Compra": [
@@ -132,26 +159,22 @@
    "cancelarOrden"
   ]
  },
- "pasos": {
-  "Registrar Recepción de Orden de Compra": [
-   "cerrarOrden"
-  ]
- },
+ "pasos": {},
  "relaciones": [
   [
    "ControladorTrabajos",
-   "Cerrajeria"
+   "RepositorioTrabajos"
   ],
   [
    "ControladorOrdenes",
-   "Cerrajeria"
+   "RepositorioOrdenes"
   ],
   [
-   "Cerrajeria",
+   "RepositorioTrabajos",
    "Trabajo"
   ],
   [
-   "Cerrajeria",
+   "RepositorioOrdenes",
    "OrdenDeCompra"
   ],
   [
@@ -165,6 +188,10 @@
   [
    "Trabajo",
    "Pago"
+  ],
+  [
+   "Trabajo",
+   "DatosTrabajo"
   ],
   [
    "UsoDeProducto",
@@ -207,8 +234,9 @@
  ],
  "roles": {
   "ControladorTrabajos": "controlador",
-  "Cerrajeria": "dominio",
+  "RepositorioTrabajos": "fabricacion",
   "ControladorOrdenes": "controlador",
+  "RepositorioOrdenes": "fabricacion",
   "Trabajo": "dominio",
   "EstadoTrabajo": "dominio",
   "SinEntregar": "dominio",
@@ -219,10 +247,10 @@
   "Listo": "dominio",
   "UsoDeProducto": "dominio",
   "Pago": "dominio",
+  "DatosTrabajo": "dominio",
   "Articulo": "dominio",
   "OrdenDeCompra": "dominio",
   "LineaDeOrden": "dominio",
-  "MedioDePago": "enumeracion",
   "EstadoOrden": "enumeracion"
  },
  "activas": [],
