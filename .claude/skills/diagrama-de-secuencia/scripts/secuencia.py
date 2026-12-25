@@ -18,29 +18,13 @@ from html import escape
 from pathlib import Path
 from PIL import ImageFont
 
-COLOR = {'controlador': '#E4E0FB', 'dominio': '#E3F1EC', 'fabricacion': '#FCEBCB'}
 CAMPOS = {'clases', 'controladores', 'casos', 'gestionar', 'pasos', 'relaciones', 'hereda', 'roles', 'abstractas'}
 FIRMA = re.compile(r'^([+\-#~]) (\w+)\((.*)\)\s*(?::\s*([^{]+?))?\s*(?:\{.*\})?$')
 MENSAJE = re.compile(r'^(\w+)\((.*)\)$')
 SIN_RETORNO = {'void', 'None', 'Unit', ''}
 VARIOS = re.compile(r'\.\.(?!1\])|\[[2-9*]|\[\]|\b(?:List|Set|Collection|Iterable|IEnumerable|Lista|Conjunto)\b', re.I)     # el retorno es una coleccion
 PASCAL = re.compile(r'[^\W\d_a-z][^\W_]*')
-TEXTOS = {
-    'es': {'cada': 'por cada', 'en': 'en',
-           'colores': {'controlador': 'Controlador', 'dominio': 'Dominio', 'fabricacion': 'Fabricación Pura, Indirección, Variaciones Protegidas'},
-           'mensaje': 'Mensaje síncrono: espera la respuesta', 'asincrono': 'Mensaje asíncrono: sigue sin esperar la respuesta', 'devuelve': 'Retorno: el objeto o dato, u ok si no devuelve nada',
-           'numero': 'Cada mensaje y cada retorno lleva su número de orden', 'si': '[condición]: se envía sólo si se cumple', 'alt': 'alt: ocurre sólo la rama cuya condición se cumple',
-           'cada_ref': '*[iteración]: se repite', 'create': 'create: crea el objeto, que aparece a esa altura',
-           'include': '«include»: mensajes del caso incluido', 'extend': '«extend»: mensajes del caso que extiende',
-           'omitidos': 'No se muestran la interfaz de usuario, getters ni setters'},
-    'en': {'cada': 'for each', 'en': 'in',
-           'colores': {'controlador': 'Controller', 'dominio': 'Domain', 'fabricacion': 'Pure Fabrication, Indirection, Protected Variations'},
-           'mensaje': 'Synchronous message: waits for the answer', 'asincrono': 'Asynchronous message: goes on without waiting for the answer', 'devuelve': 'Return: the object or data, or ok if it returns nothing',
-           'numero': 'Every message and every return has its order number', 'si': '[condition]: sent only if it holds', 'alt': 'alt: only the branch whose condition holds takes place',
-           'cada_ref': '*[iteration]: repeated', 'create': 'create: creates the object, which appears at that height',
-           'include': '«include»: messages of the included use case', 'extend': '«extend»: messages of the extending use case',
-           'omitidos': 'The user interface, getters and setters are not shown'},
-}
+TEXTOS = {'es': {'cada': 'por cada', 'en': 'en'}, 'en': {'cada': 'for each', 'en': 'in'}}
 
 FUENTES = Path(__file__).resolve().parent.parent / 'assets' / 'fuentes'
 FAMILIA = 'Fira Sans'
@@ -622,12 +606,10 @@ class Secuencia:
             w = self.anchos[0]
             s.append(f'<rect x="{mx-w/2}" y="{SUELO-54}" width="{w}" height="54" fill="#fff" {borde}/>' + self._texto(mx, SUELO - 34, '«actor»', 'middle', 'font-size="14"')
                      + self._texto(mx, SUELO - 13, f':{self.quien}', 'middle', negrita))
-        roles = set()
         for i, k in enumerate(self.orden, 1):
-            rol, w = self.c['roles'].get(self.obj[k][1], 'dominio'), self.anchos[i]
-            roles.add(rol)
+            w = self.anchos[i]
             y = self.nace[i] - CAJA / 2 if i in self.nace else SUELO - CAJA
-            s.append(f'<rect x="{x[i]-w/2:.1f}" y="{y}" width="{w:.1f}" height="{CAJA}" fill="{COLOR.get(rol, "#fff")}" {borde}/>'
+            s.append(f'<rect x="{x[i]-w/2:.1f}" y="{y}" width="{w:.1f}" height="{CAJA}" fill="#fff" {borde}/>'
                      + self._texto(x[i], y + 26, self._etiqueta(k), 'middle', negrita))
         # mensajes
         for f in self.flechas:
@@ -647,8 +629,7 @@ class Secuencia:
             retorno = ' stroke-dasharray="7 5"' if f['tipo'] == 'retorno' else ''
             s.append(f'<path d="M{x0:.1f} {y}H{x1:.1f}" fill="none" stroke="#333" stroke-width="1.5"{retorno} marker-end="url(#{"fin" if f["tipo"] in ("mensaje", "crea") else "abierta"})"/>')
         derecha = self._casos_al_margen(s, derecha + 26)
-        ancho, alto = self._referencias(s, roles)
-        self.W, self.H = int(max(derecha, ancho)) + 30, int(alto)
+        self.W, self.H = int(max(derecha, 60 + _F['b'].getlength(self.caso) * 22 / 16)) + 30, int(self.fondo) + 30
         marcas = ('<marker id="fin" markerWidth="14" markerHeight="12" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L11 5.5L0 11Z" fill="#333"/></marker>'
                   '<marker id="abierta" markerWidth="14" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L12 6L1 11" fill="none" stroke="#333" stroke-width="1.5"/></marker>')
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.W} {self.H}" width="{self.W}" height="{self.H}" '
@@ -672,32 +653,6 @@ class Secuencia:
             y = medio - 9 * len(lineas) + 4
             s += [self._texto(xi + 26, y + 18 * n, t) for n, t in enumerate([f'«{tipo}»', *lineas])]
         return x + (max(nivel.values()) + 1) * 215 if nivel else x
-
-    def _referencias(self, s, roles):
-        """Abajo, y solo lo que el diagrama usa."""
-        t, y = self.t, self.fondo + 44
-        colores = [(c, n) for c, n in t['colores'].items() if c in roles]
-        tipos = {f['tipo'] for f in self.flechas}
-        linea = lambda e, m: f'<path d="M{{x}} {{y}}h44" fill="none" stroke="#333" stroke-width="1.5"{e} marker-end="url(#{m})"/>'
-        notas = [(linea('', 'fin'), t['mensaje'])]
-        notas += [(linea('', 'abierta'), t['asincrono'])] if 'asincrono' in tipos else []
-        notas += [(linea(' stroke-dasharray="7 5"', 'abierta'), t['devuelve'])] if 'retorno' in tipos else []
-        antes = [f['lineas'][0].split(':')[0] for f in self.flechas]      # numero, iteracion y condicion
-        textos = [t['numero']] + ([t['create']] if 'crea' in tipos else [])
-        textos += [t['si']] if any(re.search(r'(?<!\*)\[', x) for x in antes) else []
-        textos += [t['alt']] if any(m['tipo'] == 'alt' for m in self.marcos) else []
-        textos += [t['cada_ref']] if any(m['tipo'] == 'serie' for m in self.marcos) or any('*[' in x for x in antes) else []
-        textos += [t[k] for k in ('include', 'extend') if any(m[0] == k for m in self.marcas)]
-        for i, (c, n) in enumerate(colores):
-            s.append(f'<rect x="30" y="{y+i*28-14}" width="26" height="18" fill="{COLOR[c]}" stroke="#333"/>' + self._texto(66, y + i * 28, n))
-        x2 = 66 + max((_ancho(n) for _, n in colores), default=0) + 50
-        for i, (dibujo, n) in enumerate(notas):
-            s.append(dibujo.format(x=x2, y=y + i * 28 - 5) + self._texto(x2 + 56, y + i * 28, n))
-        x3 = x2 + 56 + max(_ancho(n) for _, n in notas) + 50
-        s += [self._texto(x3, y + i * 28, n) for i, n in enumerate(textos)]
-        abajo = y + max(len(colores), len(notas), len(textos)) * 28
-        s.append(self._texto(30, abajo + 4, t['omitidos']))
-        return x3 + max(map(_ancho, textos), default=0), abajo + 26
 
     # ---------- salida ----------
     def resumen(self):

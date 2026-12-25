@@ -63,6 +63,7 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
 - **Alternativas:** si hay dos caminos o más que se excluyen, un marco `alt` con una rama por condición. Puede ir en el medio, entre un mensaje y su respuesta.
 - **Iteración:** en el mismo lugar, `16 *[por cada recurso en recursos]: vencerReserva(hoy)`. Si se repiten varios mensajes seguidos, un recuadro.
 - **Activación:** el rectángulo sobre la línea de vida, mientras el objeto tiene el control.
+- **Sin colores, referencias ni leyendas:** rectángulos blancos, y el dibujo termina con las líneas de vida.
 - **`alt` es el único marco de UML 2 que se usa**, porque separa los caminos mejor que una condición en cada mensaje. No está en esa edición de Larman. Para lo demás alcanza su notación, sin `loop`, `opt` ni `ref`.
 
 Larman deja los retornos como opcionales y numera sobre todo en los diagramas de colaboración. Acá van siempre los dos: se ve qué vuelve de cada mensaje, y se lo puede nombrar por su número.

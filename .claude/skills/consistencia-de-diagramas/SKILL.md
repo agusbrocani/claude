@@ -63,7 +63,7 @@ Cada skill tiene su propia versión, para no depender de otra. Si una cambia, re
 - **Cuándo un caso es Include, Extend o de objetivo de usuario:** análisis, y cómo se muestra en DCU y especificación.
 - **Cómo se nombra un caso de uso:** análisis, DCU, los métodos de los controladores en clases, y el título en secuencia.
 - **Que un include o extend no tiene método en el controlador**, y por eso tampoco secuencia propia: clases y secuencia.
-- **Que no se muestran getters ni setters, y los colores por rol:** clases y secuencia.
+- **Que no se muestran getters ni setters:** clases y secuencia.
 - **Qué es composición, agregación y asociación, y cuál va ante la duda:** patrones y clases.
 - **Qué pide cada patrón GoF y qué GRASP lo justifica:** entre las de patrones.
 - **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** las que hacen un documento.

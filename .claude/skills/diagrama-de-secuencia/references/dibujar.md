@@ -26,7 +26,7 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 
 - `Secuencia(caso, clases, idioma='es')`: `clases` es el `.resumen.json` del diagrama de clases.
 - `actor(nombre, tipo='persona'|'sistema')`: `sistema` para el Reloj y lo que no es una persona.
-- `objeto(id, clase, nombre='')`: también los que se crean después. El color sale del diagrama de clases.
+- `objeto(id, clase, nombre='')`: también los que se crean después.
 - `mensaje(id, texto, si=None, por_cada=None, devuelve=None, asincrono=False)`: `si='hay atraso'` es la condición, y `por_cada='socio en socios'`, la iteración. El script agrega los corchetes.
 - El texto va igual que en el diagrama de clases, sin los tipos: `'registrarDevolucion(fecha, cond, obs, tarifa)'`. Si el nombre, un parámetro o el orden cambian, avisa.
 - `devuelve='socio'`: el nombre del objeto o de la colección que recibe quien envía, para que pueda hablarle después. No se dibuja: el retorno muestra la clase. Con un dato no hace falta, y si el método no devuelve nada, no va: la respuesta es `ok`.
