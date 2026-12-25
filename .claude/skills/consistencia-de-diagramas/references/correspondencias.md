@@ -18,7 +18,8 @@
 | Datos que ingresa o elige el actor | No aparece | Pasos del actor | Parámetros del método del controlador | Parámetros del mensaje del actor, los mismos del método |
 | Datos que muestra o carga el sistema | No aparece | Pasos del sistema | Algún atributo u operación los da. Si no se ve cómo llegan al actor, una consulta en el controlador del caso | Retorno al actor: lo que devuelve el método, u `ok` si no devuelve nada |
 | Registros y cambios de estado | No aparece | Postcondiciones | Clase, atributo o valor de enumeración | Mensaje que crea el objeto o lo cambia |
-| Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición o iteración del mensaje, o un `alt` si son caminos que se excluyen |
+| Reglas y casos especiales | Condición del «extend» | Flujos alternativos | Operación de la clase experta | Condición del mensaje, o un `alt` si son caminos que se excluyen |
+| Algo que se repite | No aparece | *Para cada*, con sus pasos numerados adentro | Relación con cardinalidad de varios, u operación de quien tiene la colección | Marco `loop` alrededor de los mensajes |
 | Términos del dominio | Iguales en todos | Iguales en todos | Iguales en todos | Iguales en todos |
 
 Entre clases y secuencia hay además un mapeo propio:
@@ -28,6 +29,7 @@ Entre clases y secuencia hay además un mapeo propio:
 | Objeto | Clase, nunca una enumeración |
 | Mensaje | Método de la clase que lo recibe, propio o heredado, con los mismos parámetros en el mismo orden, y accesible para quien lo envía |
 | Retorno, la flecha punteada | Lo que devuelve el método: la clase, el tipo del dato, u `ok` si no devuelve nada. Si después participa como objeto, es de esa clase |
+| Mensaje asíncrono | Método de una clase activa, si corre en su propio hilo. Que lo sea tiene que estar también en el código |
 | Quien envía conoce a quien recibe | Relación entre las dos clases. Si no hay, lo recibió como parámetro o retorno |
 | `create`, y su retorno con el nombre de la clase | La clase no es abstracta, se llama en PascalCase y se relaciona con la que la crea o es lo que devuelve uno de sus métodos. Los parámetros son atributos suyos u objetos con los que se relaciona |
 
@@ -80,6 +82,7 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar. Secuencia: el mensaje del actor en ese caso | Sí |
 | Método de otra clase, firma, relación o herencia que cambia | Secuencia y estados: todos los que lo usan. Volver a correr su script contra el nuevo resumen de clases, que controla cada mensaje y cada evento | Sí |
 | Mensaje nuevo o cambiado en una secuencia | Clases: el método, sus parámetros, su retorno y la relación. Si falta alguno, decidir si se agrega en clases o si el mensaje va a otro objeto. Especificación: que siga cumpliendo el flujo y las postcondiciones | Lo de clases, sí |
+| Una clase pasa a ser activa, o deja de serlo | Secuencia: el objeto, con su doble línea, y si sus mensajes son asíncronos | La doble línea, sí |
 | El estado pasa de una enumeración a State, o al revés | Clases: la enumeración por la clase base y sus subclases, sin dejar las dos. Estados: los nombres, iguales a las subclases. Secuencia: el objeto le delega a su estado, en todas donde participa | Sí |
 | Una subclase de State redefine un método más, o uno menos | Estados: el evento que sale de ese estado. Secuencia: a qué estado se le envía | Sí |
 | Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos. Estados: el título o el estado | Estados, sí. Los textos, con `--viejo` |

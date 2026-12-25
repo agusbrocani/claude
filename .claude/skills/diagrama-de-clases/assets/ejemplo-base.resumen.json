@@ -342,6 +342,7 @@
   "CondicionDevolucion": "enumeracion",
   "MotivoCargo": "enumeracion"
  },
+ "activas": [],
  "abstractas": [
   "CanalDeMensajes",
   "Socio",

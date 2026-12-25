@@ -276,6 +276,7 @@ class Sistema(unittest.TestCase):
             'clase creada que paso a abstracta': lambda: self.c['abstractas'].append('Cargo'),
             'consulta nueva sin mensaje del actor': lambda: (self.c['controladores']['ControladorPrestamos'].append('consultarPrestamos'),
                                                              self.c.update(pasos={'Registrar Devolución': ['consultarPrestamos']})),
+            'clase que paso a activa': lambda: self.c.update(activas=['ServicioNotificaciones']),
             'estados de una clase que no esta': lambda: self.t.update(sujeto='Turno'),
             'estado renombrado en clases': lambda: self.c['clases']['EstadoReserva'].__setitem__(0, 'EnEspera'),
             'estado nuevo en clases': lambda: self.c['clases']['EstadoReserva'].append('Rechazada'),
@@ -457,7 +458,22 @@ class Secuencia(unittest.TestCase):
                     d.mensaje('o', 'cobrar(medio, extra)')
                     d.mensaje('o', 'anular()', si='cobrada')
         self.assertEqual(self.avisos(todas), [])
+        self.assertEqual([(m['tipo'], [t for _, t in m['partes']]) for m in self.d.marcos], [('loop', ['[hay más ordenes]'])])
+        self.assertIn('loop [hay más ordenes] [cobrada] anular()', [m[2] for m in self.d.mensajes])
         self.assertEqual(self.avisos(lambda d: todas(d, 'in'), idioma='en'), [])
+        self.assertEqual(self.d.marcos[0]['partes'][0][1], '[more ordenes]')
+
+    def test_loop_de_un_solo_mensaje(self):
+        self.assertEqual(self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', por_cada='quedan intentos'))), [])
+        m, = self.d.marcos
+        self.assertEqual((m['tipo'], m['partes'][0][1]), ('loop', '[quedan intentos]'))
+        self.assertEqual([' '.join(f['lineas']) for f in self.d.flechas[m['desde']:m['hasta']]], ['8: anular()', '9: ok'])     # con su respuesta
+        self.assertFalse([t for f in self.d.flechas for t in f['lineas'] if '*' in t])
+
+        def vacio(d):
+            with d.por_cada('quedan intentos'):
+                pass
+        self.assertTrue(any('no tiene mensajes' in a for a in self.avisos(lambda d: self.cobrar(d, dentro=vacio))))
 
     def textos(self, *tipos):
         return [' '.join(f['lineas']) for f in self.d.flechas if f['tipo'] in tipos]
@@ -483,6 +499,17 @@ class Secuencia(unittest.TestCase):
         self.assertEqual(self.avisos(lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', asincrono=True))), [])
         self.assertEqual(self.textos('asincrono'), ['8: anular()'])
         self.assertEqual(self.textos('retorno')[-2:], ['9: ok', '10: Recibo'])                       # tambien tiene respuesta
+        self.assertTrue(any('no es una clase activa' in n for n in self.d.notas))
+        self.assertTrue(any('no espera "orden2"' in a for a in self.avisos(
+            lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('t', 'buscarOrden(numero)', devuelve='orden2', asincrono=True)))))
+        self.assertTrue(any('a si mismo no es asincrono' in a for a in self.avisos(
+            lambda d: self.cobrar(d, de_la_orden=lambda d: d.mensaje('o', 'calcular()', asincrono=True)))))
+
+    def test_objeto_activo(self):
+        activo = lambda d: self.cobrar(d, dentro=lambda d: d.mensaje('o', 'anular()', asincrono=True))
+        self.assertEqual(self.avisos(activo, activas=['Orden']), [])
+        self.assertEqual(self.d.usa['activas'], ['Orden'])
+        self.assertFalse([n for n in self.d.notas if 'activa' in n])
 
     def test_alt(self):
         def f(d, *ramas, despues=lambda: None):
@@ -653,6 +680,25 @@ class Estados(unittest.TestCase):
             self.assertEqual(self.avisos(bucle(lado), con=False), [], lado)
         self.avisos(bucle('der'), con=False)
         self.assertTrue(any('se cruzan' in n for n in self.d.notas))
+
+
+class LoopYAsincronos(unittest.TestCase):
+    """Controlar Vencimientos, del Instituto: loop anidados y avisos asincronos."""
+    def test_controlar_vencimientos(self):
+        leer = lambda f: json.loads(f.read_text(encoding='utf-8'))
+        c = leer(CLASES / 'assets' / 'ejemplo-base.resumen.json')
+        c['activas'] = ['ServicioNotificaciones']
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / 'c.resumen.json').write_text(json.dumps(c), encoding='utf-8')
+            r = correr('secuencia_vencimientos.py', Path(t) / 's.png', Path(t) / 'c.resumen.json', cwd=RAIZ / 'pruebas' / 'instituto')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn('NOTA', r.stdout)
+            s = leer(Path(t) / 's.resumen.json')
+        self.assertIn('loop [hay más socios] loop [hay más prestamos] [vencido] avisarPrestamoVencido(socio, prestamo)', [m[2] for m in s['mensajes']])
+        d = sistema.preparar_dcu(leer(CASOS / 'assets' / 'ejemplo-base.resumen.json'))
+        self.assertEqual(sistema.comparar(d, sistema.preparar_clases(c), (), [s]), [])
+        c['activas'] = []
+        self.assertTrue(any('activa en uno solo' in a for a in sistema.comparar(d, sistema.preparar_clases(c), (), [s])))
 
 
 class PatronState(unittest.TestCase):

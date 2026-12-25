@@ -48,7 +48,7 @@ Al seguir los mensajes aparecen métodos o relaciones que faltan: es una de las 
 
 ## Notación
 
-La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
+La de Larman, *UML y Patrones*, capítulo 15: la segunda edición, y de la tercera, los marcos `alt` y `loop` y los mensajes asíncronos:
 
 - **Objeto:** `socio : Socio`, o `:Instituto` si no hace falta distinguirlo. Subrayado, porque es una instancia y no la clase.
 - **Numeración:** cada mensaje y cada retorno lleva su número de orden, corrido, de arriba a abajo: `2: buscarSocio(dni)` y `3: Socio`. El script los pone.
@@ -57,14 +57,17 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 15:
   - Un objeto vuelve con el nombre de su clase, en PascalCase: `Devolucion`. Varios, con su cantidad: `Socio [0..*]`.
   - Un dato, con el tipo que tiene en el diagrama de clases: `Booleano`.
   - Si el método no devuelve nada (void), `ok`.
-- **Mensaje asíncrono:** línea llena y punta abierta. Quien envía sigue sin esperar la respuesta. Usarlo sólo si el diseño lo pide. Si lo que sigue depende del resultado, como avisar que falló un envío, es síncrono.
+- **Mensaje asíncrono:** línea llena y punta abierta. Quien envía no se bloquea: sigue con lo próximo sin esperar.
+  - Sólo si el diseño lo pide, como un aviso que tarda y del que nadie espera el resultado. Si lo que sigue lo necesita, por ejemplo para decir que falló un envío, es síncrono.
+  - No puede traer un objeto o un dato para usar después. Su respuesta, `ok`, sólo dice que terminó.
+- **Objeto activo:** el que corre en su propio hilo, y suele recibir los asíncronos. Doble línea a los costados del rectángulo. El script lo pone si su clase es activa en el diagrama de clases.
 - **Creación:** el mensaje `create`, y el objeto aparece a esa altura. Como el diagrama de clases no muestra constructores, sus parámetros son atributos de esa clase u objetos con los que se relaciona: `create(motivo, monto)`.
 - **Condición:** entre el número y el mensaje, `14 [hay atraso]: agregarCargo(...)`. Es para un solo camino, que puede ocurrir o no.
 - **Alternativas:** si hay dos caminos o más que se excluyen, un marco `alt` con una rama por condición. Puede ir en el medio, entre un mensaje y su respuesta.
-- **Iteración:** en el mismo lugar, `16 *[por cada recurso en recursos]: vencerReserva(hoy)`. Si se repiten varios mensajes seguidos, un recuadro.
+- **Repetición:** un marco `loop` alrededor de lo que se repite, sea un mensaje o varios, con su respuesta y lo que ocurre adentro. Al lado de `loop`, la condición con la que sigue: `[hay más recursos]`. Es algo verdadero o falso, no "por cada recurso". El objeto que recibe es uno solo, `recurso : Recurso`, y no la colección.
 - **Activación:** el rectángulo sobre la línea de vida, mientras el objeto tiene el control.
 - **Sin colores, referencias ni leyendas:** rectángulos blancos, y el dibujo termina con las líneas de vida.
-- **`alt` es el único marco de UML 2 que se usa**, porque separa los caminos mejor que una condición en cada mensaje. No está en esa edición de Larman. Para lo demás alcanza su notación, sin `loop`, `opt` ni `ref`.
+- **Sin otros marcos.** `alt` y `loop` muestran de un vistazo qué abarcan. Para un camino que puede no ocurrir alcanza la condición en el mensaje, sin `opt`, y no se usa el `*[...]` de la segunda edición: es la forma anterior de `loop`.
 
 Larman deja los retornos como opcionales y numera sobre todo en los diagramas de colaboración. Acá van siempre los dos: se ve qué vuelve de cada mensaje, y se lo puede nombrar por su número.
 
@@ -95,7 +98,7 @@ Lo que el script no ve:
 - [ ] Se cumple todo lo que dicen las postcondiciones de la especificación
 - [ ] El orden es posible: nadie usa un dato antes de tenerlo
 - [ ] Cada condición coincide con las reglas del caso, también combinada con las otras
-- [ ] Cada mensaje asíncrono lo es en el diseño, y quien envía no necesita su respuesta para seguir
+- [ ] Cada mensaje asíncrono lo es en el diseño y en el código, y se entiende qué pasa si falla, porque quien lo envió ya siguió
 - [ ] El controlador delega. Si casi todos los mensajes salen de él, el diseño está mal repartido
 - [ ] Quien envía cada mensaje tiene, o puede calcular, el dato de cada parámetro
 

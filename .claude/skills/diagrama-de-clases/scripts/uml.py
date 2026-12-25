@@ -25,12 +25,14 @@ TEXTOS = {
                        'Fabricación Pura, Indirección, Variaciones Protegidas', 'Enumeración'],
            'lineas': ['Composición: la parte depende del todo', 'Agregación: la parte existe por su cuenta',
                       'Asociación navegable'],
+           'activa': 'Clase activa: corre en su propio hilo',
            'omitidos': 'No se muestran constructores, getters ni setters'},
     'en': {'interfaz': 'interface', 'enumeracion': 'enumeration',
            'colores': ['Controller', 'Domain: Information Expert, Creator, Polymorphism',
                        'Pure Fabrication, Indirection, Protected Variations', 'Enumeration'],
            'lineas': ['Composition: the part depends on the whole', 'Aggregation: the part exists on its own',
                       'Navigable association'],
+           'activa': 'Active class: runs on its own thread',
            'omitidos': 'Constructors, getters and setters are not shown'},
 }
 
@@ -90,7 +92,7 @@ class Diagrama:
         self.conectadas, self.con_hijas, self.composiciones = set(), set(), {}
         self.roles, self.tipos, self.lugar_referencias = set(), set(), None
         self.controladores, self.miembros, self.casos, self.gestionar, self.pasos = {}, {}, None, {}, {}
-        self.rol_de, self.relaciones, self.hereda = {}, [], []
+        self.rol_de, self.relaciones, self.hereda, self.activas = {}, [], [], []
 
     # ---------- posiciones utiles para ubicar lo que sigue ----------
     def izq(self, k): return self.cajas[k][0]
@@ -101,8 +103,9 @@ class Diagrama:
 
     # ---------- clases ----------
     def clase(self, k, x, y, nombre, atributos=(), metodos=(), rol='dominio', estereotipo=None,
-              abstracta=False, metodos_abstractos=(), ancho=None, de_clase=()):
+              abstracta=False, metodos_abstractos=(), ancho=None, de_clase=(), activa=False):
         """rol: controlador | dominio | fabricacion. El ancho se calcula solo si no se pasa.
+        activa: sus objetos corren en su propio hilo. Lleva doble linea a los costados.
         de_clase: miembros que son de la clase y no de cada objeto (static). Van subrayados.
         """
         atributos, metodos = list(atributos), list(metodos)
@@ -128,6 +131,10 @@ class Diagrama:
         if abstracta:
             self.abstractas.add(k)
         self._caja(k, x, y, nombre, atributos, metodos, rol, estereotipo, abstracta, metodos_abstractos, ancho, de_clase)
+        if activa:
+            self.activas.append(nombre)
+            x, y, w, h = self.cajas[k]
+            self.formas.append(f'<path d="M{x + 5} {y}V{y + h}M{x + w - 5} {y}V{y + h}" stroke="#333" stroke-width="1.4"/>')
 
     def interfaz(self, k, x, y, nombre, metodos, ancho=None, rol='fabricacion'):
         self.interfaces.add(k)
@@ -296,6 +303,11 @@ class Diagrama:
         for i, (c, s) in enumerate(colores):
             self.formas.append(f'<rect x="{x}" y="{y+i*30}" width="26" height="18" fill="{COLOR[c]}" stroke="#333"/>')
             self._rotulo(x + 56, y + 14 + i * 30, s)
+        if self.activas:
+            yy = y + len(colores) * 30
+            self.formas.append(f'<path d="M{x} {yy}h26v18h-26zM{x+4} {yy}v18M{x+22} {yy}v18" fill="none" stroke="#333"/>')
+            self._rotulo(x + 56, yy + 14, t['activa'])
+            y += 30
         for i, (m, s) in enumerate(lineas):
             yy = y + len(colores) * 30 + 15 + i * 30
             ini = f' marker-start="url(#{m})"' if m else ''
@@ -430,7 +442,7 @@ class Diagrama:
         """Que contiene el diagrama, sin nada del dibujo, para poder compararlo con otros."""
         return {'diagrama': 'clases', 'clases': self.miembros, 'controladores': self.controladores,
                 'casos': self.casos, 'gestionar': self.gestionar, 'pasos': self.pasos,
-                'relaciones': self.relaciones, 'hereda': self.hereda, 'roles': self.rol_de,
+                'relaciones': self.relaciones, 'hereda': self.hereda, 'roles': self.rol_de, 'activas': self.activas,
                 'abstractas': [self.nombres[k] for k in self.cajas if k in self.abstractas | self.interfaces], 'avisos': list(dict.fromkeys(self.avisos))}
 
     def guardar(self, ruta):

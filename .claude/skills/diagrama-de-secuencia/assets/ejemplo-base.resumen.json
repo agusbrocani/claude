@@ -137,6 +137,7 @@
    "ServicioNotificaciones",
    "AdaptadorWhatsApp"
   ],
+  "activas": [],
   "creadas": [
    "Devolucion",
    "Cargo"

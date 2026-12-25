@@ -225,6 +225,7 @@
   "MedioDePago": "enumeracion",
   "EstadoOrden": "enumeracion"
  },
+ "activas": [],
  "abstractas": [
   "EstadoTrabajo",
   "SinEntregar"

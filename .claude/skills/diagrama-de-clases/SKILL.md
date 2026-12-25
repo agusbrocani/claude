@@ -51,7 +51,7 @@ Dibujar sólo lo pedido. Si el usuario comenta un gusto o una regla, tomarla com
 - **Cardinalidad completa:** `1`, `0..1`, `0..*`, `1..*`. Nunca `*` solo. Un tope sobre los simultáneos va en el método (`[0..10]`), no en una relación que guarda historial.
 - **Sentido de lectura:** lo da la flecha de la línea. El nombre se lee de la clase que sale a la que llega. Sin triángulos junto al nombre.
 - **Símbolo de acceso** en cada miembro: `+` público, `-` privado, `#` protegido, `~` de paquete. Nunca la palabra.
-- **Clase y operación abstractas** en cursiva. **Miembro de la clase**, no de cada objeto (`static`), subrayado.
+- **Clase y operación abstractas** en cursiva. **Miembro de la clase**, no de cada objeto (`static`), subrayado. **Clase activa**, la que corre en su propio hilo, con doble línea a los costados.
 - **Omitir** constructores, getters y setters, que se dan por hechos y las referencias lo aclaran, y las dependencias por parámetro que llenarían el dibujo de líneas.
 - **Referencias abajo a la derecha**, con `referencias(x, y)`. Muestran sólo lo que el diagrama usa.
 - **Colores por rol:** violeta controlador, verde dominio, naranja fabricación pura e interfaces, gris enumeraciones.

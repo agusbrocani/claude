@@ -24,7 +24,7 @@ MENSAJE = re.compile(r'^(\w+)\((.*)\)$')
 SIN_RETORNO = {'void', 'None', 'Unit', ''}
 VARIOS = re.compile(r'\.\.(?!1\])|\[[2-9*]|\[\]|\b(?:List|Set|Collection|Iterable|IEnumerable|Lista|Conjunto)\b', re.I)     # el retorno es una coleccion
 PASCAL = re.compile(r'[^\W\d_a-z][^\W_]*')
-TEXTOS = {'es': {'cada': 'por cada', 'en': 'en'}, 'en': {'cada': 'for each', 'en': 'in'}}
+TEXTOS = {'es': {'mas': 'hay más', 'en': 'en'}, 'en': {'mas': 'more', 'en': 'in'}}
 
 FUENTES = Path(__file__).resolve().parent.parent / 'assets' / 'fuentes'
 FAMILIA = 'Fira Sans'
@@ -144,7 +144,7 @@ class Secuencia:
         self.padres = {}
         for h, p in self.c['hereda']:
             self.padres.setdefault(h, []).append(p)
-        self.usa = {k: [] for k in ('clases', 'creadas', 'miembros', 'relaciones', 'hereda')}
+        self.usa = {k: [] for k in ('clases', 'activas', 'creadas', 'miembros', 'relaciones', 'hereda')}
 
     # ---------- que contiene ----------
     def actor(self, nombre, tipo='persona'):
@@ -162,8 +162,8 @@ class Secuencia:
         """Lo envia quien tiene el control: el actor, o el objeto que recibio el mensaje que lo contiene.
 
         texto: 'metodo(parametros)', igual que en el diagrama de clases. La vuelta se dibuja sola.
-        si: condicion. por_cada: 'socio en socios', o la expresion de la iteracion.
-        devuelve: nombre del objeto que recibe quien envia, 'socio'. asincrono: quien envia sigue sin esperar la respuesta.
+        si: condicion. por_cada: 'socio en socios', o la condicion con la que se repite. Va en un marco loop.
+        devuelve: nombre del objeto que recibe quien envia, 'socio'. asincrono: quien envia sigue sin esperar la respuesta, asi que no puede usar lo que devuelve.
         """
         return Nodo(self, 'mensaje', k, texto, si, por_cada, devuelve, asincrono)
 
@@ -251,12 +251,14 @@ class Secuencia:
                 a.append(f'{c}: es una enumeracion, no participa como objeto')
             else:
                 self._anotar('clases', c)
+                if c in self.c.get('activas', ()):
+                    self._anotar('activas', c)
             if (n or c) in vistos:
                 a.append(f'{self._etiqueta(k)}: hay dos iguales; ponerles nombres distintos')
             vistos.add(n or c)
         self.por_nombre = {n: k for k, (n, _) in self.obj.items() if n}
         self.usados, self.creados, self.se_crean = set(), set(), set()
-        self.eventos, self.mensajes, self.ramas, self.casos_dentro = [], [], [], {'include': [], 'extend': []}
+        self.eventos, self.mensajes, self.marcos_dentro, self.casos_dentro = [], [], [], {'include': [], 'extend': []}
 
         def buscar(ns):
             for n in ns:
@@ -290,9 +292,11 @@ class Secuencia:
             if n.cada:
                 self._iterar(n, emisor, conoce)
             if n.tipo == 'serie':
-                if len(n.hijos) < 2:
-                    a.append(f'*[{n.cada}]: para un solo mensaje, usar por_cada en el mensaje')
+                if not n.hijos:
+                    a.append(f'loop {self._mientras(n.cada)}: no tiene mensajes')
+                self.marcos_dentro.append(f'loop {self._mientras(n.cada)}')
                 self._recorrer(n.hijos, emisor, conoce)
+                self.marcos_dentro.pop()
                 continue
             if n.k not in self.obj:
                 a.append(f'"{n.texto}": va a "{n.k}", que no es un objeto del diagrama')
@@ -305,7 +309,7 @@ class Secuencia:
             sigue = set(args)
             self.usados.add(n.k)
             self.mensajes.append([self.quien if emisor is None else self._etiqueta(emisor), self._etiqueta(n.k),
-                                  ' '.join(filter(None, (*self.ramas, n.cada and f'*[{n.cada}]', n.si and f'[{n.si}]', n.texto)))])
+                                  ' '.join(filter(None, (*self.marcos_dentro, n.cada and f'loop {self._mientras(n.cada)}', n.si and f'[{n.si}]', n.texto)))])
             if n.tipo == 'crea':
                 self._creacion(n, m, args, emisor)
             else:
@@ -329,9 +333,9 @@ class Secuencia:
                 a.append(f'alt [{r.texto}]: cada rama necesita su condicion y al menos un mensaje')
             saben.append(set(conoce))
             self.creados = set(creados)
-            self.ramas.append(f'alt [{r.texto}]')
+            self.marcos_dentro.append(f'alt [{r.texto}]')
             self._recorrer(r.hijos, emisor, saben[-1])
-            self.ramas.pop()
+            self.marcos_dentro.pop()
             crean.append(self.creados)
         conoce |= set.intersection(*saben) if saben else set()
         self.creados = set.intersection(*crean) if crean else creados
@@ -342,7 +346,7 @@ class Secuencia:
             return
         k = self.por_nombre.get(m[1])
         if m[2] not in conoce and not (k and self._relacion(self.obj[emisor][1], self.obj[k][1])):
-            self.avisos.append(f'*[{n.cada}]: {self._etiqueta(emisor)} no conoce "{m[2]}"')
+            self.avisos.append(f'loop {self._mientras(n.cada)}: {self._etiqueta(emisor)} no conoce "{m[2]}"')
         conoce.add(m[1])
 
     def _creacion(self, n, m, args, emisor):
@@ -403,6 +407,13 @@ class Secuencia:
             return set()
         metodo = self._metodo(clase, m[1])
         n.vuelta = self._vuelta(n, metodo) if emisor != n.k else ''
+        if n.asincrono:
+            if n.devuelve:
+                a.append(f'"{n.texto}": es asincrono, y quien envia no espera "{n.devuelve}"; si lo necesita para seguir, es sincrono')
+            if emisor == n.k:
+                a.append(f'"{n.texto}": un mensaje de un objeto a si mismo no es asincrono')
+            elif clase not in self.c.get('activas', ()):
+                self.notas.append(f'"{n.texto}": es asincrono, y {clase} no es una clase activa en el diagrama de clases; si corre en su propio hilo, falta marcarla ahi')
         if clase in self.c['clases'] and not metodo:
             a.append(f'{clase} no tiene "{m[1]}" en el diagrama de clases')
         if emisor is None:
@@ -485,26 +496,34 @@ class Secuencia:
                     else:
                         self.marcas.append([n.tipo, n.texto, ini, self.fila, arriba, self.y + 14])
                 elif n.tipo in ('serie', 'alt'):
-                    self.y += 30
-                    marco = {'tipo': n.tipo, 'emisor': emisor, 'desde': len(self.flechas), 'partes': []}
-                    self.marcos.append(marco)
-                    partes = [(self._cada(n.cada), n.hijos)] if n.tipo == 'serie' else [(f'[{r.texto}]', r.hijos) for r in n.hijos if r.tipo == 'rama']
-                    for titulo, hijos in partes:
-                        marco['partes'].append((self.y, titulo))
-                        self.y += 14
-                        poner(hijos, emisor)
-                        self.y += 22
-                    marco['fin'], marco['hasta'] = self.y, len(self.flechas)
+                    if n.tipo == 'serie':
+                        marco('loop', emisor, [(self._mientras(n.cada), lambda: poner(n.hijos, emisor))])
+                    else:
+                        marco('alt', emisor, [(f'[{r.texto}]', lambda r=r: poner(r.hijos, emisor)) for r in n.hijos if r.tipo == 'rama'])
                 elif getattr(n, 'p', None):
-                    mensaje(n, emisor)
+                    if n.cada:
+                        marco('loop', emisor, [(self._mientras(n.cada), lambda: mensaje(n, emisor))])
+                    else:
+                        mensaje(n, emisor)
+
+        def marco(tipo, emisor, partes):
+            self.y += 30
+            m = {'tipo': tipo, 'emisor': emisor, 'desde': len(self.flechas), 'partes': []}
+            self.marcos.append(m)
+            for titulo, dibujar in partes:
+                m['partes'].append((self.y, titulo))
+                self.y += 14
+                dibujar()
+                self.y += 22
+            m['fin'], m['hasta'] = self.y, len(self.flechas)
 
         def mensaje(n, emisor):
             evento = emisor is None
             if evento and self.flechas:
                 self.y += 20
             self.numero += 1
-            guardia = ' '.join(filter(None, (str(self.numero), n.cada and self._cada(n.cada), n.si and f'[{n.si}]'))) + ':'
-            partir = (n.cada or n.si) and _ancho(f'{guardia} {n.texto}') > 260
+            guardia = ' '.join(filter(None, (str(self.numero), n.si and f'[{n.si}]'))) + ':'
+            partir = n.si and _ancho(f'{guardia} {n.texto}') > 260
             lineas = [guardia, n.texto] if partir else [f'{guardia} {n.texto}']
             propio, crea = emisor == n.k, n.tipo == 'crea'
             self.y += FILA + 17 * (len(lineas) - 1) + (12 if crea else 0)
@@ -533,8 +552,10 @@ class Secuencia:
         poner(self.raiz.hijos, None)
         self.fondo = self.y + 40
 
-    def _cada(self, e):
-        return f'*[{self.t["cada"]} {e}]' if re.fullmatch(rf'\w+ {self.t["en"]} [\w()]+', e) else f'*[{e}]'
+    def _mientras(self, e):
+        """La condicion del loop: de 'socio en socios', [hay más socios]. Cualquier otra va como esta."""
+        m = re.fullmatch(rf'\w+ {self.t["en"]} (\w+)(?:\(\))?', e)
+        return f'[{self.t["mas"]} {m[1]}]' if m else f'[{e}]'
 
     def _columnas(self):
         rot = [f':{self.quien or ""}'] + [self._etiqueta(k) for k in self.orden]
@@ -584,15 +605,15 @@ class Secuencia:
             y0, y1 = m['partes'][0][0] if m['partes'] else m['fin'], m['fin']
             cs = [self.col[emisor]] + [c for f in self.flechas[i:j] for c in (f['a'], f['b'])]
             dentro = sum(1 for o in self.marcos[:n + 1] if o['desde'] <= i and o['fin'] >= y1)      # los de afuera se guardan antes
-            iz, de = x[min(cs)] - 60 + 8 * dentro, x[max(cs)] + max(44, self.anchos[max(cs)] / 2 + 14) - 8 * dentro
+            iz, de = x[min(cs)] - 72 + 8 * dentro, x[max(cs)] + max(44, self.anchos[max(cs)] / 2 + 14) - 8 * dentro
             xt = x[self.col[emisor]] + 24                # a la derecha de la activacion, para que no la tape
             de = max([de] + [xt + _ancho(t) + 14 for _, t in m['partes']] + [x[f['a']] + 56 + max(map(_ancho, f['lineas'])) for f in self.flechas[i:j] if f['tipo'] == 'propio'])
             derecha = max(derecha, de)
             s.append(f'<rect x="{iz:.1f}" y="{y0}" width="{de-iz:.1f}" height="{y1-y0}" fill="none" {borde}/>')
             s += [self._texto(xt, y + 19, t, tapar=True) for y, t in m['partes']]
             s += [f'<path d="M{iz:.1f} {y}H{de:.1f}" stroke="#333" stroke-width="1.4" stroke-dasharray="7 5"/>' for y, _ in m['partes'][1:]]
-            if m['tipo'] == 'alt':
-                s.append(f'<path d="M{iz:.1f} {y0}h32v14l-8 8h-24z" fill="#fff" {borde}/>' + self._texto(iz + 6, y0 + 15, 'alt', extra='font-size="14" font-weight="600"'))
+            w = 32 if m['tipo'] == 'alt' else 42
+            s.append(f'<path d="M{iz:.1f} {y0}h{w}v14l-8 8h-{w - 8}z" fill="#fff" {borde}/>' + self._texto(iz + 6, y0 + 15, m['tipo'], extra='font-size="14" font-weight="600"'))
         for i, nivel, y0, y1 in sorted(self.barras, key=lambda b: b[1]):
             s.append(f'<rect x="{x[i]-BARRA+nivel*5:.1f}" y="{y0}" width="{2*BARRA}" height="{y1-y0}" fill="#fff" {borde}/>')
         # encabezados
@@ -610,6 +631,7 @@ class Secuencia:
             w = self.anchos[i]
             y = self.nace[i] - CAJA / 2 if i in self.nace else SUELO - CAJA
             s.append(f'<rect x="{x[i]-w/2:.1f}" y="{y}" width="{w:.1f}" height="{CAJA}" fill="#fff" {borde}/>'
+                     + (f'<path d="M{x[i]-w/2+5:.1f} {y}v{CAJA}M{x[i]+w/2-5:.1f} {y}v{CAJA}" {borde}/>' if self.obj[k][1] in self.usa['activas'] else '')
                      + self._texto(x[i], y + 26, self._etiqueta(k), 'middle', negrita))
         # mensajes
         for f in self.flechas:

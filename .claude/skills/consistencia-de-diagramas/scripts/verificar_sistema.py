@@ -67,7 +67,7 @@ def preparar_clases(j):
     return {'metodos': {plano(m): f'{c}.{m}' for c, ms in j['controladores'].items() for m in ms},
             'nombres': set(j['clases']), 'casos': j['casos'], 'gestionar': j['gestionar'],
             'pasos': j.get('pasos', {}), 'avisos': j['avisos'], 'miembros': j['clases'], 'controladores': set(j['controladores']),
-            'relaciones': j.get('relaciones', []), 'hereda': j.get('hereda', []), 'abstractas': set(j.get('abstractas', ()))}
+            'relaciones': j.get('relaciones', []), 'hereda': j.get('hereda', []), 'abstractas': set(j.get('abstractas', ())), 'activas': set(j.get('activas', ()))}
 
 
 def preparar_especificacion(j):
@@ -236,6 +236,8 @@ def secuencia_con_clases(q, s, c, av):
            for x, m in u['miembros'] if x in c['nombres'] and m not in c['miembros'][x]]
     av += [f'{q}: usa la relacion {x} - {y}, que ya no esta en el diagrama de clases; {otra}' for x, y in u['relaciones'] if [x, y] not in c['relaciones']]
     av += [f'{q}: cuenta con que {x} es {y}, y en el diagrama de clases ya no; {otra}' for x, y in u['hereda'] if [x, y] not in c['hereda']]
+    activas = set(u.get('activas', ()))
+    av += [f'{q}: {x} es activa en uno solo, la secuencia o el diagrama de clases; {otra}' for x in u['clases'] if (x in activas) != (x in c['activas'])]
     av += [f'{q}: crea {x}, que ahora es abstracta' for x in u['creadas'] if x in c['abstractas']]
     propios = c['gestionar'].get(s['caso']) or [s['caso']]
     hay = {plano(e) for e in s['eventos']}

@@ -14,7 +14,7 @@ d.objeto('ar', 'Articulo', 'articulo')
 with d.mensaje('co', 'registrarRecepcionDeOrdenDeCompra(nro, cantidades)'):
     d.mensaje('ce', 'buscarOrden(nro)', devuelve='orden')
     with d.mensaje('oc', 'registrarRecepcion(cantidades)'):
-        with d.mensaje('lo', 'recibir(cantidad)', por_cada='por cada linea que llegó'):
+        with d.mensaje('lo', 'recibir(cantidad)', por_cada='hay más lineas que llegaron'):
             d.mensaje('ar', 'reponerStock(cantidad)')
         with d.mensaje('oc', 'faltaRecibir()'):
             d.mensaje('lo', 'pendiente()', por_cada='linea en lineas')
