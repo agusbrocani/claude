@@ -43,6 +43,17 @@ El de estados se corresponde así con los demás:
 | Condición | Especificación: el flujo normal o el alternativo en el que ocurre. Secuencia: la condición del mensaje |
 | Acción | Especificación: una postcondición. Secuencia: los mensajes que envía el objeto al recibir el evento |
 
+**Si el estado se resuelve con el patrón State**, el mismo cambio se ve en los tres:
+
+| Clases | Estados | Secuencia |
+| --- | --- | --- |
+| Subclase concreta de la clase base del estado | Estado, con el mismo nombre | Objeto de esa subclase, no de la base: de cuál sea depende lo que sigue |
+| Subclase abstracta que agrupa a otras | Estado compuesto, con el mismo nombre | No aparece: es abstracta |
+| Método que la subclase redefine | Evento que sale de ese estado, o del compuesto | Mensaje que el objeto le delega a su estado, con el mismo nombre |
+| Método que no redefine: la base lo rechaza | No sale ese evento | No aparece, o como un camino de error |
+| Lo que devuelve ese método: el estado que sigue | A dónde llega la transición | `create` del estado que sigue, y el retorno al objeto |
+| Métodos del objeto que llama el estado | Acción de la transición | Mensajes del estado al objeto, antes del `create` |
+
 El orden entre casos no se dibuja en el DCU: de una precondición sólo se verifica que ese caso exista. El estado que nombra tiene que salir de las postcondiciones de ese caso, y ser un atributo o valor de alguna clase.
 
 ## Qué revisar ante cada cambio
@@ -69,6 +80,8 @@ La última columna dice si lo detecta `verificar_sistema.py`. Lo que no, hay que
 | Método de controlador nuevo o renombrado | DCU: su caso de uso. Si es una consulta u otro evento de un caso, Especificación: el paso que la necesita. Si no hay ninguno, sobra el método o falta el caso: preguntar. Secuencia: el mensaje del actor en ese caso | Sí |
 | Método de otra clase, firma, relación o herencia que cambia | Secuencia y estados: todos los que lo usan. Volver a correr su script contra el nuevo resumen de clases, que controla cada mensaje y cada evento | Sí |
 | Mensaje nuevo o cambiado en una secuencia | Clases: el método, sus parámetros, su retorno y la relación. Si falta alguno, decidir si se agrega en clases o si el mensaje va a otro objeto. Especificación: que siga cumpliendo el flujo y las postcondiciones | Lo de clases, sí |
+| El estado pasa de una enumeración a State, o al revés | Clases: la enumeración por la clase base y sus subclases, sin dejar las dos. Estados: los nombres, iguales a las subclases. Secuencia: el objeto le delega a su estado, en todas donde participa | Sí |
+| Una subclase de State redefine un método más, o uno menos | Estados: el evento que sale de ese estado. Secuencia: a qué estado se le envía | Sí |
 | Clase, atributo o estado renombrado | El mismo término en los nombres de los casos y en los textos. Estados: el título o el estado | Estados, sí. Los textos, con `--viejo` |
-| Estado agregado o quitado | Clases: el valor de la enumeración. Estados: qué evento lleva a él y cuál lo saca. Especificación: la postcondición que lo deja y las precondiciones que lo nombran. Secuencia: el mensaje que lo cambia | Entre clases y estados, sí |
+| Estado agregado o quitado | Clases: el valor de la enumeración, o la subclase si es con State, y qué métodos redefine. Estados: qué evento lleva a él y cuál lo saca. Especificación: la postcondición que lo deja y las precondiciones que lo nombran. Secuencia: el mensaje que lo cambia | Entre clases y estados, sí |
 | Transición, condición o acción que cambia | Especificación: el flujo, el alternativo o la postcondición de ese caso. Secuencia: la condición o los mensajes. Clases: el método, si es un evento nuevo | Lo de clases, sí |

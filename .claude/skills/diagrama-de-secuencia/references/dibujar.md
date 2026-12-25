@@ -51,7 +51,7 @@ Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chro
 
 El nombre del objeto es el mismo de `devuelve`: con `d.mensaje('in', 'buscarSocio(dni)', devuelve='socio')`, el objeto es `objeto('so', 'Socio', 'socio')`. Así el script sabe que quien envió ese mensaje ya lo conoce. En una iteración vale lo mismo: `socio en socios` trae a `socio`.
 
-El mensaje a un objeto de una subclase se controla con lo que hereda. Si el comportamiento depende de la subclase, usar la clase base: el mensaje es el mismo, y eso es el Polimorfismo.
+El mensaje a un objeto de una subclase se controla con lo que hereda. Si el comportamiento depende de la subclase, usar la clase base: el mensaje es el mismo, y eso es el Polimorfismo. La excepción son los estados del patrón State, que van con su subclase.
 
 ## Disposición
 

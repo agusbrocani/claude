@@ -66,6 +66,7 @@
  "usa": {
   "clases": true,
   "enumeracion": "EstadoReserva",
+  "base": null,
   "miembros": [
    [
     "Reserva",

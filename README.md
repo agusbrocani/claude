@@ -104,10 +104,10 @@ Dibuja cómo los objetos resuelven un caso de uso, con la notación de Larman, y
 
 #### diagrama-de-estados
 
-Dibuja por qué estados pasa un objeto y qué evento lo lleva de uno a otro, con la notación de Larman. Dice si vale la pena hacerlo. Funciona sin diagrama de clases; si hay, controla que los estados y los eventos coincidan.
+Dibuja por qué estados pasa un objeto y qué evento lo lleva de uno a otro, con la notación de Larman. Dice si vale la pena hacerlo. Si hay diagrama de clases, los eventos son sus métodos y los estados, los de su enumeración o las subclases del patrón State, y controla que coincidan. Si no hay, usa los nombres del código o los del sistema.
 
 - **Ejemplo de pedido:** "Hacé el diagrama de estados de la orden de compra" o "¿Por qué estados pasa un trabajo?"
-- **Colabora con:** `diagrama-de-clases`, toma los valores del estado y los métodos, y `especificacion-de-casos-de-uso`, sigue sus postcondiciones
+- **Colabora con:** `diagrama-de-clases`, toma los estados y los métodos, `diagrama-de-secuencia`, cada cambio de estado es el mismo en los dos, y `especificacion-de-casos-de-uso`, sigue sus postcondiciones
 - **Detalle:** [SKILL.md](.claude/skills/diagrama-de-estados/SKILL.md)
 
 #### consistencia-de-diagramas

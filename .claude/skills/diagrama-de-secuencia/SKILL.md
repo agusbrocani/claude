@@ -70,6 +70,14 @@ Larman deja los retornos como opcionales y numera sobre todo en los diagramas de
 
 **«include» y «extend»** van siempre así, sin castellanizar. No son de Larman para este diagrama: se agregan para poder seguir un caso desde el diagrama de casos de uso.
 
+## Si el estado es un objeto (patrón State)
+
+- El objeto recibe el mensaje y se lo delega a su estado: `entregar()` y después `entregar(trabajo)`.
+- El estado es de la **subclase concreta** en la que está en ese momento, `listo : Listo`, y no de la clase base: de cuál sea depende todo lo que sigue.
+- El estado le pide al objeto lo que haga falta, crea el que sigue y lo devuelve. El objeto lo guarda, sin otro mensaje.
+
+Si cambia según el estado y hace falta ver más de un camino, un `alt` con una rama por estado.
+
 ## Quién puede enviarle un mensaje a quién
 
 Un objeto sólo le habla a otro que conoce. El script lo controla con el diagrama de clases:

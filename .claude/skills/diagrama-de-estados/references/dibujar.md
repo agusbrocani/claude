@@ -21,11 +21,11 @@ d.guardar('diagrama-estados-reserva.png')
 
 Necesita Python 3.10 o más, Pillow (`pip install pillow`) y Chrome, Edge o Chromium. Si el navegador está en una carpeta poco común, indicarla en la variable de entorno `CHROME`.
 
-- `Estados(ancho, alto, sujeto, de='objeto', clases=None, idioma='es')`: `sujeto` es la clase. Para un caso de uso, su nombre exacto y `de='caso'`. `clases` es el `.resumen.json` del diagrama de clases; si no hay, no se pasa.
+- `Estados(ancho, alto, sujeto, de='objeto', clases=None, idioma='es')`: `sujeto` es la clase. Para un caso de uso, su nombre exacto y `de='caso'`. `clases` es el `.resumen.json` del diagrama de clases. Se omite sólo si el sistema no tiene.
 - `inicio(id, x, y)` y `fin(id, x, y)`: `x, y` es el centro.
 - `estado(id, x, y, nombre)`: `x, y` es la esquina de arriba a la izquierda. Mide 50 de alto, y el ancho se calcula solo, desde 120.
-- `compuesto(id, x, y, ancho, alto, nombre)`: contiene a los estados que se ubiquen adentro. Dejar 70 arriba, por el nombre y los textos, y 30 en los otros lados.
-- `transicion(a, b, evento, si=None, accion=None, camino=None)`: `si` es la condición. El script agrega los corchetes y la barra, y parte el texto si es largo.
+- `compuesto(id, x, y, ancho, alto, nombre)`: contiene a los estados que se ubiquen adentro. Con State, lleva el nombre de la subclase abstracta. Dejar 70 arriba, por el nombre y los textos, y 30 en los otros lados.
+- `transicion(a, b, evento, si=None, accion=None, camino=None)`: `si` es la condición. El script agrega los corchetes y la barra, y parte el texto si es largo. Controla cada `metodo(parametros)`, también en la condición y la acción. Varias acciones, separadas con coma.
 - `izq`, `der`, `arriba`, `abajo`, `centro` y `medio` devuelven posiciones de un estado ya puesto.
 - `guardar(ruta)` va al final, con un diagrama por script. Si hay avisos, deja la imagen igual y termina con código 1.
 

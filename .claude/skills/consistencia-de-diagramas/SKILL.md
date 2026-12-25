@@ -35,9 +35,10 @@ Primero ver qué cambió. Si se creó o modificó un diagrama o una especificaci
 1. **Buscar el cambio** en `references/correspondencias.md` y ver qué revisar en los demás.
 2. **Detectar.** Volver a correr el script del que cambió, para que su resumen esté al día, y comparar: `python3 scripts/verificar_sistema.py carpeta`. Si se renombró o quitó algo, agregar `--viejo "Nombre"` y pasar también los documentos.
 3. **Corregir** lo que se desprende directamente, cada uno con las reglas de su propio diagrama. Si hay que tocar clases, eso va primero: la secuencia y los estados se controlan contra ese diagrama.
-4. **Preguntar** lo que depende de una decisión, por ejemplo si un caso nuevo es realmente precondición de otro.
-5. **Volver a comparar** hasta que dé `OK`, y leer lo que la tabla marca como no detectable.
-6. **Contar** en el chat qué se cambió en cada uno. Si alguno existe pero no está disponible, decir qué hay que revisar ahí.
+4. **Comparar con el código, si existe.** Clases, métodos, parámetros y estados se llaman igual que ahí. Los scripts no lo ven: leerlo. Si hay una diferencia, preguntar cuál de los dos manda.
+5. **Preguntar** lo que depende de una decisión, por ejemplo si un caso nuevo es realmente precondición de otro.
+6. **Volver a comparar** hasta que dé `OK`, y leer lo que la tabla marca como no detectable.
+7. **Contar** en el chat qué se cambió en cada uno. Si alguno existe pero no está disponible, decir qué hay que revisar ahí.
 
 ### Si cambia una skill
 
@@ -65,6 +66,7 @@ Cada skill tiene su propia versión, para no depender de otra. Si una cambia, re
 - **Que un include o extend no tiene método en el controlador**, y por eso tampoco secuencia propia: clases y secuencia.
 - **Que no se muestran getters ni setters:** clases y secuencia.
 - **Que el evento es un método, con los mismos parámetros, si hay diagrama de clases:** secuencia y estados.
+- **Cómo queda State** (la base rechaza, cada subclase redefine lo que acepta y devuelve el estado que sigue): patrones GoF, estados y secuencia.
 - **Qué es composición, agregación y asociación, y cuál va ante la duda:** patrones y clases.
 - **Qué pide cada patrón GoF y qué GRASP lo justifica:** entre las de patrones.
 - **«include» y «extend» sin castellanizar, y qué se traduce en la variante en inglés:** las que hacen un documento.

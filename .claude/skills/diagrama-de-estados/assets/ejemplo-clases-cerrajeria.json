@@ -1,0 +1,233 @@
+{
+ "diagrama": "clases",
+ "clases": {
+  "ControladorTrabajos": [
+   "+ registrarTrabajo(datos): Trabajo",
+   "+ empezarTrabajo(nro)",
+   "+ terminarTrabajo(nro)",
+   "+ entregarTrabajo(nro)",
+   "+ cancelarTrabajo(nro): Dinero"
+  ],
+  "Cerrajeria": [
+   "+ registrarTrabajo(datos): Trabajo",
+   "+ buscarTrabajo(nro): Trabajo [0..1]",
+   "+ registrarOrden(datos): OrdenDeCompra",
+   "+ buscarOrden(nro): OrdenDeCompra [0..1]"
+  ],
+  "ControladorOrdenes": [
+   "+ registrarOrden(datos): OrdenDeCompra",
+   "+ modificarOrden(nro, lineas)",
+   "+ cancelarOrden(nro)",
+   "+ registrarRecepcionDeOrdenDeCompra(nro, cantidades)",
+   "+ cerrarOrden(nro)"
+  ],
+  "Trabajo": [
+   "- descripcion: Texto",
+   "- cliente: Texto",
+   "- presupuesto: Dinero [0..1]",
+   "+ empezar()",
+   "+ terminar()",
+   "+ entregar()",
+   "+ cancelar(): Dinero",
+   "+ totalPagado(): Dinero",
+   "+ descontarProductos()",
+   "+ reponerProductos()",
+   "+ devolverPagos()"
+  ],
+  "EstadoTrabajo": [
+   "+ empezar(trabajo): EstadoTrabajo",
+   "+ terminar(trabajo): EstadoTrabajo",
+   "+ entregar(trabajo): EstadoTrabajo",
+   "+ cancelar(trabajo): EstadoTrabajo",
+   "{ si no se redefine, lo rechaza }"
+  ],
+  "SinEntregar": [
+   "+ entregar(trabajo): EstadoTrabajo",
+   "+ cancelar(trabajo): EstadoTrabajo"
+  ],
+  "Entregado": [
+   "+ cancelar(trabajo): EstadoTrabajo"
+  ],
+  "Cancelado": [],
+  "Pendiente": [
+   "+ empezar(trabajo): EstadoTrabajo"
+  ],
+  "EnCurso": [
+   "+ terminar(trabajo): EstadoTrabajo"
+  ],
+  "Listo": [],
+  "UsoDeProducto": [
+   "- cantidad: Entero",
+   "+ descontar()",
+   "+ reponer()"
+  ],
+  "Pago": [
+   "- fecha: Fecha",
+   "- medio: MedioDePago",
+   "- monto: Dinero"
+  ],
+  "Articulo": [
+   "- nombre: Texto",
+   "- stock: Entero",
+   "+ descontarStock(cantidad)",
+   "+ reponerStock(cantidad)"
+  ],
+  "OrdenDeCompra": [
+   "- fecha: Fecha",
+   "- estado: EstadoOrden",
+   "+ modificar(lineas)",
+   "+ registrarRecepcion(cantidades)",
+   "+ faltaRecibir(): Booleano",
+   "+ cerrar()",
+   "+ cancelar()"
+  ],
+  "LineaDeOrden": [
+   "- pedida: Entero",
+   "- recibida: Entero",
+   "- costo: Dinero",
+   "+ recibir(cantidad)",
+   "+ pendiente(): Entero"
+  ],
+  "MedioDePago": [
+   "Efectivo",
+   "Transferencia",
+   "Tarjeta"
+  ],
+  "EstadoOrden": [
+   "PENDIENTE",
+   "RECIBIDA",
+   "CANCELADA"
+  ]
+ },
+ "controladores": {
+  "ControladorTrabajos": [
+   "registrarTrabajo",
+   "empezarTrabajo",
+   "terminarTrabajo",
+   "entregarTrabajo",
+   "cancelarTrabajo"
+  ],
+  "ControladorOrdenes": [
+   "registrarOrden",
+   "modificarOrden",
+   "cancelarOrden",
+   "registrarRecepcionDeOrdenDeCompra",
+   "cerrarOrden"
+  ]
+ },
+ "casos": [
+  "Registrar Recepción de Orden de Compra"
+ ],
+ "gestionar": {
+  "Gestionar Trabajo": [
+   "registrarTrabajo",
+   "empezarTrabajo",
+   "terminarTrabajo",
+   "entregarTrabajo",
+   "cancelarTrabajo"
+  ],
+  "Gestionar Órdenes de Compra": [
+   "registrarOrden",
+   "modificarOrden",
+   "cancelarOrden"
+  ]
+ },
+ "pasos": {
+  "Registrar Recepción de Orden de Compra": [
+   "cerrarOrden"
+  ]
+ },
+ "relaciones": [
+  [
+   "ControladorTrabajos",
+   "Cerrajeria"
+  ],
+  [
+   "ControladorOrdenes",
+   "Cerrajeria"
+  ],
+  [
+   "Cerrajeria",
+   "Trabajo"
+  ],
+  [
+   "Cerrajeria",
+   "OrdenDeCompra"
+  ],
+  [
+   "Trabajo",
+   "EstadoTrabajo"
+  ],
+  [
+   "Trabajo",
+   "UsoDeProducto"
+  ],
+  [
+   "Trabajo",
+   "Pago"
+  ],
+  [
+   "UsoDeProducto",
+   "Articulo"
+  ],
+  [
+   "OrdenDeCompra",
+   "LineaDeOrden"
+  ],
+  [
+   "LineaDeOrden",
+   "Articulo"
+  ]
+ ],
+ "hereda": [
+  [
+   "SinEntregar",
+   "EstadoTrabajo"
+  ],
+  [
+   "Entregado",
+   "EstadoTrabajo"
+  ],
+  [
+   "Cancelado",
+   "EstadoTrabajo"
+  ],
+  [
+   "Pendiente",
+   "SinEntregar"
+  ],
+  [
+   "EnCurso",
+   "SinEntregar"
+  ],
+  [
+   "Listo",
+   "SinEntregar"
+  ]
+ ],
+ "roles": {
+  "ControladorTrabajos": "controlador",
+  "Cerrajeria": "dominio",
+  "ControladorOrdenes": "controlador",
+  "Trabajo": "dominio",
+  "EstadoTrabajo": "dominio",
+  "SinEntregar": "dominio",
+  "Entregado": "dominio",
+  "Cancelado": "dominio",
+  "Pendiente": "dominio",
+  "EnCurso": "dominio",
+  "Listo": "dominio",
+  "UsoDeProducto": "dominio",
+  "Pago": "dominio",
+  "Articulo": "dominio",
+  "OrdenDeCompra": "dominio",
+  "LineaDeOrden": "dominio",
+  "MedioDePago": "enumeracion",
+  "EstadoOrden": "enumeracion"
+ },
+ "abstractas": [
+  "EstadoTrabajo",
+  "SinEntregar"
+ ],
+ "avisos": []
+}

@@ -17,11 +17,12 @@ from html import escape
 from pathlib import Path
 from PIL import ImageFont
 
-CAMPOS = {'clases', 'controladores', 'casos', 'gestionar', 'pasos', 'hereda', 'roles'}
+CAMPOS = {'clases', 'controladores', 'casos', 'gestionar', 'pasos', 'relaciones', 'hereda', 'roles', 'abstractas'}
 FIRMA = re.compile(r'^[+\-#~] (\w+)\((.*?)\)\s*(?::\s*([^{]+?))?\s*(?:\{.*\})?$')
 LLAMADA = re.compile(r'^(\w+)\((.*)\)$')
 TIEMPO = {'es': re.compile(r'^(después de|cuando) .+'), 'en': re.compile(r'^(after|when) .+')}
 DE = ('objeto', 'caso')
+DE_ESTADO = re.compile(r'estado|state|status', re.I)     # asi se reconoce el atributo, la enumeracion o la clase base del estado
 
 FUENTES = Path(__file__).resolve().parent.parent / 'assets' / 'fuentes'
 FAMILIA = 'Fira Sans'
@@ -103,7 +104,7 @@ class Estados:
         self.W, self.H, self.sujeto, self.de, self.idioma = ancho, alto, sujeto, de, idioma
         self.cajas, self.nombres, self.tipo = {}, {}, {}
         self.trans, self.segmentos, self.rotulos, self.avisos, self.notas = [], [], [], [], []
-        self.usa = {'clases': bool(clases), 'enumeracion': None, 'miembros': [], 'hereda': []}
+        self.usa = {'clases': bool(clases), 'enumeracion': None, 'base': None, 'miembros': [], 'hereda': []}
         if de not in DE:
             raise SystemExit(f'de="{de}" no existe; va {" o ".join(DE)}')
         self.c = None
@@ -324,6 +325,10 @@ class Estados:
                 self.notas.append(f'de {n[k]} no se sale; si ahi termina, unirlo al fin')
         self.eventos = list(dict.fromkeys(t['evento'] for t in self.trans if t['evento']))
         if self.c:
+            self._con_metodos()
+        if not self.c:
+            self.notas.append('sin diagrama de clases: si existe, pasarlo en clases, porque los eventos son sus metodos')
+        else:
             (self._con_controladores if self.de == 'caso' else self._con_clase)([n[k] for k in simples])
 
     # ---------- consistencia con el diagrama de clases ----------
@@ -355,6 +360,18 @@ class Estados:
             if [clase, texto] not in self.usa['miembros']:
                 self.usa['miembros'].append([clase, texto])
 
+    def _con_metodos(self):
+        """Los metodos que se nombran en una condicion o una accion tambien salen del diagrama de clases."""
+        todos = {}
+        for x, ts in self.c['clases'].items():
+            for t in ts:
+                if f := FIRMA.match(t):
+                    todos.setdefault(f[1], []).append(nombres(f[2]))
+        for t in self.trans:
+            for m, args in re.findall(r'(\w+)\(([^()]*)\)', f'{t["si"] or ""} {t["accion"] or ""}'):
+                if nombres(args) not in todos.get(m, ()):
+                    self.avisos.append(f'{t["quien"]}: ninguna clase tiene "{m}({args})" en el diagrama de clases')
+
     def _con_clase(self, estados):
         a, c = self.avisos, self.c
         if self.sujeto not in c['clases'] or c['roles'].get(self.sujeto) == 'enumeracion':
@@ -366,7 +383,7 @@ class Estados:
                 m, f = re.match(r'^[+\-#~] /?(\w+)\s*:\s*(\w+)', t), FIRMA.match(t)
                 if f:
                     firmas.setdefault(f[1], (x, t))
-                elif m and not enum and c['roles'].get(m[2]) == 'enumeracion' and re.search(r'estado|state|status', m[1] + m[2], re.I):
+                elif m and not enum and c['roles'].get(m[2]) == 'enumeracion' and DE_ESTADO.search(m[1] + m[2]):
                     enum = m[2]
                     self.usa['miembros'].append([x, t])
                     self.usa['hereda'] += [h for h in camino[x] if h not in self.usa['hereda']]
@@ -374,7 +391,12 @@ class Estados:
             self._evento_es(e, firmas, self.sujeto)
         for x, _ in self.usa['miembros']:
             self.usa['hereda'] += [h for h in camino[x] if h not in self.usa['hereda']]
-        if enum:
+        base = next((y for x, y in c['relaciones'] if x in camino and y in c['abstractas'] and DE_ESTADO.search(y) and any(p == y for _, p in c['hereda'])), None)
+        if base:
+            if enum:
+                a.append(f'{self.sujeto}: su estado esta dos veces en el diagrama de clases, en {enum} y en las subclases de {base}')
+            self._con_patron_state(base)
+        elif enum:
             self.usa['enumeracion'] = enum
             valores = c['clases'][enum]
             a += [f'"{v}" es un valor de {enum} y no esta en el diagrama' for v in valores if v not in estados]
@@ -383,10 +405,45 @@ class Estados:
                   for k, n in self.nombres.items() if self.tipo[k] == 'compuesto' and n in valores]
         else:
             self.notas.append(f'{self.sujeto} no tiene un atributo con su estado en el diagrama de clases; ver de donde se deduce')
-        usados = {m[1] for e in self.eventos if (m := LLAMADA.match(e))}
+        usados = {m[1] for e in self.eventos if (m := LLAMADA.match(e))} | {m for t in self.trans for m in re.findall(r'(\w+)\(', t['accion'] or '')}
         for f, (_, t) in firmas.items():
             if f not in usados and t.startswith('+') and not FIRMA.match(t)[3] and f != self.sujeto:
-                self.notas.append(f'{self.sujeto} "{t}" no devuelve nada y no es un evento del diagrama; si cambia el estado, falta')
+                self.notas.append(f'{self.sujeto} "{t}" no devuelve nada y no esta en el diagrama; si cambia el estado, falta')
+
+    def _con_patron_state(self, base):
+        """Cada estado es una subclase de base, y cada compuesto, una abstracta que agrupa a otras.
+
+        La base rechaza todo, y cada una redefine lo que acepta: son los eventos que salen de ese estado.
+        """
+        a, c, u = self.avisos, self.c, self.usa
+        u['base'] = base
+        metodos = lambda x: {f[1]: t for t in c['clases'].get(x, ()) if (f := FIRMA.match(t))}
+        subclases = [x for x in c['clases'] if x != base and base in self._camino(x)]
+        concretas, grupos = [x for x in subclases if x not in c['abstractas']], [x for x in subclases if x in c['abstractas']]
+        for x in subclases:
+            u['hereda'] += [h for h in self._camino(x)[base] if h not in u['hereda']]
+        for tipo, que, van in (('estado', 'estado', concretas), ('compuesto', 'estado compuesto', grupos)):
+            hay = [self.nombres[k] for k in self.cajas if self.tipo[k] == tipo]
+            a += [f'{x}: es una subclase {"abstracta " if van is grupos else ""}de {base} y no esta como {que}' for x in van if x not in hay]
+            a += [f'"{x}" no es una subclase {"abstracta" if van is grupos else "concreta"} de {base}; tiene que ser igual, letra por letra' for x in hay if x not in van]
+        for k, x in self.nombres.items():
+            if x not in subclases:
+                continue
+            suyos, eventos = metodos(x), {}
+            for t in self.trans:
+                m = LLAMADA.match(t['evento'])
+                if t['a'] == k and m:
+                    eventos[m[1]] = t['evento']
+            for m, e in eventos.items():
+                if m not in metodos(base):
+                    a.append(f'"{e}": con State, {self.sujeto} lo delega, y {base} no tiene "{m}"')
+                elif m not in suyos:
+                    a.append(f'"{e}" sale de {x}, y en el diagrama de clases {x} no redefine "{m}"')
+            self.notas += [f'{x} redefine "{m}" en el diagrama de clases, y de ese estado no sale ese evento; si no es para rechazarlo, falta'
+                           for m in suyos if m in metodos(base) and m not in eventos]
+            u['miembros'] += [[x, t] for m, t in suyos.items() if m in eventos and [x, t] not in u['miembros']]
+        for t in ([base, t] for m, t in metodos(base).items() if any((l := LLAMADA.match(e)) and l[1] == m for e in self.eventos)):
+            u['miembros'].append(t)
 
     def _con_controladores(self, _):
         c = self.c

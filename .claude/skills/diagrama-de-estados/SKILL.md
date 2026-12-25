@@ -14,17 +14,17 @@ Muestra el ciclo de vida de un objeto: en qué estados puede estar, qué evento 
 | `assets/ejemplo-base.png` | Mirarla antes de dibujar: fija el estilo |
 | `references/dibujar.md` | Leerlo al empezar a dibujar: funciones, disposición y variantes |
 | `scripts/estados.py` | Dibuja y controla. Se importa desde acá, sin copiarlo, porque usa las fuentes de `assets/fuentes/`. No hace falta leerlo |
-| `scripts/ejemplo_base.py` | Modelo para escribir el script, si hay diagrama de clases |
-| `scripts/ejemplos_cerrajeria.py` | Modelo si no hay diagrama de clases, o si un estado se repite, vuelve atrás o tiene varias salidas |
+| `scripts/ejemplo_base.py` | Modelo para escribir el script del diagrama |
+| `scripts/ejemplos_cerrajeria.py` | Modelo si el diagrama de clases usa el patrón State, o si un mismo evento lleva a dos lugares |
 | `assets/ejemplo-trabajo.png`, `assets/ejemplo-orden-de-compra.png` | Lo que dibuja el anterior. Mirarlas si se parte de ese modelo |
-| `assets/ejemplo-clases.json` | No hace falta leerlo. Es el diagrama de clases del que sale el ejemplo base |
+| `assets/ejemplo-clases.json`, `assets/ejemplo-clases-cerrajeria.json` | No hace falta leerlos. Son los diagramas de clases de los que salen los ejemplos |
 | `assets/ejemplo-base.resumen.json` | No hace falta leerlo. El script deja uno así junto a cada imagen: qué contiene el diagrama. No se entrega |
 
 ## Pasos
 
 1. **Ver si corresponde**, con el criterio de abajo. Si no, decirlo con el motivo. Si lo piden igual, hacerlo.
-2. **Juntar los estados** de donde ya estén definidos: la enumeración del diagrama de clases, la base de datos, el código o las postcondiciones de los casos de uso. Van con ese nombre, letra por letra.
-3. **Buscar qué lo hace cambiar.** Por cada estado, preguntar qué eventos acepta, a dónde lleva cada uno, con qué condición y qué más ocurre.
+2. **Buscar el diagrama de clases del sistema.** Si hay, los estados, los eventos y las acciones salen de ahí, y es obligatorio pasarle su `.resumen.json` al script; si no está, volver a correr el script que dibujó ese diagrama. Si no hay, ver "De dónde salen los nombres".
+3. **Recorrer los estados.** En cada uno, preguntar qué eventos acepta, a dónde lleva cada uno, con qué condición y qué más ocurre.
 4. **Dibujar** con `scripts/estados.py`. Las funciones están en `references/dibujar.md`.
 5. **Corregir hasta que imprima `OK`.** Una `NOTA` es algo para pensar, no un error.
 6. **Abrir la imagen y mirarla**, y repasar la Revisión.
@@ -37,12 +37,12 @@ Según Larman, cuando el objeto **depende del estado**: ante el mismo evento rea
 
 Por ejemplo, en la aplicación de una cerrajería:
 
-| Objeto | ¿Va? | Por qué |
+| Clase | ¿Va? | Por qué |
 | --- | --- | --- |
-| Orden de compra | Sí | Sólo PENDIENTE admite una recepción, un cambio o cancelarla |
+| OrdenDeCompra | Sí | Sólo PENDIENTE admite una recepción, un cambio o cancelarla |
 | Trabajo | Sí | Cancelarlo devuelve los productos al stock sólo si estaba Entregado |
 | Venta | No | Está registrada o anulada, y se anula una vez. Alcanza con una oración |
-| Artículo | No | Cambian su stock y su precio, que son datos: responde siempre igual |
+| Articulo | No | Cambian su stock y su precio, que son datos: responde siempre igual |
 
 **De un caso de uso** se hace si importa el orden de los eventos, como en un asistente de varios pasos: muestra cuáles acepta el sistema en cada momento. Un caso de ida y vuelta simple no lo necesita.
 
@@ -55,6 +55,26 @@ Por ejemplo, en la aplicación de una cerrajería:
 - **Los que cambian el estado, y los que sólo se aceptan en alguno.** Uno que se acepta siempre y no lo cambia, como corregir un teléfono, no va.
 - **Lo que no se dibuja, no se considera.** El diagrama no necesita todos los eventos posibles. Si hay que rechazar uno y no es obvio, decirlo en el chat.
 
+## De dónde salen los nombres
+
+El diagrama tiene que decir lo mismo que el código y que los demás diagramas, letra por letra. Usar lo primero que exista:
+
+1. **El diagrama de clases.** El evento es un método de la clase, con los mismos parámetros: `habilitarRetiro(limite)`. En las condiciones y las acciones también van métodos, si alguno lo hace: `entregar() / descontarProductos()`. En un caso de uso, el evento es un método de un controlador.
+2. **El código**, si no hay diagrama de clases: el nombre del método o la función que lo provoca, y los estados como están guardados.
+3. **Las palabras del sistema**, sólo si no hay ninguno de los dos: un verbo en infinitivo, `registrar recepción`. No hace falta pedir ni hacer el diagrama de clases.
+
+Un evento de tiempo que ningún método representa va como `después de 48 horas` o `cuando hoy > fechaLimite`.
+
+**Los estados, en el diagrama de clases, están de una de dos formas:**
+
+- **Una enumeración** en el atributo de estado: un estado por cada valor.
+- **El patrón State:** la clase tiene una relación con una clase abstracta de estado.
+  - Cada subclase concreta es un estado, y una abstracta que agrupa a otras, un estado compuesto. Todas con el nombre de su clase.
+  - De un estado salen los métodos que su clase redefine. Los que no redefine, los rechaza la base, y no se dibujan.
+  - El evento se escribe como lo recibe el objeto, `entregar()`, y no como se lo delega a su estado.
+
+El script controla las dos.
+
 ## Notación
 
 La de Larman, *UML y Patrones*, segunda edición, capítulo 29:
@@ -63,21 +83,15 @@ La de Larman, *UML y Patrones*, segunda edición, capítulo 29:
 - **Inicio:** círculo lleno, uno solo. Su flecha va sin evento: es el estado en el que nace.
 - **Transición:** flecha con `evento [condición] / acción`. La condición y la acción, sólo si hacen falta.
   - **Condición:** tiene que cumplirse para que cambie. Si un evento lleva a dos lugares, cada salida tiene la suya y no pueden cumplirse las dos a la vez.
-  - **Acción:** lo que ocurre al pasar, `/ sumar al stock lo que llegó`. Sólo la que importa.
+  - **Acción:** lo que ocurre al pasar. Sólo la que importa.
 - **A sí mismo:** el evento se acepta y el estado no cambia.
-- **Estado compuesto:** agrupa a otros. Una flecha que sale de su borde vale para todos los de adentro. Usarlo si ahorra repetir flechas, y con un nombre que no sea uno de los valores del estado.
+- **Estado compuesto:** agrupa a otros. Una flecha que sale de su borde vale para todos los de adentro. Usarlo si ahorra repetir flechas, y con un nombre que no sea el de otro estado.
 - **Fin:** círculo con borde. Va si desde un estado ya no se sale. Es de UML.
 - **Sin colores, referencias ni leyendas.** El título es el nombre de la clase o del caso de uso.
 
-**Cómo se escribe el evento:**
-
-- **Si hay diagrama de clases**, es un método de la clase, con los mismos parámetros: `habilitarRetiro(limite)`. En un caso de uso, un método de un controlador. El script lo controla con el `.resumen.json` de ese diagrama.
-- **Si no hay**, un verbo en infinitivo, con las palabras del sistema: `registrar recepción`. No hace falta pedir ni hacer el diagrama de clases.
-- **De tiempo**, si ningún método lo representa: `después de 48 horas`, `cuando hoy > fechaLimite`.
-
 ## Si algo no coincide
 
-Al recorrer los estados aparecen huecos: un valor al que nunca se llega, un método que falta, un estado del que no se sale. Es la utilidad de este diagrama. **No forzar el dibujo para que dé `OK`:** decir qué falta y dónde, y proponer el cambio.
+Al recorrer los estados aparecen huecos: un valor al que nunca se llega, un método o una redefinición que faltan, un estado del que no se sale. Es la utilidad de este diagrama. **No forzar el dibujo para que dé `OK`:** decir qué falta y dónde, y proponer el cambio. Con el visto bueno, corregir primero el diagrama de clases y después volver a correr éste.
 
 Si el código permite más que las reglas del negocio, por ejemplo pasar de cualquier estado a cualquiera, dibujar el recorrido previsto y avisar la diferencia.
 

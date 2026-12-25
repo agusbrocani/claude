@@ -655,6 +655,101 @@ class Estados(unittest.TestCase):
         self.assertTrue(any('se cruzan' in n for n in self.d.notas))
 
 
+class PatronState(unittest.TestCase):
+    """El mismo cambio de estado en clases, estados y secuencia. El sistema es el de pruebas/cerrajeria."""
+    CARPETA = RAIZ / 'pruebas' / 'cerrajeria'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.t = tempfile.TemporaryDirectory()
+        t = Path(cls.t.name)
+        for args in (('clases.py', t / 'clases.png'), ('secuencia_trabajo.py', t / 's1.png', t / 'clases.resumen.json'),
+                     ('secuencia_recepcion.py', t / 's2.png', t / 'clases.resumen.json')):
+            r = correr(*args, cwd=cls.CARPETA)
+            assert r.returncode == 0, r.stdout + r.stderr
+        r = correr('ejemplos_cerrajeria.py', t, cwd=ESTADOS / 'scripts')
+        assert r.returncode == 0 and 'NOTA' not in r.stdout, r.stdout + r.stderr
+        leer = lambda n: json.loads((t / f'{n}.resumen.json').read_text(encoding='utf-8'))
+        cls.base = {'c': leer('clases'), 's1': leer('s1'), 's2': leer('s2'), 'e1': leer('ejemplo-trabajo'), 'e2': leer('ejemplo-orden-de-compra')}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.t.cleanup()
+
+    def avisos(self, cambiar=lambda j: None):
+        j = json.loads(json.dumps(self.base))
+        cambiar(j)
+        return sistema.comparar(None, sistema.preparar_clases(j['c']), (), [j['s1'], j['s2']], [j['e1'], j['e2']])
+
+    def test_consistente(self):
+        self.assertEqual(self.avisos(), [])
+        self.assertEqual(self.base['e1']['usa']['base'], 'EstadoTrabajo')
+        self.assertEqual(self.base['e2']['usa']['enumeracion'], 'EstadoOrden')
+
+    def test_ejemplo_al_dia(self):
+        self.assertEqual(json.loads((ESTADOS / 'assets/ejemplo-clases-cerrajeria.json').read_text(encoding='utf-8')), self.base['c'])
+        for n in ('ejemplo-trabajo.png', 'ejemplo-orden-de-compra.png'):
+            self.assertTrue((ESTADOS / 'assets' / n).exists(), n)
+
+    def test_un_cambio_en_uno_solo(self):
+        def mensaje(viejo, nuevo):
+            def f(j):
+                i = j['s1']['mensajes'].index(viejo)
+                j['s1']['mensajes'][i] = nuevo
+            return f
+        def transicion(viejo, nuevo):
+            def f(j):
+                j['e1']['transiciones'][j['e1']['transiciones'].index(viejo)] = nuevo
+            return f
+        casos = {
+            'subclase nueva': lambda j: (j['c']['clases'].update(Suspendido=[]), j['c']['hereda'].append(['Suspendido', 'EstadoTrabajo'])),
+            'subclase que se quito': lambda j: (j['c']['clases'].pop('Listo'), j['c']['hereda'].remove(['Listo', 'SinEntregar'])),
+            'agrupacion que se quito': lambda j: j['c']['abstractas'].remove('SinEntregar'),
+            'redefinicion que se quito': lambda j: j['c']['clases']['Entregado'].clear(),
+            'secuencia que crea otro estado': mensaje(['enCurso : EnCurso', 'listo : Listo', 'create()'], ['enCurso : EnCurso', 'cancelado : Cancelado', 'create()']),
+            'secuencia en un estado que no lo acepta': mensaje(['trabajo : Trabajo', 'listo : Listo', 'entregar(trabajo)'],
+                                                              ['trabajo : Trabajo', 'cancelado : Cancelado', 'entregar(trabajo)']),
+            'secuencia con otro estado inicial': mensaje(['trabajo : Trabajo', 'pendiente : Pendiente', 'create()'], ['trabajo : Trabajo', 'listo : Listo', 'create()']),
+            'transicion a otro estado': transicion(['EnCurso', 'Listo', 'terminar()'], ['EnCurso', 'Entregado', 'terminar()']),
+        }
+        for n, f in casos.items():
+            self.assertTrue(self.avisos(f), n)
+
+    def estados(self, cambiar=lambda c: None, evento='empezar()', accion='descontarProductos()', compuesto='SinEntregar'):
+        c = json.loads(json.dumps(self.base['c']))
+        cambiar(c)
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'c.resumen.json'
+            f.write_text(json.dumps(c), encoding='utf-8')
+            self.d = d = estados.Estados(1310, 460, 'Trabajo', clases=f)
+        d.inicio('I', 45, 185)
+        d.compuesto('SE', 100, 90, 690, 150, compuesto)
+        for k, x, y, n in (('PE', 130, 160, 'Pendiente'), ('EC', 385, 160, 'EnCurso'), ('LI', 640, 160, 'Listo'), ('EN', 1110, 160, 'Entregado'), ('CA', 385, 370, 'Cancelado')):
+            d.estado(k, x, y, n)
+        d.transicion('I', 'PE')
+        d.transicion('PE', 'EC', evento)
+        d.transicion('EC', 'LI', 'terminar()')
+        d.transicion('SE', 'EN', 'entregar()', accion=accion)
+        d.transicion('SE', 'CA', 'cancelar()')
+        d.transicion('EN', 'CA', 'cancelar()', camino=[('abajo', 1170), ('der', 395)])
+        return guardar(d)
+
+    def test_el_script_de_estados(self):
+        self.assertEqual(self.estados(), [])
+        for dice, k in (('no redefine "empezar"', {'cambiar': lambda c: c['clases']['Pendiente'].clear()}),
+                        ('no tiene "empezar"', {'cambiar': lambda c: c['clases']['EstadoTrabajo'].pop(0)}),
+                        ('no esta como estado', {'cambiar': lambda c: (c['clases'].update(Suspendido=[]), c['hereda'].append(['Suspendido', 'EstadoTrabajo']))}),
+                        ('no es una subclase abstracta', {'compuesto': 'Abierto'}),
+                        ('dos veces', {'cambiar': lambda c: (c['clases']['Trabajo'].append('- estado: EstadoOrden'))}),
+                        ('va como metodo', {'evento': 'empezar trabajo'}),
+                        ('ninguna clase tiene "bajarStock()"', {'accion': 'bajarStock()'}),
+                        ('ninguna clase tiene "descontarProductos(cantidad)"', {'accion': 'descontarProductos(cantidad)'})):
+            av = self.estados(**k)
+            self.assertTrue(any(dice in a for a in av), (dice, av))
+        self.assertEqual(self.estados(lambda c: c['clases']['Listo'].append('+ empezar(trabajo): EstadoTrabajo')), [])
+        self.assertTrue(any('Listo redefine "empezar"' in n for n in self.d.notas))
+
+
 class Controles(unittest.TestCase):
     """Los validadores y los ejemplos de referencia dan OK."""
     def test_validadores(self):
@@ -674,14 +769,6 @@ class Controles(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual((Path(t) / 'e.resumen.json').read_text(encoding='utf-8'),
                                  (d / 'assets/ejemplo-base.resumen.json').read_text(encoding='utf-8'), d.name)
-
-    def test_ejemplos_de_la_cerrajeria(self):
-        with tempfile.TemporaryDirectory() as t:
-            r = correr('ejemplos_cerrajeria.py', t, cwd=ESTADOS / 'scripts')
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertNotIn('NOTA', r.stdout)
-            for n in ('ejemplo-trabajo.png', 'ejemplo-orden-de-compra.png'):
-                self.assertTrue((Path(t) / n).exists() and (ESTADOS / 'assets' / n).exists(), n)
 
     def test_readme_nombra_todas_las_skills(self):
         t = (RAIZ / 'README.md').read_text(encoding='utf-8')

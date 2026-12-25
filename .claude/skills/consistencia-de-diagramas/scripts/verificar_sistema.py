@@ -110,6 +110,9 @@ def comparar(dcu=None, clases=None, esp=(), sec=(), est=()):
         vistos.add(s['sujeto'])
         if clases:
             estados_con_clases(q, s, clases, av)
+        if s['de'] == 'objeto':
+            for x in sec:
+                estados_con_secuencia(q, s, x, clases, av)
         if s['de'] == 'caso' and (dcu or por) and s['sujeto'] not in (dcu['casos'] if dcu else por):
             av.append(f'{q}: ese nombre no esta en {"el DCU" if dcu else "ninguna especificacion"}; tiene que ser igual, letra por letra')
     return list(dict.fromkeys(av))
@@ -284,12 +287,51 @@ def estados_con_clases(q, s, c, av):
         av.append(f'{q}: se hizo sin el diagrama de clases; pasarselo en clases y {otra}')
     av += [f'{q}: usa {x} "{m}", que ya no esta asi en el diagrama de clases; {otra}' for x, m in u['miembros'] if m not in c['miembros'].get(x, ())]
     av += [f'{q}: cuenta con que {x} es {y}, y en el diagrama de clases ya no; {otra}' for x, y in u['hereda'] if [x, y] not in c['hereda']]
+    if u.get('base'):
+        b, padres = u['base'], {}
+        for h, p in c['hereda']:
+            padres.setdefault(h, set()).add(p)
+        def es_base(x):
+            return b in padres.get(x, ()) or any(map(es_base, padres.get(x, ())))
+        subclases = {x for x in c['nombres'] if es_base(x)}
+        for hay, van, que in ((set(s['estados']), subclases - c['abstractas'], ''), (set(s['compuestos']), subclases & c['abstractas'], ' abstracta')):
+            av += [f'{q}: "{x}" es una subclase{que} de {b} y no esta en el diagrama de estados' for x in sorted(van - hay)]
+            av += [f'{q}: "{x}" no es una subclase{que} de {b} en el diagrama de clases' for x in sorted(hay - van)]
     if u['enumeracion']:
         valores = c['miembros'].get(u['enumeracion'])
         if valores is None:
             av.append(f'{q}: la enumeracion {u["enumeracion"]} no esta en el diagrama de clases')
         else:
             av += [f'{q}: "{x}" esta en uno solo, el diagrama de estados o la enumeracion {u["enumeracion"]}' for x in sorted(set(s['estados']) ^ set(valores))]
+
+
+def estados_con_secuencia(q, s, x, c, av):
+    """Con State, el estado es un objeto: lo que recibe y el que crea tienen que ser una transicion del diagrama de estados.
+
+    Con una enumeracion, la secuencia no dice en que estado esta el objeto, y eso hay que leerlo.
+    """
+    if not s['usa'].get('base'):
+        return
+    metodo = lambda t: (re.findall(r'(\w+)\([^()]*\)$', t) or [''])[0]
+    clase = lambda t: t.split(':')[-1].strip()
+    dentro = lambda e: [e, *(k for k, es in s['compuestos'].items() if e in es)]
+    delega = {f.split('(')[0].split()[-1] for k, f in s['usa']['miembros'] if k == s['usa']['base']}
+    # de donde sale, a donde llega y con que metodo
+    cambios = [(o, b, e.split('(')[0]) for o, b, e in s['transiciones']]
+    recibe = {}                                       # lo ultimo que recibio cada estado, que es lo que esta resolviendo
+    for de, a, t in x['mensajes']:
+        de, a, m = clase(de), clase(a), metodo(t)
+        if m == 'create' and a in s['estados']:
+            if de == s['sujeto']:
+                iniciales = {b for o, b, _ in s['transiciones'] if o == 'el inicio'}
+                if a not in iniciales:
+                    av.append(f'{q}: en la secuencia "{x["caso"]}", {de} empieza en {a}, y ahi no llega la flecha del inicio')
+            elif de in recibe and not any(o in dentro(de) and e == recibe[de] and b in dentro(a) for o, b, e in cambios):
+                av.append(f'{q}: en la secuencia "{x["caso"]}", {recibe[de]} pasa de {de} a {a}, y esa transicion no esta')
+        elif a in s['estados']:
+            recibe[a] = m
+            if m in delega and not any(o in dentro(a) and e == m for o, _, e in cambios):
+                av.append(f'{q}: en la secuencia "{x["caso"]}", {a} recibe {m}, y de ese estado no sale ese evento')
 
 
 def notas(dcu=None, clases=None, esp=(), sec=(), est=()):
@@ -313,6 +355,10 @@ def notas(dcu=None, clases=None, esp=(), sec=(), est=()):
                 for m in filter(nombre, ms):
                     if not any(y in suben and nombre(u) and nombre(u)[1] == nombre(m)[1] for y, u in usados):
                         r.append(f'{x} "{m}" no lo usa ninguna secuencia')
+            for s in est:
+                if s['de'] == 'objeto':
+                    recibe = {(a.split(':')[-1].strip(), m) for q in sec for _, a, t in q['mensajes'] for m in re.findall(r'(\w+)\([^()]*\)$', t)}
+                    r += [f'estados "{s["sujeto"]}": ninguna secuencia envia "{e}"' for e in s['eventos'] if '(' in e and (s['sujeto'], e.split('(')[0]) not in recibe]
     return r
 
 

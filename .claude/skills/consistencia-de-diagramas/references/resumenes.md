@@ -8,7 +8,7 @@ Es lo único que esta skill sabe de las otras por dentro. Cada script deja un `.
 | `especificacion` | `nombre`, `tipo`, `principales`, `secundarios`, `incluidos`, `puntos`, `precondiciones`, `externos`, `texto` |
 | `clases` | `clases` {clase: miembros}, `controladores` {clase: métodos}, `casos` y `gestionar` (los del diagrama de casos de uso, si se indicaron), `pasos` {caso: otros métodos que necesita}, que puede faltar. Para la secuencia, `relaciones` [de, a], `hereda` [hija, base], `roles` {clase: rol} y `abstractas`, con las interfaces |
 | `secuencia` | `caso`, `actor`, `participantes` (clases), `eventos` (métodos que llama el actor), `mensajes` [emisor, receptor, texto], `incluye`, `extiende`, y `usa`: las clases, miembros, relaciones y herencias que toma del diagrama de clases |
-| `estados` | `sujeto`, `de` (objeto o caso), `estados`, `compuestos` {compuesto: estados}, `eventos`, `transiciones` [de, a, texto], y `usa`: si se hizo con el diagrama de `clases`, y la `enumeracion`, los miembros y las herencias que toma de él |
+| `estados` | `sujeto`, `de` (objeto o caso), `estados`, `compuestos` {compuesto: estados}, `eventos`, `transiciones` [de, a, texto], y `usa`: si se hizo con el diagrama de `clases`, y la `enumeracion` o la clase `base` de donde salen los estados, los miembros y las herencias que toma de él |
 
 Todos llevan además `avisos`: lo que el propio script encontró mal.
 
